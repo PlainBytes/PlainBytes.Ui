@@ -1,0 +1,8 @@
+/* Site header */
+.pb-header { display: flex; align-items: center; gap: var(--space-6); padding-block: var(--space-4); border-bottom: var(--hairline) solid var(--line); }
+.pb-header__brand { display: inline-flex; align-items: center; gap: 10px; font: 700 18px/1 var(--font-sans); letter-spacing: -0.02em; color: var(--ink); text-decoration: none; }
+.pb-header__brand img { width: 30px; height: 30px; }
+.pb-header nav { display: flex; gap: var(--space-4); margin-left: auto; font-size: 14px; font-weight: 600; }
+.pb-header nav a { color: var(--ink-muted); text-decoration: none; padding-block: 6px; border-bottom: 2px solid transparent; }
+.pb-header nav a:hover { color: var(--ink); }
+.pb-header nav a[aria-current="page"] { color: var(--ink); border-bottom-color: var(--indigo); }

@@ -1,0 +1,22 @@
+<!-- @dsCard group="App feedback" height=120 subtitle="Square mark + word, plain and chip" -->
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Status badge</title></head>
+<body class="pb pb-app" style="margin:0;padding:24px">
+<div style="display:grid;gap:16px">
+<div style="display:flex;flex-wrap:wrap;gap:20px">
+  <span class="pb-status is-running"><svg class="pb-spin pb-spin-hex " viewBox="0 0 24 24" role="img" aria-label="Running"><polygon class="t" pathLength="100" points="12,2 20.66,7 20.66,17 12,22 3.34,17 3.34,7"/><polygon class="r" pathLength="100" points="12,2 20.66,7 20.66,17 12,22 3.34,17 3.34,7"/></svg>running</span>
+  <span class="pb-status is-ok"><span class="pb-status__mark"></span>succeeded</span>
+  <span class="pb-status is-fail"><span class="pb-status__mark"></span>failed</span>
+  <span class="pb-status is-wait"><span class="pb-status__mark"></span>waiting on you</span>
+  <span class="pb-status is-interrupted"><span class="pb-status__mark"></span>interrupted</span>
+  <span class="pb-status is-cancelled"><span class="pb-status__mark"></span>cancelled</span>
+  <span class="pb-status is-unknown"><span class="pb-status__mark"></span>unknown</span>
+</div>
+<div style="display:flex;flex-wrap:wrap;gap:12px">
+  <span class="pb-status pb-status--chip is-running"><svg class="pb-spin pb-spin-hex " viewBox="0 0 24 24" role="img" aria-label="Running"><polygon class="t" pathLength="100" points="12,2 20.66,7 20.66,17 12,22 3.34,17 3.34,7"/><polygon class="r" pathLength="100" points="12,2 20.66,7 20.66,17 12,22 3.34,17 3.34,7"/></svg>running</span>
+  <span class="pb-status pb-status--chip is-ok"><span class="pb-status__mark"></span>succeeded</span>
+  <span class="pb-status pb-status--chip is-fail"><span class="pb-status__mark"></span>failed</span>
+  <span class="pb-status pb-status--chip is-wait"><span class="pb-status__mark"></span>waiting on you</span>
+</div></div>
+<script>/* static */</script>
+</body></html>

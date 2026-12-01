@@ -1,0 +1,4 @@
+/* Code view, syntax and diff */
+.pb-codeview { --c: var(--chamfer-m); --r: calc(var(--c) * var(--slope)); background: var(--surface-sunken); clip-path: polygon(0 0, calc(100% - var(--c)) 0, 100% var(--r), 100% 100%, 0 100%); font: 400 13px/1.6 var(--font-mono); color: var(--ink); overflow-x: auto; padding-block: var(--space-2); }
+.pb-codeview__line { display: grid; grid-template-columns: 3.5em minmax(0, 1fr); white-space: pre; }
+.pb-codeview__ln { padding-right: var(--space-3); text-align: right; color: var(--ink-muted); user-select: none; border-right: var(--hairline) solid var(--line); margin-right: var(--space-3); }

@@ -1,0 +1,7 @@
+/* Tabs */
+.pb-tabs { display: flex; gap: var(--space-4); border-bottom: var(--hairline) solid var(--line); overflow-x: auto; }
+.pb-tab { display: inline-flex; align-items: center; gap: 6px; height: var(--control-m); padding: 0 2px; border: 0; border-bottom: 2px solid transparent; background: none; color: var(--ink-muted); font: 600 13px/1 var(--font-sans); cursor: pointer; white-space: nowrap; }
+.pb-tab:hover { color: var(--ink); }
+.pb-tab[aria-selected="true"] { color: var(--ink); border-bottom-color: var(--indigo); }
+.pb-tab__count { padding: 2px 5px; background: var(--surface-sunken); color: var(--ink-muted); font: 500 11px/1 var(--font-mono); }
+.pb-tab__close { display: inline-grid; place-items: center; width: 16px; height: 16px; color: var(--ink-muted); }

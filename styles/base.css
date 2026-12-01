@@ -1,0 +1,14 @@
+/* PlainBytes component styles. Every value comes from tokens.css. */
+/* Chamfers: horizontal run = --chamfer-*, vertical drop = run x --slope (30deg, the logo's hexagon). */
+
+.pb { font-family: var(--font-sans); color: var(--ink); background: var(--surface); font-size: 16px; line-height: 1.65; -webkit-font-smoothing: antialiased; }
+.pb *, .pb *::before, .pb *::after { box-sizing: border-box; }
+.pb a { color: var(--indigo); text-decoration-thickness: 1px; text-underline-offset: 3px; }
+.pb :focus-visible { outline: var(--focus-width) solid var(--indigo); outline-offset: 2px; }
+
+/* cut-corner helpers */
+.pb-cut-tlbr { --c: var(--chamfer-s); --r: calc(var(--c) * var(--slope)); clip-path: polygon(var(--c) 0, 100% 0, 100% calc(100% - var(--r)), calc(100% - var(--c)) 100%, 0 100%, 0 var(--r)); }
+.pb-cut-tr { --c: var(--chamfer-m); --r: calc(var(--c) * var(--slope)); clip-path: polygon(0 0, calc(100% - var(--c)) 0, 100% var(--r), 100% 100%, 0 100%); }
+
+/* rhombus glyph: one layer of the logo */
+.pb-rhombus { display: inline-block; width: 12px; height: 7px; background: currentColor; clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%); flex: none; }

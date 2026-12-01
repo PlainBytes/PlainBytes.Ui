@@ -1,0 +1,10 @@
+<!-- @dsCard group="Release data" height=150 subtitle="One command, copyable" -->
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Install line</title></head>
+<body class="pb" style="margin:0;padding:24px;display:grid;gap:12px">
+<div class="pb-code"><span class="pb-code__prompt">$</span><span class="pb-code__text" tabindex="0">dotnet add package PlainBytes.Mediation.Mediator</span><button class="pb-code__copy" type="button">Copy</button></div>
+<div class="pb-code"><span class="pb-code__prompt">$</span><span class="pb-code__text" tabindex="0">dotnet add package PlainBytes.System.Extensions</span><button class="pb-code__copy" type="button">Copy</button></div>
+<script>
+document.querySelectorAll('.pb-code__copy').forEach(function(b){b.addEventListener('click',function(){var t=b.previousElementSibling.textContent;try{navigator.clipboard.writeText(t).then(function(){b.textContent='Copied';setTimeout(function(){b.textContent='Copy'},1400)},function(){b.textContent='Select to copy'})}catch(e){b.textContent='Select to copy'}})});
+</script>
+</body></html>

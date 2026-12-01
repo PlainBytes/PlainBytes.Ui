@@ -1,0 +1,12 @@
+---
+import Catalogue from '../layouts/Catalogue.astro';
+import TokenTable from '../components/TokenTable.astro';
+---
+<Catalogue title="Tokens" current="tokens/" description="Colour, type and size tokens with their usage and measured contrast.">
+  <header class="pb-pagehead"><h1>Tokens</h1><span class="pb-pagehead__meta">tokens.json</span></header>
+  <div class="cat-body">
+    <section aria-labelledby="t-colour"><h2 id="t-colour" style="margin:0 0 8px">Colour</h2><TokenTable family="color" /></section>
+    <section aria-labelledby="t-type"><h2 id="t-type" style="margin:0 0 8px">Type</h2><TokenTable family="type" /></section>
+    <section aria-labelledby="t-size" style="display:grid;gap:24px"><h2 id="t-size" style="margin:0">Sizes</h2><TokenTable family="dimension" /></section>
+  </div>
+</Catalogue>

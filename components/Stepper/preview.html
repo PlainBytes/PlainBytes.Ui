@@ -1,0 +1,24 @@
+<!-- @dsCard group="App layout" height=150 width=960 subtitle="States, selection and a loop" -->
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Stepper</title></head>
+<body class="pb pb-app" style="margin:0;padding:24px">
+<div class="pb-steps" style="padding-top:12px">
+  <button class="pb-step is-ok"><span class="pb-step__n">1</span><span class="pb-status__mark"></span><span class="pb-step__name">plan</span><span class="pb-step__meta">agent · 4m 12s</span></button>
+  <span class="pb-steps__link"></span>
+  <div class="pb-steps__loop"><span class="pb-steps__loop-label">fix-cycle 2/3</span>
+    <button class="pb-step is-ok"><span class="pb-step__n">2</span><span class="pb-status__mark"></span><span class="pb-step__name">implement</span><span class="pb-step__meta">agent · 10m 55s</span></button>
+    <span class="pb-steps__link"></span>
+    <button class="pb-step is-running" aria-current="step"><span class="pb-step__n">3</span><svg class="pb-spin pb-spin-hex " viewBox="0 0 24 24" role="img" aria-label="Running"><polygon class="t" pathLength="100" points="12,2 20.66,7 20.66,17 12,22 3.34,17 3.34,7"/><polygon class="r" pathLength="100" points="12,2 20.66,7 20.66,17 12,22 3.34,17 3.34,7"/></svg><span class="pb-step__name">tests</span><span class="pb-step__meta">command · 41s</span></button>
+  </div>
+  <span class="pb-steps__link"></span>
+  <button class="pb-step is-pending"><span class="pb-step__n">4</span><span class="pb-status__mark"></span><span class="pb-step__name">review</span><span class="pb-step__meta">agent</span></button>
+  <span class="pb-steps__link"></span>
+  <button class="pb-step is-pending"><span class="pb-step__n">5</span><span class="pb-status__mark"></span><span class="pb-step__name">sign-off</span><span class="pb-step__meta">approval</span></button>
+</div>
+<div class="pb-steps" style="margin-top:16px">
+  <button class="pb-step is-fail"><span class="pb-step__n">3</span><span class="pb-status__mark"></span><span class="pb-step__name">tests</span><span class="pb-step__meta">failed · exit code 1</span></button>
+  <span class="pb-steps__link"></span>
+  <button class="pb-step is-wait"><span class="pb-step__n">5</span><span class="pb-status__mark"></span><span class="pb-step__name">sign-off</span><span class="pb-step__meta">waiting on you</span></button>
+</div>
+<script>/* static */</script>
+</body></html>

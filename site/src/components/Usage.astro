@@ -1,0 +1,8 @@
+---
+/** A token usage note, with its `backtick` spans shown as code. */
+interface Props {
+  text?: string;
+}
+const parts = (Astro.props.text ?? '').split('`');
+---
+{parts.map((part, i) => (i % 2 ? <code class="pb-mono">{part}</code> : part))}

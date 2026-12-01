@@ -1,0 +1,60 @@
+<!-- @dsCard height=288 -->
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>PlainBytes</title>
+<style>
+  html, body { margin:0; height:100%; }
+  body { background:var(--surface); color:var(--ink); font-family:var(--font-sans); overflow:hidden; }
+  .cover { position:relative; height:288px; overflow:hidden; }
+  .art { position:absolute; top:0; left:480px; width:480px; height:288px; overflow:hidden; }
+  .art svg { display:block; width:480px; height:288px; }
+  .indigo { fill:var(--indigo); }
+  .magenta { fill:var(--magenta); }
+  .deep { fill:var(--ink); }
+  .tint { fill:var(--surface-sunken); stroke:var(--line); stroke-width:var(--hairline); }
+  .cut { fill:var(--surface); }
+  .words { position:absolute; left:var(--space-8); bottom:var(--space-8); max-width:440px; }
+  .name { margin:0; font-size:72px; line-height:.95; font-weight:700; letter-spacing:-.03em; color:var(--ink); }
+  .tag { margin:var(--space-3) 0 0 3px; font-size:14px; line-height:20px; color:var(--ink-muted); }
+</style>
+</head>
+<body>
+<div class="cover">
+<div class="art" aria-hidden="true">
+<svg viewBox="0 0 480 288" width="480" height="288">
+<!--
+  blocks      indigo 160x233 slab bled off the top (the working colour, largest) · surface-sunken 112x136 tint · ink 153x192 slab bled off the right · magenta 56x16 once (the one accent per screen), about 30% of 960x288
+  arrangement a staggered stack like the logo's two layers, bottoms on one line at y=232, space-4 gutters; every slab has one corner cut at 30deg
+  pattern     rhombi, from "the look comes from the logo: two stacked rhombi at 30deg": 15 rhombi 32 wide (drop x slope) cut out of the ink slab in surface, rows offset half a pitch as an isometric grid
+  scales      chamfer-l 28 (drop 16) on the slabs, chamfer-m 14 (drop 8) on the tint, chamfer-s 8 (drop 4.6) on the magenta chip; gutters space-4; pitch 40 x 32
+-->
+<polygon class="indigo" points="24,-1 184,-1 184,232 52,232 24,216"/>
+<polygon class="tint" points="200.5,96.5 298,96.5 311.5,104.5 311.5,231.5 200.5,231.5"/>
+<polygon class="deep" points="356,40 481,40 481,232 328,232 328,56"/>
+<polygon class="cut" points="364,66.8 380,76 364,85.2 348,76"/>
+<polygon class="cut" points="404,66.8 420,76 404,85.2 388,76"/>
+<polygon class="cut" points="444,66.8 460,76 444,85.2 428,76"/>
+<polygon class="cut" points="384,98.8 400,108 384,117.2 368,108"/>
+<polygon class="cut" points="424,98.8 440,108 424,117.2 408,108"/>
+<polygon class="cut" points="464,98.8 480,108 464,117.2 448,108"/>
+<polygon class="cut" points="364,130.8 380,140 364,149.2 348,140"/>
+<polygon class="cut" points="404,130.8 420,140 404,149.2 388,140"/>
+<polygon class="cut" points="444,130.8 460,140 444,149.2 428,140"/>
+<polygon class="cut" points="384,162.8 400,172 384,181.2 368,172"/>
+<polygon class="cut" points="424,162.8 440,172 424,181.2 408,172"/>
+<polygon class="cut" points="464,162.8 480,172 464,181.2 448,172"/>
+<polygon class="cut" points="364,194.8 380,204 364,213.2 348,204"/>
+<polygon class="cut" points="404,194.8 420,204 404,213.2 388,204"/>
+<polygon class="cut" points="444,194.8 460,204 444,213.2 428,204"/>
+<polygon class="magenta" points="32,248 80,248 80,259.4 72,264 24,264 24,252.6"/>
+</svg>
+</div>
+<div class="words">
+  <h1 class="name">PlainBytes</h1>
+  <p class="tag">Small, open libraries and tools, kept plain.</p>
+</div>
+</div>
+</body>
+</html>

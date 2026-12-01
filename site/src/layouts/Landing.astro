@@ -1,0 +1,49 @@
+---
+// The landing page's frame: the site header and footer around a 1120px column, in the site style (not pb-app).
+import '@plainbytes/ui/fonts.css';
+import '@plainbytes/ui/tokens.css';
+import '@plainbytes/ui/components.css';
+import '../styles/landing.css';
+import pkg from '@plainbytes/ui/package.json';
+import { href } from '../lib/url.ts';
+
+interface Props {
+  title: string;
+  description: string;
+}
+const { title, description } = Astro.props;
+const github = 'https://github.com/PlainBytes/PlainBytes.Ui';
+const nav = [
+  [href('components/'), 'Components'],
+  [href('rules/'), 'Rules'],
+  [github, 'GitHub'],
+];
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="icon" type="image/png" href={href('ui/favicon.png')} />
+  </head>
+  <body class="pb">
+    <div class="land-col">
+      <header class="pb-header">
+        <a class="pb-header__brand" href={href('')}><img src={href('ui/plain-bytes-logo.png')} alt="" width="30" height="30" />PlainBytes.Ui</a>
+        <nav aria-label="Site">{nav.map(([url, label]) => <a href={url}>{label}</a>)}</nav>
+      </header>
+    </div>
+    <main class="land-col">
+      <slot />
+    </main>
+    <div class="land-col">
+      <footer class="land-foot">
+        <span class="land-foot__version">{pkg.name} {pkg.version}</span>
+        <span>Apache-2.0</span>
+        <a href={github}>GitHub</a>
+      </footer>
+    </div>
+  </body>
+</html>

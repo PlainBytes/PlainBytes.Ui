@@ -1,0 +1,12 @@
+/* Icon button + tooltip */
+.pb-iconbtn { display: inline-grid; place-items: center; width: var(--control-m); height: var(--control-m); padding: 0; border: 0; border-radius: var(--radius-0); background: transparent; color: var(--ink-muted); cursor: pointer; }
+.pb-iconbtn:hover { background: var(--surface-sunken); color: var(--ink); }
+.pb-iconbtn[aria-pressed="true"] { background: var(--indigo-tint); color: var(--indigo); }
+.pb-iconbtn--danger { color: var(--signal-fail); }
+.pb-iconbtn--danger:hover { color: var(--signal-fail); background: var(--signal-fail-tint); }
+.pb-iconbtn:disabled { color: var(--line-strong); background: transparent; cursor: not-allowed; }
+.pb-iconbtn--s { width: var(--control-s); height: var(--control-s); }
+.pb-toolbar { display: flex; align-items: center; gap: var(--space-1); }
+.pb-toolbar__sep { width: var(--hairline); align-self: stretch; margin: 4px var(--space-1); background: var(--line); }
+.pb-tip { display: inline-block; padding: 4px 8px; background: var(--ink); color: var(--surface); font: 400 12px/1.35 var(--font-sans); white-space: nowrap; }
+.pb-tip kbd { font: 500 11px/1 var(--font-mono); margin-left: 6px; opacity: .8; }

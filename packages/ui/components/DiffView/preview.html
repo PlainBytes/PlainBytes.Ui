@@ -1,0 +1,14 @@
+<!-- @dsCard group="App content" height=210 width=760 subtitle="Hunk with added and removed lines" -->
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Diff view</title></head>
+<body class="pb pb-app" style="margin:0;padding:24px">
+<div class="pb-codeview pb-diff">
+<div class="pb-diff__hunk">@@ -1,5 +1,5 @@ src/cart.ts</div>
+<div class="pb-codeview__line"><span class="pb-codeview__ln">1</span><span class="pb-diff__sign"> </span><span><span class="hljs-keyword">export</span> <span class="hljs-keyword">function</span> <span class="hljs-title">cartTotal</span>(items: <span class="hljs-type">CartItem</span>[]): <span class="hljs-type">number</span> {</span></div>
+<div class="pb-codeview__line is-del"><span class="pb-codeview__ln">2</span><span class="pb-diff__sign">-</span><span>  <span class="hljs-keyword">return</span> items.<span class="hljs-title">reduce</span>((t, i) =&gt; t + <span class="hljs-built_in">Math</span>.<span class="hljs-title">round</span>(i.price * i.qty), <span class="hljs-number">0</span>);</span></div>
+<div class="pb-codeview__line is-add"><span class="pb-codeview__ln">2</span><span class="pb-diff__sign">+</span><span>  <span class="hljs-keyword">const</span> <span class="hljs-variable">sum</span> = items.<span class="hljs-title">reduce</span>((t, i) =&gt; t + i.price * i.qty, <span class="hljs-number">0</span>);</span></div>
+<div class="pb-codeview__line is-add"><span class="pb-codeview__ln">3</span><span class="pb-diff__sign">+</span><span>  <span class="hljs-keyword">return</span> <span class="hljs-built_in">Math</span>.<span class="hljs-title">round</span>(sum * <span class="hljs-number">100</span>) / <span class="hljs-number">100</span>;</span></div>
+<div class="pb-codeview__line"><span class="pb-codeview__ln">4</span><span class="pb-diff__sign"> </span><span>}</span></div>
+</div>
+<script>/* static */</script>
+</body></html>

@@ -1,0 +1,33 @@
+---
+import '@plainbytes/ui/fonts.css';
+import '@plainbytes/ui/tokens.css';
+import '@plainbytes/ui/components.css';
+import '../styles/catalogue.css';
+import Nav from '../components/Nav.astro';
+import { href } from '../lib/url.ts';
+
+interface Props {
+  title: string;
+  current: string;
+  description?: string;
+}
+const { title, current, description } = Astro.props;
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title === 'PlainBytes.Ui' ? title : `${title} · PlainBytes.Ui`}</title>
+    {description && <meta name="description" content={description} />}
+    <link rel="icon" type="image/png" href={href('ui/favicon.png')} />
+  </head>
+  <body class="pb pb-app">
+    <div class="pb-shell cat-shell">
+      <Nav current={current} />
+      <main class="pb-main cat-main">
+        <slot />
+      </main>
+    </div>
+  </body>
+</html>

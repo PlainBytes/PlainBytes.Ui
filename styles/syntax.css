@@ -1,0 +1,10 @@
+/* Syntax: highlight.js classes mapped onto the code-* tokens (CodeView, DiffView). */
+.pb .hljs { color: var(--ink); background: transparent; }
+.pb .hljs-comment, .pb .hljs-quote { color: var(--code-comment); font-style: normal; }
+.pb .hljs-keyword, .pb .hljs-selector-tag, .pb .hljs-literal, .pb .hljs-built_in { color: var(--code-keyword); }
+.pb .hljs-string, .pb .hljs-attr, .pb .hljs-symbol, .pb .hljs-bullet, .pb .hljs-addition { color: var(--code-string); }
+.pb .hljs-number, .pb .hljs-meta { color: var(--code-number); }
+.pb .hljs-title, .pb .hljs-section, .pb .hljs-name { color: var(--code-function); }
+.pb .hljs-type, .pb .hljs-class { color: var(--code-type); }
+.pb .hljs-variable, .pb .hljs-template-variable, .pb .hljs-attribute, .pb .hljs-deletion { color: var(--code-variable); }
+.pb .hljs-strong { font-weight: 600; }
