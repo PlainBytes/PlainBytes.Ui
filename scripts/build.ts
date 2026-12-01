@@ -55,7 +55,8 @@ export async function build(root: string, opts: { check: boolean }): Promise<{ w
   for (const f of files) {
     const rel = join(PKG, f.path);
     const abs = join(root, rel);
-    if (existsSync(abs) && same(await readFile(abs), f.content)) continue;
+    const current = await readFile(abs).catch(() => undefined);
+    if (current && same(current, f.content)) continue;
     if (opts.check) {
       stale.push(rel);
       continue;
