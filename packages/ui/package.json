@@ -4,6 +4,7 @@
   "description": "PlainBytes design tokens, component styles and assets.",
   "type": "module",
   "license": "Apache-2.0",
+  "homepage": "https://plainbytes.github.io/PlainBytes.Ui/",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/PlainBytes/PlainBytes.Ui.git",
