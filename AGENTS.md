@@ -8,7 +8,7 @@ This repo owns the PlainBytes design tokens, rules and components, and publishes
 - `rules/` holds the brand book (`README.md`) and the app rules (`apps.md`).
 - `components/<Name>/` holds a component's `README.md` (guidelines), `preview.html` (live preview) and `<kebab-name>.css`. `components/order.json` fixes the order the stylesheets are joined in; `styles/` holds the shared base rules it also lists.
 - `assets/` holds logos and project marks.
-- `packages/ui/` is the published package. `site/` is the catalogue site. `scripts/` holds the build, the contrast check and their tests (Node 24, TypeScript run directly by node).
+- `packages/ui/` is the published package. Its `README.md` is the npm page and is edited by hand. `site/` is the catalogue site. `scripts/` holds the build, the contrast check and their tests (Node 24, TypeScript run directly by node).
 
 ## Generated files: never edit by hand
 
@@ -22,6 +22,11 @@ This repo owns the PlainBytes design tokens, rules and components, and publishes
 ```sh
 npm test && npm run build && npm run check && npm run typecheck && npm run test:site
 ```
+
+## Releasing
+
+1. Bump `version` in `packages/ui/package.json` and add a `## <version>` section to `CHANGELOG.md`. Merge to main.
+2. Publish a GitHub release tagged `v<version>`. `release.yml` publishes `@plainbytes/ui` to npm, `pages.yml` deploys the catalogue and `notify-site.yml` refreshes the project on plainbytes.github.io.
 
 ## Rules
 
