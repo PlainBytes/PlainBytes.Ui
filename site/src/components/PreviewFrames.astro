@@ -1,0 +1,67 @@
+---
+import type { Entry } from '../lib/catalogue.ts';
+import { href } from '../lib/url.ts';
+
+interface Props {
+  entry: Entry;
+}
+const { entry } = Astro.props;
+const WIDTHS = [1280, 720, 390];
+const initial = entry.width ?? 1280;
+const options = WIDTHS.includes(initial) ? WIDTHS : [initial, ...WIDTHS];
+---
+<section class="cat-frames" data-frames data-width={initial} aria-label="Preview">
+  <div class="pb-panehead" style="border: var(--hairline) solid var(--line)">
+    <span class="pb-panehead__title">Preview</span>
+    {entry.subtitle && <span class="pb-panehead__meta">{entry.subtitle}</span>}
+    <span class="pb-panehead__actions">
+      <span class="pb-seg" role="group" aria-label="Preview width">
+        {options.map((w) => (
+          <button type="button" class="pb-seg__opt" data-w={w} aria-pressed={String(w === initial)}>{w}</button>
+        ))}
+      </span>
+    </span>
+  </div>
+  {(['light', 'dark'] as const).map((theme) => (
+    <div class="cat-frame">
+      <span class="cat-frame__label">{theme === 'light' ? 'Light' : 'Dark'}</span>
+      <div class="cat-frame__box" data-box>
+        <iframe
+          title={`${entry.name}, ${theme} theme`}
+          src={href(`previews/${entry.name}/${theme}/index.html`)}
+          width={initial}
+          height={entry.height}
+          data-height={entry.height}
+          loading="lazy"
+        ></iframe>
+      </div>
+    </div>
+  ))}
+</section>
+
+<script>
+  for (const section of document.querySelectorAll<HTMLElement>('[data-frames]')) {
+    const buttons = [...section.querySelectorAll<HTMLButtonElement>('[data-w]')];
+    const boxes = [...section.querySelectorAll<HTMLElement>('[data-box]')];
+    let width = Number(section.dataset.width);
+    const layout = () => {
+      for (const box of boxes) {
+        const frame = box.querySelector('iframe')!;
+        const height = Number(frame.dataset.height);
+        const scale = Math.min(1, box.clientWidth / width);
+        frame.width = String(width);
+        frame.style.transform = scale < 1 ? `scale(${scale})` : '';
+        box.style.height = `${Math.ceil(height * scale) + 2}px`;
+      }
+    };
+    for (const b of buttons) {
+      b.addEventListener('click', () => {
+        width = Number(b.dataset.w);
+        for (const o of buttons) o.setAttribute('aria-pressed', String(o === b));
+        layout();
+      });
+    }
+    new ResizeObserver(layout).observe(section);
+    layout();
+  }
+</script>

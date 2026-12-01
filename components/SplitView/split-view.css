@@ -1,0 +1,17 @@
+/* Split view: one hairline frame, a visible divider with a grip, panes with fixed heads */
+.pb-split { display: flex; min-width: 0; min-height: 0; background: var(--surface); border: var(--hairline) solid var(--line); }
+.pb-pane { display: flex; flex-direction: column; min-width: 0; min-height: 0; background: var(--surface); }
+.pb-pane--side { flex: none; width: 280px; background: var(--surface-sunken); }
+.pb-pane--main { flex: 1; }
+.pb-pane__scroll { flex: 1; min-height: 0; overflow: auto; overscroll-behavior: contain; }
+.pb-split__handle { position: relative; z-index: 1; flex: none; display: flex; justify-content: center; width: 9px; margin-inline: -4px; cursor: col-resize; touch-action: none; outline: none; }
+.pb-split__handle::before { content: ""; width: var(--hairline); height: 100%; background: var(--line); }
+.pb-split__grip { position: absolute; top: 50%; left: 50%; width: 5px; height: 24px; transform: translate(-50%, -50%); background: var(--surface); box-shadow: inset 0 0 0 1px var(--line-strong); }
+.pb-split__handle:hover::before, .pb-split__handle.is-dragging::before, .pb-split__handle:focus-visible::before { width: 2px; background: var(--indigo); }
+.pb-split__handle:hover .pb-split__grip, .pb-split__handle.is-dragging .pb-split__grip { background: var(--indigo); box-shadow: none; }
+.pb-split__handle:focus-visible .pb-split__grip { outline: var(--focus-width) solid var(--indigo); outline-offset: 2px; }
+.pb-split--vertical { flex-direction: column; }
+.pb-split--vertical .pb-split__handle { width: auto; height: 9px; margin: -4px 0; align-items: center; cursor: row-resize; }
+.pb-split--vertical .pb-split__handle::before { width: 100%; height: var(--hairline); }
+.pb-split--vertical .pb-split__grip { width: 24px; height: 5px; }
+.pb-split--vertical .pb-split__handle:hover::before, .pb-split--vertical .pb-split__handle.is-dragging::before, .pb-split--vertical .pb-split__handle:focus-visible::before { width: 100%; height: 2px; }

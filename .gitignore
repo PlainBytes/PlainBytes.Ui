@@ -1,0 +1,7 @@
+node_modules/
+test-results/
+playwright-report/
+site/dist/
+site/.astro/
+.superpowers/
+site/.test-dist-*/

@@ -1,0 +1,10 @@
+# Dialog
+
+A modal question. `surface` panel, 1px `line` edge, no shadow, 480px wide, square. The backdrop is `scrim`: translucent `ink` by day, black by night, never a blur.
+
+- Title states the question or the action ("Delete this run?"). Body says what happens, with the real names.
+- Actions sit bottom right: the safe action first, the committing action last. A destructive dialog is the one place a filled danger button appears.
+- Esc and the safe action close it; focus starts on the safe action for destructive dialogs, on the first field otherwise.
+
+Consumer provides: title, body, two actions (three at most).
+Don't: centre the text, add an icon above the title, put a close X when there is a Cancel button.

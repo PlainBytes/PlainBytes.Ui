@@ -1,0 +1,84 @@
+import { test, before } from 'node:test';
+import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
+import { appendFileSync, cpSync, existsSync, mkdtempSync, readFileSync, rmSync, symlinkSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { pathToFileURL } from 'node:url';
+import { build } from './build.ts';
+
+const repo = new URL('../', import.meta.url).pathname;
+const SKIP = new Set(['node_modules', '.git', '.superpowers', 'dist', 'site', 'test-results', 'playwright-report']);
+let tmp = '';
+
+/** A copy of the repo's sources (no build output) with node_modules linked in. */
+function freshCopy(): string {
+  const dir = mkdtempSync(join(tmpdir(), 'pb-ui-build-'));
+  cpSync(repo, dir, { recursive: true, filter: (src) => !SKIP.has(src.slice(repo.length).split('/')[0]) && !src.includes('/packages/ui/dist') });
+  for (const d of ['rules', 'components', 'assets', 'fonts']) rmSync(join(dir, 'packages/ui', d), { recursive: true, force: true });
+  symlinkSync(join(repo, 'node_modules'), join(dir, 'node_modules'));
+  return dir;
+}
+
+before(async () => {
+  tmp = freshCopy();
+  await build(tmp, { check: false });
+});
+
+const ui = (p: string) => join(tmp, 'packages/ui', p);
+
+test('build then check is clean', async () => {
+  assert.deepEqual((await build(tmp, { check: true })).stale, []);
+});
+
+test('hand edit is caught', async () => {
+  const dir = freshCopy();
+  await build(dir, { check: false });
+  appendFileSync(join(dir, 'packages/ui/dist/components.css'), '.x { color: red; }\n');
+  assert.ok((await build(dir, { check: true })).stale.includes('packages/ui/dist/components.css'));
+});
+
+test('a copy whose source is gone is caught and removed', async () => {
+  const dir = freshCopy();
+  await build(dir, { check: false });
+  rmSync(join(dir, 'components/Dialog'), { recursive: true });
+  const order = JSON.parse(readFileSync(join(dir, 'components/order.json'), 'utf8')).filter((e: string) => e !== 'Dialog');
+  execFileSync('node', ['-e', `require('fs').writeFileSync(${JSON.stringify(join(dir, 'components/order.json'))}, ${JSON.stringify(JSON.stringify(order))})`]);
+  assert.ok((await build(dir, { check: true })).stale.includes('packages/ui/components/Dialog/README.md'));
+  await build(dir, { check: false });
+  assert.equal(existsSync(join(dir, 'packages/ui/components/Dialog')), false);
+});
+
+test('components.css has the stamp and no @import', () => {
+  const css = readFileSync(ui('dist/components.css'), 'utf8');
+  assert.match(css.split('\n')[0], /@plainbytes\/ui v0\.1\.0 — generated, do not edit/);
+  assert.doesNotMatch(css, /@import/);
+  assert.match(css, /\.pb-split \{/);
+});
+
+test('fonts.css', () => {
+  const css = readFileSync(ui('dist/fonts.css'), 'utf8');
+  const faces = css.split('@font-face').slice(1);
+  assert.ok(faces.some((f) => /font-family: "Archivo";/.test(f) && /font-weight: 100 900;/.test(f)));
+  for (const w of ['400', '500']) assert.ok(faces.some((f) => /font-family: "JetBrains Mono";/.test(f) && f.includes(`font-weight: ${w};`)), w);
+  for (const [, file] of css.matchAll(/url\("\.\.\/fonts\/([^"]+)"\)/g)) assert.ok(existsSync(ui(`fonts/${file}`)), file);
+  assert.ok(faces.every((f) => /font-display: swap;/.test(f) && /unicode-range: U\+/.test(f)));
+  assert.ok(existsSync(ui('fonts/OFL-Archivo.txt')));
+  assert.ok(existsSync(ui('fonts/OFL-JetBrainsMono.txt')));
+});
+
+test('package contents', () => {
+  const [pack] = JSON.parse(execFileSync('npm', ['pack', '--dry-run', '--json'], { cwd: ui(''), encoding: 'utf8' }));
+  const files: string[] = pack.files.map((f: { path: string }) => f.path);
+  for (const f of ['dist/tokens.css', 'dist/components.css', 'dist/tokens.d.ts', 'rules/README.md', 'components/SplitView/README.md', 'components/SplitView/preview.html', 'assets/marks/whiphand.png', 'fonts/OFL-Archivo.txt'])
+    assert.ok(files.includes(f), f);
+  assert.equal(files.filter((f) => f.endsWith('.ts') && !f.endsWith('.d.ts')).length, 0);
+  assert.equal(files.filter((f) => f.endsWith('.css') && f.startsWith('components/')).length, 0, 'component sources are not shipped');
+});
+
+test('exports resolve', async () => {
+  const mod = await import(pathToFileURL(ui('dist/tokens.js')).href);
+  assert.equal(mod.tokens.color.indigo.light, '#5039f2');
+  const ansi = JSON.parse(readFileSync(ui('dist/ansi.json'), 'utf8'));
+  assert.equal(ansi.dark.length, 16);
+});

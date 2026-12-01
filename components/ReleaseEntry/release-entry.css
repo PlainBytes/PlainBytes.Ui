@@ -1,0 +1,9 @@
+/* Release entry (changelog) */
+.pb-release { display: grid; grid-template-columns: 9.5em minmax(0, 1fr); gap: var(--space-2) var(--space-6); padding-block: var(--space-6); border-top: var(--hairline) solid var(--line); }
+.pb-release__when { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-2); }
+.pb-release__date { font-size: 14px; color: var(--ink-muted); white-space: nowrap; }
+.pb-release__body h3 { margin: 0 0 var(--space-2); font: 600 19px/1.3 var(--font-sans); }
+.pb-release__body ul { margin: 0; padding-left: 1.1em; }
+.pb-release__body li { margin-block: 2px; }
+.pb-release__body li::marker { color: var(--ink-muted); }
+@media (max-width: 560px) { .pb-release { grid-template-columns: minmax(0, 1fr); } .pb-release__when { flex-direction: row; align-items: center; gap: var(--space-3); } }

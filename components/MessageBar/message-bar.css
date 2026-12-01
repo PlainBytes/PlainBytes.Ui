@@ -1,0 +1,9 @@
+/* Message bar */
+.pb-msg { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); padding: var(--space-2) var(--space-3); background: var(--indigo-tint); color: var(--ink); font-size: 14px; }
+.pb-msg__word { display: inline-flex; align-items: center; gap: 6px; font-weight: 650; color: var(--indigo); }
+.pb-msg__word::before { content: ""; width: var(--status-mark); height: var(--status-mark); background: currentColor; }
+.pb-msg__text { flex: 1 1 16em; min-width: 0; }
+.pb-msg__actions { display: flex; gap: var(--space-2); margin-left: auto; }
+.pb-msg--ok { background: var(--signal-ok-tint); } .pb-msg--ok .pb-msg__word { color: var(--signal-ok); }
+.pb-msg--wait { background: var(--signal-wait-tint); } .pb-msg--wait .pb-msg__word { color: var(--signal-wait); }
+.pb-msg--fail { background: var(--signal-fail-tint); } .pb-msg--fail .pb-msg__word { color: var(--signal-fail); }

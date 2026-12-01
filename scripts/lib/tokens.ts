@@ -1,0 +1,198 @@
+// Turns tokens.json into tokens.css, an Avalonia resource dictionary, a typed JS module and the ANSI palette.
+// Ported from PlainBytes.Marketplace/scripts/lib/tokens.ts and extended for aliases, alpha colours,
+// per-style font families, any dimension family and forced themes.
+
+type Theme = 'light' | 'dark';
+type Themed = { light: string; dark: string };
+type Token = { name: string; value: string | Themed; usage?: string };
+type TypeStyle = {
+  name: string;
+  fontSize: string;
+  lineHeight: string;
+  fontWeight: number;
+  letterSpacing?: string;
+  family?: 'sans' | 'mono';
+};
+export type Tokens = {
+  name?: string;
+  version?: number;
+  color: { themes?: unknown; tokens: Token[] };
+  type: { families: { sans: string; mono: string }; groups: { name: string; family: 'sans' | 'mono'; styles: TypeStyle[] }[] };
+} & Record<string, unknown>;
+
+const RESERVED = new Set(['name', 'version', 'color', 'type']);
+const ANSI = ['black', 'red', 'green', 'yellow', 'blue', 'magenta', 'cyan', 'white'];
+const ANSI_NAMES = [...ANSI.map((c) => `ansi-${c}`), ...ANSI.map((c) => `ansi-bright-${c}`)];
+const RAMP_STEPS = Array.from({ length: 16 }, (_, i) => (i + 1) * 10);
+
+const stamp = (version: string) => `@plainbytes/ui v${version} — generated, do not edit`;
+const themed = (v: Token['value']): v is Themed => typeof v === 'object';
+const aliasOf = (v: string) => /^\{([^}]+)\}$/.exec(v)?.[1];
+const raw = (t: Token, theme: Theme) => (themed(t.value) ? t.value[theme] : t.value);
+
+/** Every top-level `{ tokens: [...] }` family other than colour and type, in file order. */
+function dimensionFamilies(t: Tokens): [string, Token[]][] {
+  return Object.entries(t)
+    .filter(([k, v]) => !RESERVED.has(k) && Array.isArray((v as { tokens?: unknown })?.tokens))
+    .map(([k, v]) => [k, (v as { tokens: Token[] }).tokens]);
+}
+
+function typeStyles(t: Tokens): (TypeStyle & { family: 'sans' | 'mono' })[] {
+  return t.type.groups.flatMap((g) => g.styles.map((s) => ({ ...s, family: s.family ?? g.family })));
+}
+
+/** The colour a token ends at in a theme, following aliases. Throws on a missing or circular alias. */
+export function resolveColor(t: Tokens, name: string, theme: Theme, seen: string[] = []): string {
+  if (seen.includes(name)) throw new Error(`Circular colour alias: ${[...seen, name].join(' → ')}`);
+  const token = t.color.tokens.find((c) => c.name === name);
+  if (!token) throw new Error(`Unknown colour token: ${name}${seen.length ? ` (alias from ${seen.at(-1)})` : ''}`);
+  const value = raw(token, theme);
+  const alias = aliasOf(value);
+  return alias ? resolveColor(t, alias, theme, [...seen, name]) : value.toLowerCase();
+}
+
+/** A colour as CSS writes it: aliases become var() so they follow the theme. */
+function cssColor(value: string): string {
+  const alias = aliasOf(value);
+  return alias ? `var(--${alias})` : value;
+}
+
+export function tokensCss(t: Tokens, version: string): string {
+  const root: string[] = ['  color-scheme: light dark;'];
+  for (const [, list] of dimensionFamilies(t)) for (const d of list) root.push(`  --${d.name}: ${d.value};`);
+  root.push(`  --font-sans: ${t.type.families.sans};`, `  --font-mono: ${t.type.families.mono};`);
+  for (const s of typeStyles(t)) {
+    root.push(
+      `  --type-${s.name}-family: var(--font-${s.family});`,
+      `  --type-${s.name}-size: ${s.fontSize};`,
+      `  --type-${s.name}-line-height: ${s.lineHeight};`,
+      `  --type-${s.name}-weight: ${s.fontWeight};`,
+    );
+    if (s.letterSpacing) root.push(`  --type-${s.name}-tracking: ${s.letterSpacing};`);
+  }
+  const light = t.color.tokens.map((c) => `  --${c.name}: ${cssColor(raw(c, 'light'))};`);
+  const dark = (indent: string) =>
+    t.color.tokens.filter((c) => themed(c.value)).map((c) => `${indent}--${c.name}: ${cssColor(raw(c, 'dark'))};`);
+  return [
+    `/* ${stamp(version)}. PlainBytes design tokens: light and dark follow the system; data-theme forces one. */`,
+    ':root {', ...root, '}', '',
+    ':root, :root[data-theme="light"] {', ...light, '}', '',
+    ':root[data-theme="light"] {', '  color-scheme: light;', '}', '',
+    ':root[data-theme="dark"] {', '  color-scheme: dark;', ...dark('  '), '}', '',
+    '@media (prefers-color-scheme: dark) {', '  :root:not([data-theme="light"]) {', ...dark('    '), '  }', '}', '',
+  ].join('\n');
+}
+
+const pascal = (kebab: string) => kebab.split('-').map((p) => p[0].toUpperCase() + p.slice(1)).join('');
+const num = (v: string) => Number.parseFloat(v);
+const round = (n: number) => String(Math.round(n * 100) / 100);
+const GENERIC_FONTS = new Set(['sans-serif', 'serif', 'monospace', 'ui-monospace', 'system-ui']);
+const xamlFamily = (css: string) =>
+  css.split(',').map((f) => f.trim().replace(/^"(.*)"$/, '$1')).filter((f) => !GENERIC_FONTS.has(f)).join(', ');
+
+/** `#rrggbb` → `#RRGGBB`; `#rrggbbaa` → `#AARRGGBB`, the order Avalonia reads. */
+function xamlColor(hex: string): string {
+  const h = hex.replace('#', '').toUpperCase();
+  if (h.length === 8) return `#${h.slice(6)}${h.slice(0, 6)}`;
+  if (h.length === 6) return `#${h}`;
+  throw new Error(`Avalonia needs a 6 or 8 digit hex colour, got ${hex}`);
+}
+
+export function tokensAvalonia(t: Tokens, version: string): string {
+  const theme = (key: Theme) => {
+    const lines = [`      <ResourceDictionary x:Key="${key === 'light' ? 'Light' : 'Dark'}">`];
+    for (const c of t.color.tokens) {
+      lines.push(`        <Color x:Key="${pascal(c.name)}">${xamlColor(resolveColor(t, c.name, key))}</Color>`);
+      lines.push(`        <SolidColorBrush x:Key="${pascal(c.name)}Brush" Color="{DynamicResource ${pascal(c.name)}}" />`);
+    }
+    lines.push('      </ResourceDictionary>');
+    return lines;
+  };
+  const shared: string[] = [];
+  for (const [family, list] of dimensionFamilies(t)) {
+    for (const d of list) {
+      const n = num(String(d.value));
+      if (Number.isNaN(n)) continue;
+      if (family === 'radius') shared.push(`  <CornerRadius x:Key="${pascal(d.name)}">${round(n)}</CornerRadius>`);
+      else shared.push(`  <x:Double x:Key="${pascal(d.name)}">${round(n)}</x:Double>`);
+    }
+  }
+  shared.push(
+    `  <FontFamily x:Key="FontSans">${xamlFamily(t.type.families.sans)}</FontFamily>`,
+    `  <FontFamily x:Key="FontMono">${xamlFamily(t.type.families.mono)}</FontFamily>`,
+  );
+  for (const s of typeStyles(t)) {
+    const key = `Type${pascal(s.name)}`;
+    const size = num(s.fontSize);
+    shared.push(
+      `  <FontFamily x:Key="${key}Family">${xamlFamily(t.type.families[s.family])}</FontFamily>`,
+      `  <x:Double x:Key="${key}Size">${round(size)}</x:Double>`,
+      `  <x:Double x:Key="${key}LineHeight">${round(size * num(s.lineHeight))}</x:Double>`,
+      `  <FontWeight x:Key="${key}Weight">${s.fontWeight}</FontWeight>`,
+      `  <x:Double x:Key="${key}LetterSpacing">${round(size * (s.letterSpacing ? num(s.letterSpacing) : 0))}</x:Double>`,
+    );
+  }
+  return [
+    `<!-- ${stamp(version)}. PlainBytes design tokens for Avalonia. Merge into App.axaml; colours follow the theme variant. -->`,
+    '<ResourceDictionary xmlns="https://github.com/avaloniaui"',
+    '                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">',
+    '  <ResourceDictionary.ThemeDictionaries>',
+    ...theme('light'), ...theme('dark'),
+    '  </ResourceDictionary.ThemeDictionaries>',
+    ...shared,
+    '</ResourceDictionary>', '',
+  ].join('\n');
+}
+
+function ansi(t: Tokens): { light: string[]; dark: string[] } {
+  return {
+    light: ANSI_NAMES.map((n) => resolveColor(t, n, 'light')),
+    dark: ANSI_NAMES.map((n) => resolveColor(t, n, 'dark')),
+  };
+}
+
+export function ansiJson(t: Tokens): string {
+  return `${JSON.stringify(ansi(t), null, 2)}\n`;
+}
+
+export function tokensModule(t: Tokens, version: string): { js: string; dts: string } {
+  const color = Object.fromEntries(
+    t.color.tokens.map((c) => [c.name, { light: resolveColor(t, c.name, 'light'), dark: resolveColor(t, c.name, 'dark') }]),
+  );
+  const size = Object.fromEntries(dimensionFamilies(t).flatMap(([, list]) => list.map((d) => [d.name, String(d.value)])));
+  const type = Object.fromEntries(
+    typeStyles(t).map((s) => [
+      s.name,
+      { family: s.family, size: s.fontSize, lineHeight: s.lineHeight, weight: s.fontWeight, ...(s.letterSpacing ? { tracking: s.letterSpacing } : {}) },
+    ]),
+  );
+  const brandRamp = Object.fromEntries(RAMP_STEPS.map((step) => [step, resolveColor(t, `brand-${step}`, 'light')]));
+  const header = `// ${stamp(version)}. PlainBytes design tokens with aliases resolved.`;
+  const js = [
+    header,
+    `export const tokens = ${JSON.stringify({ color, size, type }, null, 2)};`,
+    `export const ansi = ${JSON.stringify(ansi(t), null, 2)};`,
+    `export const brandRamp = ${JSON.stringify(brandRamp, null, 2)};`,
+    '',
+  ].join('\n');
+  const union = (names: string[]) => names.map((n) => JSON.stringify(n)).join(' | ');
+  const dts = [
+    header,
+    `export type ColorName = ${union(Object.keys(color))};`,
+    `/** Every dimension token (spacing, radius, chamfer, angle, line width, size). */`,
+    `export type SizeName = ${union(Object.keys(size))};`,
+    `export type TypeName = ${union(Object.keys(type))};`,
+    'export interface TypeStyle { family: "sans" | "mono"; size: string; lineHeight: string; weight: number; tracking?: string }',
+    'export declare const tokens: {',
+    '  color: Record<ColorName, { light: string; dark: string }>;',
+    '  size: Record<SizeName, string>;',
+    '  type: Record<TypeName, TypeStyle>;',
+    '};',
+    '/** The 16 ANSI colours in index order (black … bright white) for each theme. */',
+    'export declare const ansi: { light: string[]; dark: string[] };',
+    `/** Fluent UI brand ramp, steps 10 to 160. */`,
+    `export declare const brandRamp: Record<${RAMP_STEPS.join(' | ')}, string>;`,
+    '',
+  ].join('\n');
+  return { js, dts };
+}

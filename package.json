@@ -1,0 +1,33 @@
+{
+  "name": "plainbytes-ui",
+  "private": true,
+  "type": "module",
+  "description": "PlainBytes design tokens, styles and components.",
+  "license": "Apache-2.0",
+  "engines": {
+    "node": ">=24"
+  },
+  "workspaces": [
+    "packages/*",
+    "site"
+  ],
+  "scripts": {
+    "test": "node --test \"scripts/**/*.test.ts\" \"site/src/**/*.test.ts\"",
+    "typecheck": "tsc --noEmit",
+    "build": "node scripts/build.ts",
+    "build:check": "node scripts/build.ts --check",
+    "contrast": "node scripts/contrast.ts",
+    "check": "npm run build:check && npm run contrast",
+    "site:build": "npm run build && npm run build -w site",
+    "site:dev": "npm run build && npm run dev -w site",
+    "test:site": "npm run site:build && playwright test"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "4.14.1",
+    "@fontsource-variable/archivo": "5.3.0",
+    "@fontsource/jetbrains-mono": "5.3.0",
+    "@playwright/test": "1.65.1",
+    "@types/node": "24.19.2",
+    "typescript": "6.0.3"
+  }
+}

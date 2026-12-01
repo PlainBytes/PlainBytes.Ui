@@ -1,0 +1,16 @@
+/* Pane head: the one header for every pane and detail view */
+.pb-panehead { display: flex; align-items: center; gap: var(--space-3); flex: none; min-width: 0; min-height: 40px; padding: 0 var(--space-2) 0 var(--space-3); background: var(--surface); border-bottom: var(--hairline) solid var(--line); }
+.pb-pane--side .pb-panehead { background: var(--surface-sunken); }
+.pb-panehead__title { font: 600 13px/1.3 var(--font-sans); white-space: nowrap; }
+.pb-panehead__file { display: flex; align-items: center; gap: 6px; flex: 0 1 auto; min-width: 0; font: 400 13px/1.3 var(--font-mono); }
+.pb-panehead__file .pb-icon { color: var(--ink-muted); }
+.pb-panehead__dir { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; direction: rtl; text-align: left; color: var(--ink-muted); }
+.pb-panehead__name { flex: none; font-weight: 500; color: var(--ink); white-space: nowrap; }
+.pb-panehead__meta { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 400 12px/1 var(--font-mono); color: var(--ink-muted); }
+.pb-panehead__actions { display: flex; align-items: center; gap: var(--space-1); flex: none; margin-left: auto; }
+
+/* Segmented switch: two or three views of the same thing */
+.pb-seg { display: inline-flex; box-shadow: inset 0 0 0 1px var(--line-strong); }
+.pb-seg__opt { height: 28px; padding: 0 10px; border: 0; background: transparent; color: var(--ink-muted); font: 600 12px/1 var(--font-sans); cursor: pointer; white-space: nowrap; }
+.pb-seg__opt:hover { color: var(--ink); }
+.pb-seg__opt[aria-selected="true"], .pb-seg__opt[aria-pressed="true"] { background: var(--ink); color: var(--surface); }

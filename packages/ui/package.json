@@ -1,0 +1,25 @@
+{
+  "name": "@plainbytes/ui",
+  "version": "0.1.0",
+  "description": "PlainBytes design tokens, component styles and assets.",
+  "type": "module",
+  "license": "Apache-2.0",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/PlainBytes/PlainBytes.Ui.git",
+    "directory": "packages/ui"
+  },
+  "files": ["dist", "rules", "components", "assets", "fonts"],
+  "sideEffects": ["*.css"],
+  "exports": {
+    "./tokens.css": "./dist/tokens.css",
+    "./components.css": "./dist/components.css",
+    "./fonts.css": "./dist/fonts.css",
+    "./tokens": { "types": "./dist/tokens.d.ts", "default": "./dist/tokens.js" },
+    "./tokens.json": "./dist/tokens.json",
+    "./tokens.avalonia.axaml": "./dist/tokens.avalonia.axaml",
+    "./ansi.json": "./dist/ansi.json",
+    "./assets/*": "./assets/*",
+    "./package.json": "./package.json"
+  }
+}

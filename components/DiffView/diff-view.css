@@ -1,0 +1,7 @@
+.pb-diff .pb-codeview__line { grid-template-columns: 3.5em 1.5em minmax(0, 1fr); }
+.pb-diff__sign { color: var(--ink-muted); user-select: none; }
+.pb-diff .is-add { background: var(--diff-add); }
+.pb-diff .is-add .pb-diff__sign { color: var(--signal-ok); }
+.pb-diff .is-del { background: var(--diff-del); }
+.pb-diff .is-del .pb-diff__sign { color: var(--signal-fail); }
+.pb-diff__hunk { padding: 2px var(--space-3); color: var(--ink-muted); background: var(--surface); border-block: var(--hairline) solid var(--line); }

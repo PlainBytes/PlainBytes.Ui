@@ -1,0 +1,23 @@
+---
+import type { GetStaticPaths } from 'astro';
+import { getCollection, render } from 'astro:content';
+import Catalogue from '../../layouts/Catalogue.astro';
+import PreviewFrames from '../../components/PreviewFrames.astro';
+import { entries, type Entry } from '../../lib/catalogue.ts';
+
+export const getStaticPaths = (() => entries.map((entry) => ({ params: { name: entry.name }, props: { entry } }))) satisfies GetStaticPaths;
+
+const { entry } = Astro.props as { entry: Entry };
+const readme = (await getCollection('components')).find((c) => c.id === entry.name);
+const Content = readme ? (await render(readme)).Content : null;
+---
+<Catalogue title={entry.name} current={`components/${entry.name}/`} description={entry.subtitle}>
+  <header class="pb-pagehead">
+    <h1>{entry.name}</h1>
+    <span class="pb-pagehead__meta">{entry.group}</span>
+  </header>
+  <div class="cat-body">
+    <PreviewFrames entry={entry} />
+    {Content && <article class="cat-prose"><Content /></article>}
+  </div>
+</Catalogue>

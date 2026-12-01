@@ -1,0 +1,15 @@
+/* Project card: hairline via 1px wrapper, cut top-right */
+.pb-card { --c: var(--chamfer-m); --r: calc(var(--c) * var(--slope)); background: var(--line); padding: var(--hairline); clip-path: polygon(0 0, calc(100% - var(--c)) 0, 100% var(--r), 100% 100%, 0 100%); }
+.pb-card__in { height: 100%; display: flex; flex-direction: column; gap: var(--space-4); padding: var(--space-6); background: var(--surface); clip-path: polygon(0 0, calc(100% - var(--c)) 0, 100% var(--r), 100% 100%, 0 100%); }
+.pb-card:hover { background: var(--indigo); }
+.pb-card__top { display: flex; align-items: center; gap: var(--space-3); }
+.pb-card__mark { width: 40px; height: 40px; flex: none; }
+.pb-card__name { margin: 0; font: 600 19px/1.3 var(--font-sans); letter-spacing: -0.01em; }
+.pb-card__name a { color: var(--ink); text-decoration: none; }
+.pb-card__name a:hover { color: var(--indigo); }
+.pb-card__desc { margin: 0; color: var(--ink); font-size: 15px; line-height: 1.55; }
+.pb-card__meta { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-4); font-size: 14px; color: var(--ink-muted); }
+.pb-card__lang { display: inline-flex; align-items: center; gap: 6px; }
+.pb-card__links { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-4); margin-top: auto; padding-top: var(--space-4); border-top: var(--hairline) solid var(--line); font-weight: 600; font-size: 14px; }
+.pb-card__links a { text-decoration: none; }
+.pb-card__links a:hover { text-decoration: underline; }

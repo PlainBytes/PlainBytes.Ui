@@ -1,0 +1,11 @@
+/* Button */
+.pb-btn { display: inline-flex; align-items: center; gap: var(--space-2); min-height: 40px; padding: 0 calc(var(--space-3) * 1.5); border: 0; border-radius: var(--radius-0); font: 600 14px/1 var(--font-sans); text-decoration: none; cursor: pointer; }
+.pb-btn--primary { background: var(--indigo); color: var(--on-indigo); }
+.pb-btn--primary:hover { background: var(--ink); color: var(--surface); }
+.pb-btn--secondary { background: var(--surface-sunken); color: var(--ink); box-shadow: inset 0 0 0 1px var(--line-strong); }
+.pb-btn--secondary:hover { color: var(--indigo); }
+.pb-btn--ghost { background: transparent; color: var(--indigo); padding-inline: var(--space-2); }
+.pb-btn--ghost:hover { text-decoration: underline; text-underline-offset: 3px; }
+.pb .pb-btn { color: inherit; }
+.pb .pb-btn--primary { color: var(--on-indigo); }
+.pb .pb-btn--ghost { color: var(--indigo); }

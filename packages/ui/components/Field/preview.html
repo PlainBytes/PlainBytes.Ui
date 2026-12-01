@@ -1,0 +1,14 @@
+<!-- @dsCard group="App forms" height=250 width=760 subtitle="Input, mono, select, error, check, switch" -->
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Field</title></head>
+<body class="pb pb-app" style="margin:0;padding:24px">
+<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 24px;max-width:700px">
+  <div class="pb-field"><label class="pb-field__label" for="f1">Run name</label><input class="pb-input" id="f1" value="OAuth support"><span class="pb-field__hint">Shown in the runs list. Optional.</span></div>
+  <div class="pb-field"><label class="pb-field__label" for="f2">Working folder</label><input class="pb-input pb-input--mono" id="f2" value="/home/dev/shop"></div>
+  <div class="pb-field"><label class="pb-field__label" for="f3">Workflow</label><span class="pb-select"><select class="pb-input" id="f3"><option>iterate</option><option>develop</option></select></span></div>
+  <div class="pb-field"><label class="pb-field__label" for="f4">Workflow name</label><input class="pb-input pb-input--mono" id="f4" value="Review PR" aria-invalid="true"><span class="pb-field__error">Use lower case letters, digits and dashes: review-pr</span></div>
+  <label class="pb-check"><input type="checkbox" checked> Run in a new worktree</label>
+  <label class="pb-check"><input class="pb-switch" type="checkbox" role="switch" checked> Remote access</label>
+</div>
+<script>/* static */</script>
+</body></html>
