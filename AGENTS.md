@@ -16,6 +16,7 @@ This repo owns the PlainBytes design tokens, rules and components, and publishes
 
 - `packages/ui/dist/**`
 - the copies under `packages/ui/{rules,components,assets,fonts}`
+- `packages/ui/LICENSE`, copied from `LICENSE`
 
 ## Before every commit
 

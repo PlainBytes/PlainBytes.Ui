@@ -70,10 +70,14 @@ test('fonts.css', () => {
 test('package contents', () => {
   const [pack] = JSON.parse(execFileSync('npm', ['pack', '--dry-run', '--json'], { cwd: ui(''), encoding: 'utf8' }));
   const files: string[] = pack.files.map((f: { path: string }) => f.path);
-  for (const f of ['dist/tokens.css', 'dist/components.css', 'dist/tokens.d.ts', 'rules/README.md', 'components/SplitView/README.md', 'components/SplitView/preview.html', 'assets/marks/whiphand.png', 'fonts/OFL-Archivo.txt'])
+  for (const f of ['README.md', 'LICENSE', 'dist/tokens.css', 'dist/components.css', 'dist/tokens.d.ts', 'rules/README.md', 'components/SplitView/README.md', 'components/SplitView/preview.html', 'assets/marks/whiphand.png', 'fonts/OFL-Archivo.txt'])
     assert.ok(files.includes(f), f);
   assert.equal(files.filter((f) => f.endsWith('.ts') && !f.endsWith('.d.ts')).length, 0);
   assert.equal(files.filter((f) => f.endsWith('.css') && f.startsWith('components/')).length, 0, 'component sources are not shipped');
+});
+
+test('LICENSE is the repo licence', () => {
+  assert.equal(readFileSync(ui('LICENSE'), 'utf8'), readFileSync(join(tmp, 'LICENSE'), 'utf8'));
 });
 
 test('exports resolve', async () => {
