@@ -35,4 +35,8 @@ jobs:
       - name: Check CHANGELOG.md has a section for this version
         shell: bash
         run: grep -qxF "## ${GITHUB_REF_NAME#v}" CHANGELOG.md
+      # First publish only: npm adds a trusted publisher to a package that exists.
+      # After it, add the trusted publisher, then remove this env and the NPM_TOKEN secret.
       - run: npm publish --provenance --access public -w packages/ui
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
