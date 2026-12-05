@@ -10,3 +10,6 @@ install: npm install @plainbytes/ui
 package:
   registry: npm
   id: '@plainbytes/ui'
+site:
+  url: https://plainbytes.github.io/PlainBytes.Ui/
+  label: Catalogue

@@ -46,3 +46,12 @@ test('one component page and two preview pages per preview', () => {
   assert.ok(pages.includes(join('components', 'index.html')), 'component list');
   assert.equal(pages.filter((p) => p.startsWith('components/') && p !== join('components', 'index.html')).length, names.length);
 });
+
+test('the landing page and the catalogue link back to the project on the PlainBytes site', () => {
+  for (const page of ['index.html', 'components/index.html', 'tokens/index.html']) {
+    const html = readFileSync(join(dist, page), 'utf8');
+    for (const url of ['https://plainbytes.github.io/', 'https://plainbytes.github.io/ui/', 'https://plainbytes.github.io/ui/changelog/']) {
+      assert.ok(html.includes(`href="${url}"`), `${page} links ${url}`);
+    }
+  }
+});

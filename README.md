@@ -8,7 +8,7 @@ npm i @plainbytes/ui
 
 Load `@plainbytes/ui/fonts.css`, `tokens.css` and `components.css` in that order, and put `class="pb"` on the root element (`pb pb-app` in an app).
 
-The catalogue at https://plainbytes.github.io/PlainBytes.Ui/ previews every component in both themes. Its source is in [site/](site/); run it with `npm run site:dev`.
+The catalogue at https://plainbytes.github.io/PlainBytes.Ui/ previews every component in both themes. Its source is in [site/](site/); run it with `npm run site:dev`. It links back to the project page and changelog at https://plainbytes.github.io/ui/.
 
 ## Contributing
 

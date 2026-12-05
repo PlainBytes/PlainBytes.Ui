@@ -26,7 +26,7 @@ test('width switch resizes both frames', async ({ page }) => {
 
 test('keyboard reaches the sidebar links with a visible focus ring', async ({ page }) => {
   await page.goto('/components/');
-  const names = ['PlainBytes.Ui', 'Components', 'Tokens', 'Rules', 'App rules'];
+  const names = ['PlainBytes', 'Ui', 'Components', 'Tokens', 'Rules', 'App rules', 'Project page', 'Changelog'];
   for (const name of names) {
     await page.keyboard.press('Tab');
     const focused = page.locator(':focus');
