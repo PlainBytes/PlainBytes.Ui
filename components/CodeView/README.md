@@ -1,6 +1,6 @@
 # Code view
 
-Source, logs and artifacts in a `surface-sunken` block cut `chamfer-m` at the top right, like the site's code block. Mono 13px/1.6, line numbers in `ink-muted` behind a hairline.
+Source, logs and artifacts in a `surface-sunken` block with `radius-m` corners. Inside a pane body it fills the pane and drops its corners. Mono 13px/1.6, line numbers in `ink-muted` behind a hairline.
 
 Syntax colours come from the `code-*` tokens, and `components.css` maps highlight.js classes onto them under `.pb`, so a highlight.js app needs no theme stylesheet:
 

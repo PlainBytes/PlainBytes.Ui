@@ -17,6 +17,7 @@
     "build": "node scripts/build.ts",
     "build:check": "node scripts/build.ts --check",
     "contrast": "node scripts/contrast.ts",
+    "brand-ramp": "node scripts/brand-ramp.ts",
     "check": "npm run build:check && npm run contrast",
     "site:build": "npm run build && npm run build -w site",
     "site:dev": "npm run build && npm run dev -w site",

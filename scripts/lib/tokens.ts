@@ -5,6 +5,8 @@
 type Theme = 'light' | 'dark';
 type Themed = { light: string; dark: string };
 type Token = { name: string; value: string | Themed; usage?: string };
+/** A dimension token; `color` names a colour token that completes it per theme (shadows). */
+type Dimension = { name: string; value: string; color?: string; usage?: string };
 type TypeStyle = {
   name: string;
   fontSize: string;
@@ -31,11 +33,17 @@ const aliasOf = (v: string) => /^\{([^}]+)\}$/.exec(v)?.[1];
 const raw = (t: Token, theme: Theme) => (themed(t.value) ? t.value[theme] : t.value);
 
 /** Every top-level `{ tokens: [...] }` family other than colour and type, in file order. */
-function dimensionFamilies(t: Tokens): [string, Token[]][] {
+function dimensionFamilies(t: Tokens): [string, Dimension[]][] {
   return Object.entries(t)
     .filter(([k, v]) => !RESERVED.has(k) && Array.isArray((v as { tokens?: unknown })?.tokens))
-    .map(([k, v]) => [k, (v as { tokens: Token[] }).tokens]);
+    .map(([k, v]) => [k, (v as { tokens: Dimension[] }).tokens]);
 }
+
+/** Dimension tokens that carry a themed colour, such as `shadow-overlay`. */
+const coloured = (t: Tokens) => dimensionFamilies(t).flatMap(([, list]) => list.filter((d) => d.color));
+
+/** A coloured dimension with its colour resolved for one theme. */
+const withColor = (t: Tokens, d: Dimension, theme: Theme) => `${d.value} ${resolveColor(t, d.color!, theme)}`;
 
 function typeStyles(t: Tokens): (TypeStyle & { family: 'sans' | 'mono' })[] {
   return t.type.groups.flatMap((g) => g.styles.map((s) => ({ ...s, family: s.family ?? g.family })));
@@ -59,7 +67,7 @@ function cssColor(value: string): string {
 
 export function tokensCss(t: Tokens, version: string): string {
   const root: string[] = ['  color-scheme: light dark;'];
-  for (const [, list] of dimensionFamilies(t)) for (const d of list) root.push(`  --${d.name}: ${d.value};`);
+  for (const [, list] of dimensionFamilies(t)) for (const d of list) root.push(`  --${d.name}: ${d.value}${d.color ? ` var(--${d.color})` : ''};`);
   root.push(`  --font-sans: ${t.type.families.sans};`, `  --font-mono: ${t.type.families.mono};`);
   for (const s of typeStyles(t)) {
     root.push(
@@ -105,12 +113,18 @@ export function tokensAvalonia(t: Tokens, version: string): string {
       lines.push(`        <Color x:Key="${pascal(c.name)}">${xamlColor(resolveColor(t, c.name, key))}</Color>`);
       lines.push(`        <SolidColorBrush x:Key="${pascal(c.name)}Brush" Color="{DynamicResource ${pascal(c.name)}}" />`);
     }
+    for (const d of coloured(t)) {
+      const [x, y, blur, spread] = d.value.split(/\s+/).map(num);
+      const color = xamlColor(resolveColor(t, d.color!, key));
+      lines.push(`        <BoxShadows x:Key="${pascal(d.name)}">${[x, y, blur, spread ?? 0].map(round).join(' ')} ${color}</BoxShadows>`);
+    }
     lines.push('      </ResourceDictionary>');
     return lines;
   };
   const shared: string[] = [];
   for (const [family, list] of dimensionFamilies(t)) {
     for (const d of list) {
+      if (d.color) continue;
       const n = num(String(d.value));
       if (Number.isNaN(n)) continue;
       if (family === 'radius') shared.push(`  <CornerRadius x:Key="${pascal(d.name)}">${round(n)}</CornerRadius>`);
@@ -159,7 +173,12 @@ export function tokensModule(t: Tokens, version: string): { js: string; dts: str
   const color = Object.fromEntries(
     t.color.tokens.map((c) => [c.name, { light: resolveColor(t, c.name, 'light'), dark: resolveColor(t, c.name, 'dark') }]),
   );
-  const size = Object.fromEntries(dimensionFamilies(t).flatMap(([, list]) => list.map((d) => [d.name, String(d.value)])));
+  const size = Object.fromEntries(
+    dimensionFamilies(t).flatMap(([, list]) => list.filter((d) => !d.color).map((d) => [d.name, String(d.value)])),
+  );
+  const shadow = Object.fromEntries(
+    coloured(t).map((d) => [d.name, { light: withColor(t, d, 'light'), dark: withColor(t, d, 'dark') }]),
+  );
   const type = Object.fromEntries(
     typeStyles(t).map((s) => [
       s.name,
@@ -170,7 +189,7 @@ export function tokensModule(t: Tokens, version: string): { js: string; dts: str
   const header = `// ${stamp(version)}. PlainBytes design tokens with aliases resolved.`;
   const js = [
     header,
-    `export const tokens = ${JSON.stringify({ color, size, type }, null, 2)};`,
+    `export const tokens = ${JSON.stringify({ color, size, shadow, type }, null, 2)};`,
     `export const ansi = ${JSON.stringify(ansi(t), null, 2)};`,
     `export const brandRamp = ${JSON.stringify(brandRamp, null, 2)};`,
     '',
@@ -181,11 +200,14 @@ export function tokensModule(t: Tokens, version: string): { js: string; dts: str
     `export type ColorName = ${union(Object.keys(color))};`,
     `/** Every dimension token (spacing, radius, chamfer, angle, line width, size). */`,
     `export type SizeName = ${union(Object.keys(size))};`,
+    `export type ShadowName = ${union(Object.keys(shadow))};`,
     `export type TypeName = ${union(Object.keys(type))};`,
     'export interface TypeStyle { family: "sans" | "mono"; size: string; lineHeight: string; weight: number; tracking?: string }',
     'export declare const tokens: {',
     '  color: Record<ColorName, { light: string; dark: string }>;',
     '  size: Record<SizeName, string>;',
+    '  /** Box shadows with the theme\'s colour, as CSS writes them. */',
+    '  shadow: Record<ShadowName, { light: string; dark: string }>;',
     '  type: Record<TypeName, TypeStyle>;',
     '};',
     '/** The 16 ANSI colours in index order (black … bright white) for each theme. */',

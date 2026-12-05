@@ -1,6 +1,6 @@
 # Stepper
 
-The steps of a run or workflow as square tiles joined by hairlines (`pb-steps`, `pb-step`, `pb-steps__link`). Each tile: number in mono, status mark or spinner, name in 14px/600, meta caption below (kind, duration).
+The steps of a run or workflow as tiles with `radius-m` corners joined by hairlines; a loop frame takes `radius-l` (`pb-steps`, `pb-step`, `pb-steps__link`). Each tile: number in mono, status mark or spinner, name in 14px/600, meta caption below (kind, duration).
 
 - Edge says the state: hairline `line` by default, `indigo` running, `signal-wait` waiting, `signal-fail` failed. Pending tiles keep the hairline with muted text and a hollow mark. Succeeded keeps the default edge with a `signal-ok` mark, so a finished run stays calm.
 - The selected step (`aria-current="step"`) gets a 2px `indigo` edge and `indigo-tint` fill.

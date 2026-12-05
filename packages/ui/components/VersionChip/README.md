@@ -1,6 +1,6 @@
 # VersionChip
 
-The version as it was tagged, in `version` mono type on a `surface-sunken` chip with `chamfer`-cut corners.
+The version as it was tagged, in `version` mono type on a `surface-sunken` chip with `radius-s` corners.
 
 - Show the tag exactly as released (`v0.11.0` for whip-hand, `1.2.0` for Mediation). Don't normalise the prefix.
 - Add `pb-version__latest` (magenta rhombus + "Latest") only on the changelog's newest entry. That is the one place `magenta` appears on a changelog page.

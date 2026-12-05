@@ -1,5 +1,5 @@
 /* Terminal: ANSI 16 from tokens */
-.pb-term { background: var(--surface-sunken); color: var(--ink); font: 400 13px/1.5 var(--font-mono); padding: var(--space-3) var(--space-4); overflow-x: auto; white-space: pre; }
+.pb-term { background: var(--surface-sunken); color: var(--ink); font: 400 13px/1.5 var(--font-mono); padding: var(--space-3) var(--space-4); border-radius: var(--radius-m); overflow-x: auto; white-space: pre; }
 .pb-term .a0 { color: var(--ansi-black); } .pb-term .a1 { color: var(--ansi-red); } .pb-term .a2 { color: var(--ansi-green); } .pb-term .a3 { color: var(--ansi-yellow); }
 .pb-term .a4 { color: var(--ansi-blue); } .pb-term .a5 { color: var(--ansi-magenta); } .pb-term .a6 { color: var(--ansi-cyan); } .pb-term .a7 { color: var(--ansi-white); }
 .pb-term .a8 { color: var(--ansi-bright-black); } .pb-term .a9 { color: var(--ansi-bright-red); } .pb-term .a10 { color: var(--ansi-bright-green); } .pb-term .a11 { color: var(--ansi-bright-yellow); }

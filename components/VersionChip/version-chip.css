@@ -1,5 +1,5 @@
 /* Version chip */
 .pb-version { display: inline-flex; align-items: stretch; font: 500 13px/1 var(--font-mono); white-space: nowrap; }
-.pb-version__num { --c: 6px; --r: calc(var(--c) * var(--slope)); display: inline-flex; align-items: center; padding: 5px 10px; background: var(--surface-sunken); color: var(--ink); clip-path: polygon(var(--c) 0, 100% 0, 100% calc(100% - var(--r)), calc(100% - var(--c)) 100%, 0 100%, 0 var(--r)); }
+.pb-version__num { display: inline-flex; align-items: center; padding: 5px 10px; border-radius: var(--radius-s); background: var(--surface-sunken); color: var(--ink); }
 .pb-version__latest { display: inline-flex; align-items: center; gap: 6px; padding: 5px 0 5px 10px; font-family: var(--font-sans); font-weight: 600; color: var(--magenta); }
 .pb-version__latest::before { content: ""; width: 10px; height: 6px; background: currentColor; clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%); }

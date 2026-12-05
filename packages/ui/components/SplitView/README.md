@@ -10,4 +10,4 @@ Two panes side by side (or stacked) inside one hairline frame, with a divider yo
 - **Narrow** (under 600px): no split. The side pane fills the width; choosing an item replaces it with the main pane, whose header starts with "← Files".
 
 Consumer provides: the two panes, a default width and a storage key.
-Don't: hide the divider until hover, put a gap or a rounded panel between the panes, frame each pane separately.
+Don't: hide the divider until hover, put a gap or a separately rounded panel between the panes, frame each pane separately.

@@ -2,6 +2,29 @@
 
 Every release of `@plainbytes/ui` adds a `## <version>` section here, newest first.
 
+## 0.2.0
+
+### Changed
+
+- Neutral greys replace the indigo-tinted neutrals, so the light and dark themes read as white and black. Dark `surface` is now `#18181b`.
+- `indigo` is a step calmer (`#4f46d8` light, `#9b95f7` dark), and `magenta` and the dark signal colours are softer. The brand ramp is regenerated from the new `indigo`.
+- Corners take a radius from one scale instead of being square: buttons, menus, dialogs, fields, tags, chips, code blocks and the split view are rounded.
+- Chamfers are a site-only signature on project cards and the hero. Version chips, install lines and code blocks lose theirs.
+- Hover and selection in rows, menus, the sidebar and the file tree use neutral `surface-hover` and `surface-selected` instead of `indigo-tint`.
+- Menus, dialogs and tooltips sit on `surface-raised` with `shadow-overlay`.
+- The primary button darkens on hover instead of turning `ink`; the selected segment of `pb-seg` is a raised option instead of an `ink` fill.
+
+### Added
+
+- Colour tokens `surface-raised`, `surface-hover`, `surface-selected` and `shadow-color`.
+- Radius tokens `radius-xs`, `radius-s`, `radius-m` and `radius-l`.
+- `shadow-overlay`, emitted as a CSS custom property, an Avalonia `BoxShadows` resource per theme and `tokens.shadow` in JS.
+- `npm run brand-ramp` regenerates the Fluent brand ramp from `indigo`.
+
+### Deprecated
+
+- `radius-1`: use `radius-xs`. It goes in the next major version.
+
 ## 0.1.2
 
 ### Changed

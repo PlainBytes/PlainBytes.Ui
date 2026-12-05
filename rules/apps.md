@@ -1,6 +1,6 @@
 # Apps
 
-Site design at app density: smaller type, more hairlines, fewer cuts. The brand book applies unless this page says otherwise.
+Site design at app density: smaller type, more hairlines, no cuts. The brand book applies unless this page says otherwise.
 
 ## What changes from the site
 
@@ -12,7 +12,8 @@ Site design at app density: smaller type, more hairlines, fewer cuts. The brand 
 | Controls | `control-l` 40px | `control-m` 32px (`control-s` 24px in dense rows) |
 | Icons | only where words can't do it | Fluent Regular icons with labels and tooltips |
 | Motion | colour only | colour, plus the two spinners |
-| Chamfers | cards, code, hero | code views only; tiles, chips and panels are square |
+| Corners | radius scale; chamfers on project cards and the hero | radius scale only, never a chamfer |
+| Surfaces | `surface`, `surface-sunken` | adds `surface-raised`, `surface-hover`, `surface-selected` |
 | Accent | one `magenta` per screen | the same; app states use `signal-*`, never `magenta` |
 
 ## Type
@@ -24,14 +25,14 @@ Site design at app density: smaller type, more hairlines, fewer cuts. The brand 
 ## Layout
 
 - `AppShell`: a `surface-sunken` sidebar of `sidebar-w`, a hairline, and a `surface` main column. The page head carries the title, its meta and a toolbar; content is padded `space-4` by `space-6`.
-- Panels are separated by hairlines and space, not by cards. Use a bordered box only for something you can select or drag (a step, a file).
+- Panels are separated by hairlines and space, not by cards. Use a bordered box only for something you can select or drag (a step, a file). Panes meet the window with square edges; only what sits inside them is rounded.
 - Two panes side by side (a file tree and its preview, a list and its detail) use `SplitView`: one hairline frame round both, a divider that is always visible with a grip, and a `PaneHeader` at the top of each pane. Only the pane bodies scroll. Never a gap or a rounded panel between the panes, and never a divider that appears only on hover.
 - Every pane and detail view starts with a `PaneHeader`: what it shows (a relative path, cut from the left, or a title), facts in muted mono, then view switch, icon actions and one labelled action on the right. View switches inside a pane are the segmented `pb-seg`, not underline tabs.
 - Below 900px the sidebar collapses to icons; below 600px it becomes a drawer, and the stepper and tables stack.
 
 ## State and status
 
-Every state is a word plus a mark. The marks are 8px squares (`status-mark`): filled for a settled state, hollow for one that stopped or hasn't started. Running uses the hexagon spinner.
+Every state is a word plus a mark. The marks are 8px squares (`status-mark`, `radius-xs` corners): filled for a settled state, hollow for one that stopped or hasn't started. Running uses the hexagon spinner.
 
 | State | Colour | Mark |
 |---|---|---|
@@ -80,10 +81,12 @@ Keep Fluent and theme it; don't wrap every component.
 1. Build a `BrandVariants` object from `brand-10` … `brand-160` and pass it to `createLightTheme` and `createDarkTheme`.
 2. Override, per theme:
    - `colorNeutralBackground1` → `surface`; `colorNeutralBackground2`/`3` → `surface-sunken`; `colorNeutralForeground1` → `ink`; `colorNeutralForeground2`/`3` → `ink-muted`
+   - `colorNeutralBackground1Hover`, `colorSubtleBackgroundHover` → `surface-hover`; `colorNeutralBackground1Selected`, `colorSubtleBackgroundSelected` → `surface-selected`; the backgrounds of `Menu`, `Popover` and `Dialog` surfaces → `surface-raised`
    - `colorNeutralStroke1` → `line-strong`; `colorNeutralStroke2` → `line`
    - `colorBrandForeground1` → `indigo`; `colorBrandBackground` → `indigo`; `colorNeutralForegroundOnBrand` → `on-indigo`
    - `colorPaletteGreen*` → `signal-ok` and its tint; `colorPaletteRed*` → `signal-fail` and its tint; `colorPaletteYellow*` and `colorPaletteMarigold*` → `signal-wait` and its tint
-   - every `borderRadius*` → `0` (inputs: `radius-1`); every `shadow*` → `none`
+   - `borderRadiusSmall` → `radius-s`, `borderRadiusMedium` → `radius-m`, `borderRadiusLarge` and `borderRadiusXLarge` → `radius-l`, `borderRadiusCircular` → `radius-m` (no pills)
+   - `shadow16`, `shadow28` and `shadow64` (flyouts, dialogs) → `shadow-overlay`; every other `shadow*` → `none`
    - `fontFamilyBase` → `sans`, `fontFamilyMonospace` → `mono`; `fontSizeBase300` 14px
    - `strokeWidthThick` 2px for the focus ring, `colorStrokeFocus2` → `indigo`
 3. Replace Fluent's `Spinner` with the PlainBytes spinners, `Badge`s and `Tag`s with `StatusBadge` and `Tag` markup, and Fluent's palette-coloured workspace dots with `cat-*` squares.

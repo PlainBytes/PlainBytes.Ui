@@ -1,6 +1,6 @@
 # ProjectCard
 
-One project on the landing grid: mark, name, one-line description, language, current version, release date, and links. Hairline `line` edge, top-right corner cut by `chamfer-m`; the edge turns `indigo` on hover. No shadow, no lift animation.
+One project on the landing grid: mark, name, one-line description, language, current version, release date, and links. Hairline `line` edge, top-right corner cut by `chamfer-m`, the site's one chamfered component; the edge turns `indigo` on hover. No shadow, no lift animation.
 
 - Description: the repo's GitHub description, edited to one sentence in plain words.
 - Meta row: language with the rhombus glyph, `VersionChip` of the latest release, release date as `26 Nov 2026`.

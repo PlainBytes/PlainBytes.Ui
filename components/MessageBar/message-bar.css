@@ -1,7 +1,7 @@
 /* Message bar */
-.pb-msg { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); padding: var(--space-2) var(--space-3); background: var(--indigo-tint); color: var(--ink); font-size: 14px; }
+.pb-msg { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); padding: var(--space-2) var(--space-3); border-radius: var(--radius-m); background: var(--indigo-tint); color: var(--ink); font-size: 14px; }
 .pb-msg__word { display: inline-flex; align-items: center; gap: 6px; font-weight: 650; color: var(--indigo); }
-.pb-msg__word::before { content: ""; width: var(--status-mark); height: var(--status-mark); background: currentColor; }
+.pb-msg__word::before { content: ""; width: var(--status-mark); height: var(--status-mark); border-radius: var(--radius-xs); background: currentColor; }
 .pb-msg__text { flex: 1 1 16em; min-width: 0; }
 .pb-msg__actions { display: flex; gap: var(--space-2); margin-left: auto; }
 .pb-msg--ok { background: var(--signal-ok-tint); } .pb-msg--ok .pb-msg__word { color: var(--signal-ok); }
