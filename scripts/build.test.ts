@@ -51,7 +51,8 @@ test('a copy whose source is gone is caught and removed', async () => {
 
 test('components.css has the stamp and no @import', () => {
   const css = readFileSync(ui('dist/components.css'), 'utf8');
-  assert.match(css.split('\n')[0], /@plainbytes\/ui v0\.1\.0 — generated, do not edit/);
+  const { version } = JSON.parse(readFileSync(join(repo, 'packages/ui/package.json'), 'utf8'));
+  assert.equal(css.split('\n')[0].includes(`@plainbytes/ui v${version} — generated, do not edit`), true);
   assert.doesNotMatch(css, /@import/);
   assert.match(css, /\.pb-split \{/);
 });
