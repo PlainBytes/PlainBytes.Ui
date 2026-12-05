@@ -169,7 +169,7 @@ The plugin keeps no copy of the guide. It pins one release and reads everything 
   - `/rules` and `/rules/apps` show the brand book.
 - **Previews** are static pages, `/previews/<name>/<theme>`, built from each `preview.html`. A component page shows them in two frames side by side (light and dark) and has a segmented width switch (1280, 720, 390). It has no theme toggle, so it follows the guide's own rule.
 - **The site is styled with the components it shows:** `AppShell`, `PaneHeader`, `Tabs` and `pb-seg`.
-- **Publishing:** `pages.yml` deploys it to GitHub Pages at https://plainbytes.github.io/PlainBytes.Ui/ for each published release, so it matches the package on npm. `site` and `base` come from environment variables.
+- **Publishing:** `pages.yml` deploys it to GitHub Pages at https://plainbytes.github.io/PlainBytes.Ui/ for each published release, so it matches the package on npm. `site` and `base` come from environment variables. The header, sidebar and footer link back to the project page and changelog on https://plainbytes.github.io/ui/, and `plainbytes.yml` names the catalogue as the project's `site`, so the two sites link both ways.
 
 The Design System artifact stays for now. Once the site is published it can link to the site, or be retired.
 
