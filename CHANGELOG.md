@@ -2,7 +2,7 @@
 
 Every release of `@plainbytes/ui` adds a `## <version>` section here, newest first.
 
-## 0.1.1
+## 0.1.2
 
 ### Changed
 
