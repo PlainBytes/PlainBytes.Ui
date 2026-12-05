@@ -26,5 +26,9 @@ export const PAIRS: Pair[] = [
     { fg: `signal-${s}`, bg: `signal-${s}-tint`, min: 4.5 as const },
   ]),
   { fg: 'line-strong', bg: 'surface-sunken', min: 3 },
+  { fg: 'line-strong', bg: 'surface-raised', min: 3 },
+  ...['surface-raised', 'surface-hover', 'surface-selected'].flatMap((bg) =>
+    ['ink', 'ink-muted', 'indigo'].map((fg) => ({ fg, bg, min: 4.5 as const })),
+  ),
   ...MARKS.map((fg) => ({ fg, bg: 'surface', min: 3 as const })),
 ];

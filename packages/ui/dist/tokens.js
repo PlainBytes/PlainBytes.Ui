@@ -1,45 +1,57 @@
-// @plainbytes/ui v0.1.2 — generated, do not edit. PlainBytes design tokens with aliases resolved.
+// @plainbytes/ui v0.2.0 — generated, do not edit. PlainBytes design tokens with aliases resolved.
 export const tokens = {
   "color": {
     "surface": {
       "light": "#ffffff",
-      "dark": "#0f0e17"
+      "dark": "#18181b"
     },
     "surface-sunken": {
-      "light": "#f7f6fa",
-      "dark": "#16151f"
+      "light": "#f5f5f6",
+      "dark": "#1f1f23"
+    },
+    "surface-raised": {
+      "light": "#ffffff",
+      "dark": "#222226"
+    },
+    "surface-hover": {
+      "light": "#f0f0f2",
+      "dark": "#27272c"
+    },
+    "surface-selected": {
+      "light": "#ebebf3",
+      "dark": "#2b2a36"
     },
     "ink": {
-      "light": "#14121f",
-      "dark": "#ece9f7"
+      "light": "#18181b",
+      "dark": "#ededef"
     },
     "ink-muted": {
-      "light": "#5c5970",
-      "dark": "#a7a3bf"
+      "light": "#5f5f67",
+      "dark": "#a1a1aa"
     },
     "line": {
-      "light": "#e6e5ee",
-      "dark": "#26253a"
+      "light": "#e4e4e7",
+      "dark": "#2e2e33"
     },
     "line-strong": {
-      "light": "#8b88a3",
-      "dark": "#6e6a8a"
+      "light": "#8a8a93",
+      "dark": "#6c6c75"
     },
     "indigo": {
-      "light": "#5039f2",
-      "dark": "#8c7dff"
+      "light": "#4f46d8",
+      "dark": "#9b95f7"
     },
     "on-indigo": {
       "light": "#ffffff",
-      "dark": "#0f0e17"
+      "dark": "#18181b"
     },
     "magenta": {
-      "light": "#bd00ad",
-      "dark": "#f25ce4"
+      "light": "#b0279f",
+      "dark": "#e27ad6"
     },
     "on-magenta": {
       "light": "#ffffff",
-      "dark": "#0f0e17"
+      "dark": "#18181b"
     },
     "logo-indigo": {
       "light": "#5039f2",
@@ -50,48 +62,52 @@ export const tokens = {
       "dark": "#bd00ad"
     },
     "signal-ok": {
-      "light": "#16794a",
-      "dark": "#4fd18b"
+      "light": "#1f7a4d",
+      "dark": "#5cc98f"
     },
     "signal-fail": {
-      "light": "#b4380a",
-      "dark": "#ff8a5c"
+      "light": "#c03a2b",
+      "dark": "#f2826f"
     },
     "signal-wait": {
-      "light": "#8f5300",
-      "dark": "#f0a54a"
+      "light": "#8a5a0c",
+      "dark": "#e8a75a"
     },
     "signal-ok-tint": {
-      "light": "#ebf6f0",
-      "dark": "#10221a"
+      "light": "#edf6f0",
+      "dark": "#1a2a21"
     },
     "signal-fail-tint": {
-      "light": "#fcefea",
-      "dark": "#28150e"
+      "light": "#fcefed",
+      "dark": "#2e1d1b"
     },
     "signal-wait-tint": {
-      "light": "#fcf4e6",
-      "dark": "#241c10"
+      "light": "#fbf4e8",
+      "dark": "#2b2419"
     },
     "indigo-tint": {
-      "light": "#f2f1fd",
-      "dark": "#1c1a31"
+      "light": "#f1f1fb",
+      "dark": "#25243a"
     },
     "scrim": {
-      "light": "#14121f66",
+      "light": "#18181b66",
       "dark": "#00000099"
     },
+    "shadow-color": {
+      "light": "#18181b1f",
+      "dark": "#00000080"
+    },
     "diff-add": {
-      "light": "#ebf6f0",
-      "dark": "#10221a"
+      "light": "#edf6f0",
+      "dark": "#1a2a21"
     },
     "diff-del": {
-      "light": "#fcefea",
-      "dark": "#28150e"
+      "light": "#fcefed",
+      "dark": "#2e1d1b"
     },
     "code-keyword": {
-      "light": "#5039f2",
-      "dark": "#a99cff"
+      "light": "#4f46d8",
+      "dark": "#ada8fa"
     },
     "code-string": {
       "light": "#126b5e",
@@ -114,12 +130,12 @@ export const tokens = {
       "dark": "#ff8a5c"
     },
     "code-comment": {
-      "light": "#5c5970",
-      "dark": "#a7a3bf"
+      "light": "#5f5f67",
+      "dark": "#a1a1aa"
     },
     "ansi-black": {
-      "light": "#14121f",
-      "dark": "#2c2a42"
+      "light": "#18181b",
+      "dark": "#3a3a40"
     },
     "ansi-red": {
       "light": "#b4380a",
@@ -146,12 +162,12 @@ export const tokens = {
       "dark": "#5ad1b8"
     },
     "ansi-white": {
-      "light": "#6e6a8a",
-      "dark": "#c9c5de"
+      "light": "#6c6c75",
+      "dark": "#d4d4d8"
     },
     "ansi-bright-black": {
-      "light": "#5c5970",
-      "dark": "#8b88a3"
+      "light": "#5f5f67",
+      "dark": "#8a8a93"
     },
     "ansi-bright-red": {
       "light": "#d1450f",
@@ -166,7 +182,7 @@ export const tokens = {
       "dark": "#ffd98a"
     },
     "ansi-bright-blue": {
-      "light": "#5039f2",
+      "light": "#4f46d8",
       "dark": "#a9c9ff"
     },
     "ansi-bright-magenta": {
@@ -178,12 +194,12 @@ export const tokens = {
       "dark": "#8ae6d3"
     },
     "ansi-bright-white": {
-      "light": "#8b88a3",
+      "light": "#8a8a93",
       "dark": "#ffffff"
     },
     "cat-1": {
-      "light": "#5039f2",
-      "dark": "#8c7dff"
+      "light": "#4f46d8",
+      "dark": "#9b95f7"
     },
     "cat-2": {
       "light": "#127163",
@@ -210,68 +226,68 @@ export const tokens = {
       "dark": "#c49bff"
     },
     "cat-8": {
-      "light": "#5c5970",
-      "dark": "#a7a3bf"
+      "light": "#5f5f67",
+      "dark": "#a1a1aa"
     },
     "brand-10": {
       "light": "#0b0a1c",
       "dark": "#0b0a1c"
     },
     "brand-20": {
-      "light": "#131236",
-      "dark": "#131236"
+      "light": "#131233",
+      "dark": "#131233"
     },
     "brand-30": {
-      "light": "#1c1952",
-      "dark": "#1c1952"
+      "light": "#1c1b4b",
+      "dark": "#1c1b4b"
     },
     "brand-40": {
-      "light": "#26206f",
-      "dark": "#26206f"
+      "light": "#262365",
+      "dark": "#262365"
     },
     "brand-50": {
-      "light": "#30268e",
-      "dark": "#30268e"
+      "light": "#2f2b81",
+      "dark": "#2f2b81"
     },
     "brand-60": {
-      "light": "#3a2dae",
-      "dark": "#3a2dae"
+      "light": "#3a349d",
+      "dark": "#3a349d"
     },
     "brand-70": {
-      "light": "#4533d0",
-      "dark": "#4533d0"
+      "light": "#443dba",
+      "dark": "#443dba"
     },
     "brand-80": {
-      "light": "#5039f2",
-      "dark": "#5039f2"
+      "light": "#4f46d8",
+      "dark": "#4f46d8"
     },
     "brand-90": {
-      "light": "#6c5ff9",
-      "dark": "#6c5ff9"
+      "light": "#7270e8",
+      "dark": "#7270e8"
     },
     "brand-100": {
-      "light": "#8c7dff",
-      "dark": "#8c7dff"
+      "light": "#9b95f7",
+      "dark": "#9b95f7"
     },
     "brand-110": {
-      "light": "#9b92ff",
-      "dark": "#9b92ff"
+      "light": "#a9a5f9",
+      "dark": "#a9a5f9"
     },
     "brand-120": {
-      "light": "#aca6ff",
-      "dark": "#aca6ff"
+      "light": "#b7b5fb",
+      "dark": "#b7b5fb"
     },
     "brand-130": {
-      "light": "#bdbaff",
-      "dark": "#bdbaff"
+      "light": "#c6c5fd",
+      "dark": "#c6c5fd"
     },
     "brand-140": {
-      "light": "#cfcdff",
-      "dark": "#cfcdff"
+      "light": "#d5d4fe",
+      "dark": "#d5d4fe"
     },
     "brand-150": {
-      "light": "#e2e0ff",
-      "dark": "#e2e0ff"
+      "light": "#e5e4ff",
+      "dark": "#e5e4ff"
     },
     "brand-160": {
       "light": "#f5f3ff",
@@ -289,6 +305,10 @@ export const tokens = {
     "space-16": "64px",
     "space-24": "96px",
     "radius-0": "0",
+    "radius-xs": "2px",
+    "radius-s": "4px",
+    "radius-m": "6px",
+    "radius-l": "8px",
     "radius-1": "2px",
     "chamfer-s": "8px",
     "chamfer-m": "14px",
@@ -304,6 +324,12 @@ export const tokens = {
     "icon-m": "20px",
     "status-mark": "8px",
     "sidebar-w": "240px"
+  },
+  "shadow": {
+    "shadow-overlay": {
+      "light": "0 8px 24px -4px #18181b1f",
+      "dark": "0 8px 24px -4px #00000080"
+    }
   },
   "type": {
     "display": {
@@ -404,33 +430,33 @@ export const tokens = {
 };
 export const ansi = {
   "light": [
-    "#14121f",
+    "#18181b",
     "#b4380a",
     "#16794a",
     "#8f5300",
     "#1f5cb8",
     "#a3009a",
     "#126b5e",
-    "#6e6a8a",
-    "#5c5970",
+    "#6c6c75",
+    "#5f5f67",
     "#d1450f",
     "#1b8f58",
     "#a36b00",
-    "#5039f2",
+    "#4f46d8",
     "#bd00ad",
     "#158a78",
-    "#8b88a3"
+    "#8a8a93"
   ],
   "dark": [
-    "#2c2a42",
+    "#3a3a40",
     "#ff8a5c",
     "#4fd18b",
     "#f0c05a",
     "#7fb0ff",
     "#f25ce4",
     "#5ad1b8",
-    "#c9c5de",
-    "#8b88a3",
+    "#d4d4d8",
+    "#8a8a93",
     "#ffab8a",
     "#7fe3ab",
     "#ffd98a",
@@ -442,19 +468,19 @@ export const ansi = {
 };
 export const brandRamp = {
   "10": "#0b0a1c",
-  "20": "#131236",
-  "30": "#1c1952",
-  "40": "#26206f",
-  "50": "#30268e",
-  "60": "#3a2dae",
-  "70": "#4533d0",
-  "80": "#5039f2",
-  "90": "#6c5ff9",
-  "100": "#8c7dff",
-  "110": "#9b92ff",
-  "120": "#aca6ff",
-  "130": "#bdbaff",
-  "140": "#cfcdff",
-  "150": "#e2e0ff",
+  "20": "#131233",
+  "30": "#1c1b4b",
+  "40": "#262365",
+  "50": "#2f2b81",
+  "60": "#3a349d",
+  "70": "#443dba",
+  "80": "#4f46d8",
+  "90": "#7270e8",
+  "100": "#9b95f7",
+  "110": "#a9a5f9",
+  "120": "#b7b5fb",
+  "130": "#c6c5fd",
+  "140": "#d5d4fe",
+  "150": "#e5e4ff",
   "160": "#f5f3ff"
 };

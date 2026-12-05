@@ -1,25 +1,31 @@
-<!-- @plainbytes/ui v0.1.2 — generated, do not edit. PlainBytes design tokens for Avalonia. Merge into App.axaml; colours follow the theme variant. -->
+<!-- @plainbytes/ui v0.2.0 — generated, do not edit. PlainBytes design tokens for Avalonia. Merge into App.axaml; colours follow the theme variant. -->
 <ResourceDictionary xmlns="https://github.com/avaloniaui"
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
   <ResourceDictionary.ThemeDictionaries>
       <ResourceDictionary x:Key="Light">
         <Color x:Key="Surface">#FFFFFF</Color>
         <SolidColorBrush x:Key="SurfaceBrush" Color="{DynamicResource Surface}" />
-        <Color x:Key="SurfaceSunken">#F7F6FA</Color>
+        <Color x:Key="SurfaceSunken">#F5F5F6</Color>
         <SolidColorBrush x:Key="SurfaceSunkenBrush" Color="{DynamicResource SurfaceSunken}" />
-        <Color x:Key="Ink">#14121F</Color>
+        <Color x:Key="SurfaceRaised">#FFFFFF</Color>
+        <SolidColorBrush x:Key="SurfaceRaisedBrush" Color="{DynamicResource SurfaceRaised}" />
+        <Color x:Key="SurfaceHover">#F0F0F2</Color>
+        <SolidColorBrush x:Key="SurfaceHoverBrush" Color="{DynamicResource SurfaceHover}" />
+        <Color x:Key="SurfaceSelected">#EBEBF3</Color>
+        <SolidColorBrush x:Key="SurfaceSelectedBrush" Color="{DynamicResource SurfaceSelected}" />
+        <Color x:Key="Ink">#18181B</Color>
         <SolidColorBrush x:Key="InkBrush" Color="{DynamicResource Ink}" />
-        <Color x:Key="InkMuted">#5C5970</Color>
+        <Color x:Key="InkMuted">#5F5F67</Color>
         <SolidColorBrush x:Key="InkMutedBrush" Color="{DynamicResource InkMuted}" />
-        <Color x:Key="Line">#E6E5EE</Color>
+        <Color x:Key="Line">#E4E4E7</Color>
         <SolidColorBrush x:Key="LineBrush" Color="{DynamicResource Line}" />
-        <Color x:Key="LineStrong">#8B88A3</Color>
+        <Color x:Key="LineStrong">#8A8A93</Color>
         <SolidColorBrush x:Key="LineStrongBrush" Color="{DynamicResource LineStrong}" />
-        <Color x:Key="Indigo">#5039F2</Color>
+        <Color x:Key="Indigo">#4F46D8</Color>
         <SolidColorBrush x:Key="IndigoBrush" Color="{DynamicResource Indigo}" />
         <Color x:Key="OnIndigo">#FFFFFF</Color>
         <SolidColorBrush x:Key="OnIndigoBrush" Color="{DynamicResource OnIndigo}" />
-        <Color x:Key="Magenta">#BD00AD</Color>
+        <Color x:Key="Magenta">#B0279F</Color>
         <SolidColorBrush x:Key="MagentaBrush" Color="{DynamicResource Magenta}" />
         <Color x:Key="OnMagenta">#FFFFFF</Color>
         <SolidColorBrush x:Key="OnMagentaBrush" Color="{DynamicResource OnMagenta}" />
@@ -27,27 +33,29 @@
         <SolidColorBrush x:Key="LogoIndigoBrush" Color="{DynamicResource LogoIndigo}" />
         <Color x:Key="LogoMagenta">#BD00AD</Color>
         <SolidColorBrush x:Key="LogoMagentaBrush" Color="{DynamicResource LogoMagenta}" />
-        <Color x:Key="SignalOk">#16794A</Color>
+        <Color x:Key="SignalOk">#1F7A4D</Color>
         <SolidColorBrush x:Key="SignalOkBrush" Color="{DynamicResource SignalOk}" />
-        <Color x:Key="SignalFail">#B4380A</Color>
+        <Color x:Key="SignalFail">#C03A2B</Color>
         <SolidColorBrush x:Key="SignalFailBrush" Color="{DynamicResource SignalFail}" />
-        <Color x:Key="SignalWait">#8F5300</Color>
+        <Color x:Key="SignalWait">#8A5A0C</Color>
         <SolidColorBrush x:Key="SignalWaitBrush" Color="{DynamicResource SignalWait}" />
-        <Color x:Key="SignalOkTint">#EBF6F0</Color>
+        <Color x:Key="SignalOkTint">#EDF6F0</Color>
         <SolidColorBrush x:Key="SignalOkTintBrush" Color="{DynamicResource SignalOkTint}" />
-        <Color x:Key="SignalFailTint">#FCEFEA</Color>
+        <Color x:Key="SignalFailTint">#FCEFED</Color>
         <SolidColorBrush x:Key="SignalFailTintBrush" Color="{DynamicResource SignalFailTint}" />
-        <Color x:Key="SignalWaitTint">#FCF4E6</Color>
+        <Color x:Key="SignalWaitTint">#FBF4E8</Color>
         <SolidColorBrush x:Key="SignalWaitTintBrush" Color="{DynamicResource SignalWaitTint}" />
-        <Color x:Key="IndigoTint">#F2F1FD</Color>
+        <Color x:Key="IndigoTint">#F1F1FB</Color>
         <SolidColorBrush x:Key="IndigoTintBrush" Color="{DynamicResource IndigoTint}" />
-        <Color x:Key="Scrim">#6614121F</Color>
+        <Color x:Key="Scrim">#6618181B</Color>
         <SolidColorBrush x:Key="ScrimBrush" Color="{DynamicResource Scrim}" />
-        <Color x:Key="DiffAdd">#EBF6F0</Color>
+        <Color x:Key="ShadowColor">#1F18181B</Color>
+        <SolidColorBrush x:Key="ShadowColorBrush" Color="{DynamicResource ShadowColor}" />
+        <Color x:Key="DiffAdd">#EDF6F0</Color>
         <SolidColorBrush x:Key="DiffAddBrush" Color="{DynamicResource DiffAdd}" />
-        <Color x:Key="DiffDel">#FCEFEA</Color>
+        <Color x:Key="DiffDel">#FCEFED</Color>
         <SolidColorBrush x:Key="DiffDelBrush" Color="{DynamicResource DiffDel}" />
-        <Color x:Key="CodeKeyword">#5039F2</Color>
+        <Color x:Key="CodeKeyword">#4F46D8</Color>
         <SolidColorBrush x:Key="CodeKeywordBrush" Color="{DynamicResource CodeKeyword}" />
         <Color x:Key="CodeString">#126B5E</Color>
         <SolidColorBrush x:Key="CodeStringBrush" Color="{DynamicResource CodeString}" />
@@ -59,9 +67,9 @@
         <SolidColorBrush x:Key="CodeTypeBrush" Color="{DynamicResource CodeType}" />
         <Color x:Key="CodeVariable">#B4380A</Color>
         <SolidColorBrush x:Key="CodeVariableBrush" Color="{DynamicResource CodeVariable}" />
-        <Color x:Key="CodeComment">#5C5970</Color>
+        <Color x:Key="CodeComment">#5F5F67</Color>
         <SolidColorBrush x:Key="CodeCommentBrush" Color="{DynamicResource CodeComment}" />
-        <Color x:Key="AnsiBlack">#14121F</Color>
+        <Color x:Key="AnsiBlack">#18181B</Color>
         <SolidColorBrush x:Key="AnsiBlackBrush" Color="{DynamicResource AnsiBlack}" />
         <Color x:Key="AnsiRed">#B4380A</Color>
         <SolidColorBrush x:Key="AnsiRedBrush" Color="{DynamicResource AnsiRed}" />
@@ -75,9 +83,9 @@
         <SolidColorBrush x:Key="AnsiMagentaBrush" Color="{DynamicResource AnsiMagenta}" />
         <Color x:Key="AnsiCyan">#126B5E</Color>
         <SolidColorBrush x:Key="AnsiCyanBrush" Color="{DynamicResource AnsiCyan}" />
-        <Color x:Key="AnsiWhite">#6E6A8A</Color>
+        <Color x:Key="AnsiWhite">#6C6C75</Color>
         <SolidColorBrush x:Key="AnsiWhiteBrush" Color="{DynamicResource AnsiWhite}" />
-        <Color x:Key="AnsiBrightBlack">#5C5970</Color>
+        <Color x:Key="AnsiBrightBlack">#5F5F67</Color>
         <SolidColorBrush x:Key="AnsiBrightBlackBrush" Color="{DynamicResource AnsiBrightBlack}" />
         <Color x:Key="AnsiBrightRed">#D1450F</Color>
         <SolidColorBrush x:Key="AnsiBrightRedBrush" Color="{DynamicResource AnsiBrightRed}" />
@@ -85,15 +93,15 @@
         <SolidColorBrush x:Key="AnsiBrightGreenBrush" Color="{DynamicResource AnsiBrightGreen}" />
         <Color x:Key="AnsiBrightYellow">#A36B00</Color>
         <SolidColorBrush x:Key="AnsiBrightYellowBrush" Color="{DynamicResource AnsiBrightYellow}" />
-        <Color x:Key="AnsiBrightBlue">#5039F2</Color>
+        <Color x:Key="AnsiBrightBlue">#4F46D8</Color>
         <SolidColorBrush x:Key="AnsiBrightBlueBrush" Color="{DynamicResource AnsiBrightBlue}" />
         <Color x:Key="AnsiBrightMagenta">#BD00AD</Color>
         <SolidColorBrush x:Key="AnsiBrightMagentaBrush" Color="{DynamicResource AnsiBrightMagenta}" />
         <Color x:Key="AnsiBrightCyan">#158A78</Color>
         <SolidColorBrush x:Key="AnsiBrightCyanBrush" Color="{DynamicResource AnsiBrightCyan}" />
-        <Color x:Key="AnsiBrightWhite">#8B88A3</Color>
+        <Color x:Key="AnsiBrightWhite">#8A8A93</Color>
         <SolidColorBrush x:Key="AnsiBrightWhiteBrush" Color="{DynamicResource AnsiBrightWhite}" />
-        <Color x:Key="Cat1">#5039F2</Color>
+        <Color x:Key="Cat1">#4F46D8</Color>
         <SolidColorBrush x:Key="Cat1Brush" Color="{DynamicResource Cat1}" />
         <Color x:Key="Cat2">#127163</Color>
         <SolidColorBrush x:Key="Cat2Brush" Color="{DynamicResource Cat2}" />
@@ -107,87 +115,96 @@
         <SolidColorBrush x:Key="Cat6Brush" Color="{DynamicResource Cat6}" />
         <Color x:Key="Cat7">#7A3FD6</Color>
         <SolidColorBrush x:Key="Cat7Brush" Color="{DynamicResource Cat7}" />
-        <Color x:Key="Cat8">#5C5970</Color>
+        <Color x:Key="Cat8">#5F5F67</Color>
         <SolidColorBrush x:Key="Cat8Brush" Color="{DynamicResource Cat8}" />
         <Color x:Key="Brand10">#0B0A1C</Color>
         <SolidColorBrush x:Key="Brand10Brush" Color="{DynamicResource Brand10}" />
-        <Color x:Key="Brand20">#131236</Color>
+        <Color x:Key="Brand20">#131233</Color>
         <SolidColorBrush x:Key="Brand20Brush" Color="{DynamicResource Brand20}" />
-        <Color x:Key="Brand30">#1C1952</Color>
+        <Color x:Key="Brand30">#1C1B4B</Color>
         <SolidColorBrush x:Key="Brand30Brush" Color="{DynamicResource Brand30}" />
-        <Color x:Key="Brand40">#26206F</Color>
+        <Color x:Key="Brand40">#262365</Color>
         <SolidColorBrush x:Key="Brand40Brush" Color="{DynamicResource Brand40}" />
-        <Color x:Key="Brand50">#30268E</Color>
+        <Color x:Key="Brand50">#2F2B81</Color>
         <SolidColorBrush x:Key="Brand50Brush" Color="{DynamicResource Brand50}" />
-        <Color x:Key="Brand60">#3A2DAE</Color>
+        <Color x:Key="Brand60">#3A349D</Color>
         <SolidColorBrush x:Key="Brand60Brush" Color="{DynamicResource Brand60}" />
-        <Color x:Key="Brand70">#4533D0</Color>
+        <Color x:Key="Brand70">#443DBA</Color>
         <SolidColorBrush x:Key="Brand70Brush" Color="{DynamicResource Brand70}" />
-        <Color x:Key="Brand80">#5039F2</Color>
+        <Color x:Key="Brand80">#4F46D8</Color>
         <SolidColorBrush x:Key="Brand80Brush" Color="{DynamicResource Brand80}" />
-        <Color x:Key="Brand90">#6C5FF9</Color>
+        <Color x:Key="Brand90">#7270E8</Color>
         <SolidColorBrush x:Key="Brand90Brush" Color="{DynamicResource Brand90}" />
-        <Color x:Key="Brand100">#8C7DFF</Color>
+        <Color x:Key="Brand100">#9B95F7</Color>
         <SolidColorBrush x:Key="Brand100Brush" Color="{DynamicResource Brand100}" />
-        <Color x:Key="Brand110">#9B92FF</Color>
+        <Color x:Key="Brand110">#A9A5F9</Color>
         <SolidColorBrush x:Key="Brand110Brush" Color="{DynamicResource Brand110}" />
-        <Color x:Key="Brand120">#ACA6FF</Color>
+        <Color x:Key="Brand120">#B7B5FB</Color>
         <SolidColorBrush x:Key="Brand120Brush" Color="{DynamicResource Brand120}" />
-        <Color x:Key="Brand130">#BDBAFF</Color>
+        <Color x:Key="Brand130">#C6C5FD</Color>
         <SolidColorBrush x:Key="Brand130Brush" Color="{DynamicResource Brand130}" />
-        <Color x:Key="Brand140">#CFCDFF</Color>
+        <Color x:Key="Brand140">#D5D4FE</Color>
         <SolidColorBrush x:Key="Brand140Brush" Color="{DynamicResource Brand140}" />
-        <Color x:Key="Brand150">#E2E0FF</Color>
+        <Color x:Key="Brand150">#E5E4FF</Color>
         <SolidColorBrush x:Key="Brand150Brush" Color="{DynamicResource Brand150}" />
         <Color x:Key="Brand160">#F5F3FF</Color>
         <SolidColorBrush x:Key="Brand160Brush" Color="{DynamicResource Brand160}" />
+        <BoxShadows x:Key="ShadowOverlay">0 8 24 -4 #1F18181B</BoxShadows>
       </ResourceDictionary>
       <ResourceDictionary x:Key="Dark">
-        <Color x:Key="Surface">#0F0E17</Color>
+        <Color x:Key="Surface">#18181B</Color>
         <SolidColorBrush x:Key="SurfaceBrush" Color="{DynamicResource Surface}" />
-        <Color x:Key="SurfaceSunken">#16151F</Color>
+        <Color x:Key="SurfaceSunken">#1F1F23</Color>
         <SolidColorBrush x:Key="SurfaceSunkenBrush" Color="{DynamicResource SurfaceSunken}" />
-        <Color x:Key="Ink">#ECE9F7</Color>
+        <Color x:Key="SurfaceRaised">#222226</Color>
+        <SolidColorBrush x:Key="SurfaceRaisedBrush" Color="{DynamicResource SurfaceRaised}" />
+        <Color x:Key="SurfaceHover">#27272C</Color>
+        <SolidColorBrush x:Key="SurfaceHoverBrush" Color="{DynamicResource SurfaceHover}" />
+        <Color x:Key="SurfaceSelected">#2B2A36</Color>
+        <SolidColorBrush x:Key="SurfaceSelectedBrush" Color="{DynamicResource SurfaceSelected}" />
+        <Color x:Key="Ink">#EDEDEF</Color>
         <SolidColorBrush x:Key="InkBrush" Color="{DynamicResource Ink}" />
-        <Color x:Key="InkMuted">#A7A3BF</Color>
+        <Color x:Key="InkMuted">#A1A1AA</Color>
         <SolidColorBrush x:Key="InkMutedBrush" Color="{DynamicResource InkMuted}" />
-        <Color x:Key="Line">#26253A</Color>
+        <Color x:Key="Line">#2E2E33</Color>
         <SolidColorBrush x:Key="LineBrush" Color="{DynamicResource Line}" />
-        <Color x:Key="LineStrong">#6E6A8A</Color>
+        <Color x:Key="LineStrong">#6C6C75</Color>
         <SolidColorBrush x:Key="LineStrongBrush" Color="{DynamicResource LineStrong}" />
-        <Color x:Key="Indigo">#8C7DFF</Color>
+        <Color x:Key="Indigo">#9B95F7</Color>
         <SolidColorBrush x:Key="IndigoBrush" Color="{DynamicResource Indigo}" />
-        <Color x:Key="OnIndigo">#0F0E17</Color>
+        <Color x:Key="OnIndigo">#18181B</Color>
         <SolidColorBrush x:Key="OnIndigoBrush" Color="{DynamicResource OnIndigo}" />
-        <Color x:Key="Magenta">#F25CE4</Color>
+        <Color x:Key="Magenta">#E27AD6</Color>
         <SolidColorBrush x:Key="MagentaBrush" Color="{DynamicResource Magenta}" />
-        <Color x:Key="OnMagenta">#0F0E17</Color>
+        <Color x:Key="OnMagenta">#18181B</Color>
         <SolidColorBrush x:Key="OnMagentaBrush" Color="{DynamicResource OnMagenta}" />
         <Color x:Key="LogoIndigo">#5039F2</Color>
         <SolidColorBrush x:Key="LogoIndigoBrush" Color="{DynamicResource LogoIndigo}" />
         <Color x:Key="LogoMagenta">#BD00AD</Color>
         <SolidColorBrush x:Key="LogoMagentaBrush" Color="{DynamicResource LogoMagenta}" />
-        <Color x:Key="SignalOk">#4FD18B</Color>
+        <Color x:Key="SignalOk">#5CC98F</Color>
         <SolidColorBrush x:Key="SignalOkBrush" Color="{DynamicResource SignalOk}" />
-        <Color x:Key="SignalFail">#FF8A5C</Color>
+        <Color x:Key="SignalFail">#F2826F</Color>
         <SolidColorBrush x:Key="SignalFailBrush" Color="{DynamicResource SignalFail}" />
-        <Color x:Key="SignalWait">#F0A54A</Color>
+        <Color x:Key="SignalWait">#E8A75A</Color>
         <SolidColorBrush x:Key="SignalWaitBrush" Color="{DynamicResource SignalWait}" />
-        <Color x:Key="SignalOkTint">#10221A</Color>
+        <Color x:Key="SignalOkTint">#1A2A21</Color>
         <SolidColorBrush x:Key="SignalOkTintBrush" Color="{DynamicResource SignalOkTint}" />
-        <Color x:Key="SignalFailTint">#28150E</Color>
+        <Color x:Key="SignalFailTint">#2E1D1B</Color>
         <SolidColorBrush x:Key="SignalFailTintBrush" Color="{DynamicResource SignalFailTint}" />
-        <Color x:Key="SignalWaitTint">#241C10</Color>
+        <Color x:Key="SignalWaitTint">#2B2419</Color>
         <SolidColorBrush x:Key="SignalWaitTintBrush" Color="{DynamicResource SignalWaitTint}" />
-        <Color x:Key="IndigoTint">#1C1A31</Color>
+        <Color x:Key="IndigoTint">#25243A</Color>
         <SolidColorBrush x:Key="IndigoTintBrush" Color="{DynamicResource IndigoTint}" />
         <Color x:Key="Scrim">#99000000</Color>
         <SolidColorBrush x:Key="ScrimBrush" Color="{DynamicResource Scrim}" />
-        <Color x:Key="DiffAdd">#10221A</Color>
+        <Color x:Key="ShadowColor">#80000000</Color>
+        <SolidColorBrush x:Key="ShadowColorBrush" Color="{DynamicResource ShadowColor}" />
+        <Color x:Key="DiffAdd">#1A2A21</Color>
         <SolidColorBrush x:Key="DiffAddBrush" Color="{DynamicResource DiffAdd}" />
-        <Color x:Key="DiffDel">#28150E</Color>
+        <Color x:Key="DiffDel">#2E1D1B</Color>
         <SolidColorBrush x:Key="DiffDelBrush" Color="{DynamicResource DiffDel}" />
-        <Color x:Key="CodeKeyword">#A99CFF</Color>
+        <Color x:Key="CodeKeyword">#ADA8FA</Color>
         <SolidColorBrush x:Key="CodeKeywordBrush" Color="{DynamicResource CodeKeyword}" />
         <Color x:Key="CodeString">#5AD1B8</Color>
         <SolidColorBrush x:Key="CodeStringBrush" Color="{DynamicResource CodeString}" />
@@ -199,9 +216,9 @@
         <SolidColorBrush x:Key="CodeTypeBrush" Color="{DynamicResource CodeType}" />
         <Color x:Key="CodeVariable">#FF8A5C</Color>
         <SolidColorBrush x:Key="CodeVariableBrush" Color="{DynamicResource CodeVariable}" />
-        <Color x:Key="CodeComment">#A7A3BF</Color>
+        <Color x:Key="CodeComment">#A1A1AA</Color>
         <SolidColorBrush x:Key="CodeCommentBrush" Color="{DynamicResource CodeComment}" />
-        <Color x:Key="AnsiBlack">#2C2A42</Color>
+        <Color x:Key="AnsiBlack">#3A3A40</Color>
         <SolidColorBrush x:Key="AnsiBlackBrush" Color="{DynamicResource AnsiBlack}" />
         <Color x:Key="AnsiRed">#FF8A5C</Color>
         <SolidColorBrush x:Key="AnsiRedBrush" Color="{DynamicResource AnsiRed}" />
@@ -215,9 +232,9 @@
         <SolidColorBrush x:Key="AnsiMagentaBrush" Color="{DynamicResource AnsiMagenta}" />
         <Color x:Key="AnsiCyan">#5AD1B8</Color>
         <SolidColorBrush x:Key="AnsiCyanBrush" Color="{DynamicResource AnsiCyan}" />
-        <Color x:Key="AnsiWhite">#C9C5DE</Color>
+        <Color x:Key="AnsiWhite">#D4D4D8</Color>
         <SolidColorBrush x:Key="AnsiWhiteBrush" Color="{DynamicResource AnsiWhite}" />
-        <Color x:Key="AnsiBrightBlack">#8B88A3</Color>
+        <Color x:Key="AnsiBrightBlack">#8A8A93</Color>
         <SolidColorBrush x:Key="AnsiBrightBlackBrush" Color="{DynamicResource AnsiBrightBlack}" />
         <Color x:Key="AnsiBrightRed">#FFAB8A</Color>
         <SolidColorBrush x:Key="AnsiBrightRedBrush" Color="{DynamicResource AnsiBrightRed}" />
@@ -233,7 +250,7 @@
         <SolidColorBrush x:Key="AnsiBrightCyanBrush" Color="{DynamicResource AnsiBrightCyan}" />
         <Color x:Key="AnsiBrightWhite">#FFFFFF</Color>
         <SolidColorBrush x:Key="AnsiBrightWhiteBrush" Color="{DynamicResource AnsiBrightWhite}" />
-        <Color x:Key="Cat1">#8C7DFF</Color>
+        <Color x:Key="Cat1">#9B95F7</Color>
         <SolidColorBrush x:Key="Cat1Brush" Color="{DynamicResource Cat1}" />
         <Color x:Key="Cat2">#5AD1B8</Color>
         <SolidColorBrush x:Key="Cat2Brush" Color="{DynamicResource Cat2}" />
@@ -247,40 +264,41 @@
         <SolidColorBrush x:Key="Cat6Brush" Color="{DynamicResource Cat6}" />
         <Color x:Key="Cat7">#C49BFF</Color>
         <SolidColorBrush x:Key="Cat7Brush" Color="{DynamicResource Cat7}" />
-        <Color x:Key="Cat8">#A7A3BF</Color>
+        <Color x:Key="Cat8">#A1A1AA</Color>
         <SolidColorBrush x:Key="Cat8Brush" Color="{DynamicResource Cat8}" />
         <Color x:Key="Brand10">#0B0A1C</Color>
         <SolidColorBrush x:Key="Brand10Brush" Color="{DynamicResource Brand10}" />
-        <Color x:Key="Brand20">#131236</Color>
+        <Color x:Key="Brand20">#131233</Color>
         <SolidColorBrush x:Key="Brand20Brush" Color="{DynamicResource Brand20}" />
-        <Color x:Key="Brand30">#1C1952</Color>
+        <Color x:Key="Brand30">#1C1B4B</Color>
         <SolidColorBrush x:Key="Brand30Brush" Color="{DynamicResource Brand30}" />
-        <Color x:Key="Brand40">#26206F</Color>
+        <Color x:Key="Brand40">#262365</Color>
         <SolidColorBrush x:Key="Brand40Brush" Color="{DynamicResource Brand40}" />
-        <Color x:Key="Brand50">#30268E</Color>
+        <Color x:Key="Brand50">#2F2B81</Color>
         <SolidColorBrush x:Key="Brand50Brush" Color="{DynamicResource Brand50}" />
-        <Color x:Key="Brand60">#3A2DAE</Color>
+        <Color x:Key="Brand60">#3A349D</Color>
         <SolidColorBrush x:Key="Brand60Brush" Color="{DynamicResource Brand60}" />
-        <Color x:Key="Brand70">#4533D0</Color>
+        <Color x:Key="Brand70">#443DBA</Color>
         <SolidColorBrush x:Key="Brand70Brush" Color="{DynamicResource Brand70}" />
-        <Color x:Key="Brand80">#5039F2</Color>
+        <Color x:Key="Brand80">#4F46D8</Color>
         <SolidColorBrush x:Key="Brand80Brush" Color="{DynamicResource Brand80}" />
-        <Color x:Key="Brand90">#6C5FF9</Color>
+        <Color x:Key="Brand90">#7270E8</Color>
         <SolidColorBrush x:Key="Brand90Brush" Color="{DynamicResource Brand90}" />
-        <Color x:Key="Brand100">#8C7DFF</Color>
+        <Color x:Key="Brand100">#9B95F7</Color>
         <SolidColorBrush x:Key="Brand100Brush" Color="{DynamicResource Brand100}" />
-        <Color x:Key="Brand110">#9B92FF</Color>
+        <Color x:Key="Brand110">#A9A5F9</Color>
         <SolidColorBrush x:Key="Brand110Brush" Color="{DynamicResource Brand110}" />
-        <Color x:Key="Brand120">#ACA6FF</Color>
+        <Color x:Key="Brand120">#B7B5FB</Color>
         <SolidColorBrush x:Key="Brand120Brush" Color="{DynamicResource Brand120}" />
-        <Color x:Key="Brand130">#BDBAFF</Color>
+        <Color x:Key="Brand130">#C6C5FD</Color>
         <SolidColorBrush x:Key="Brand130Brush" Color="{DynamicResource Brand130}" />
-        <Color x:Key="Brand140">#CFCDFF</Color>
+        <Color x:Key="Brand140">#D5D4FE</Color>
         <SolidColorBrush x:Key="Brand140Brush" Color="{DynamicResource Brand140}" />
-        <Color x:Key="Brand150">#E2E0FF</Color>
+        <Color x:Key="Brand150">#E5E4FF</Color>
         <SolidColorBrush x:Key="Brand150Brush" Color="{DynamicResource Brand150}" />
         <Color x:Key="Brand160">#F5F3FF</Color>
         <SolidColorBrush x:Key="Brand160Brush" Color="{DynamicResource Brand160}" />
+        <BoxShadows x:Key="ShadowOverlay">0 8 24 -4 #80000000</BoxShadows>
       </ResourceDictionary>
   </ResourceDictionary.ThemeDictionaries>
   <x:Double x:Key="Space1">4</x:Double>
@@ -293,6 +311,10 @@
   <x:Double x:Key="Space16">64</x:Double>
   <x:Double x:Key="Space24">96</x:Double>
   <CornerRadius x:Key="Radius0">0</CornerRadius>
+  <CornerRadius x:Key="RadiusXs">2</CornerRadius>
+  <CornerRadius x:Key="RadiusS">4</CornerRadius>
+  <CornerRadius x:Key="RadiusM">6</CornerRadius>
+  <CornerRadius x:Key="RadiusL">8</CornerRadius>
   <CornerRadius x:Key="Radius1">2</CornerRadius>
   <x:Double x:Key="ChamferS">8</x:Double>
   <x:Double x:Key="ChamferM">14</x:Double>

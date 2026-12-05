@@ -1,6 +1,6 @@
 {
   "name": "@plainbytes/ui",
-  "version": "0.1.2",
+  "version": "0.2.0",
   "description": "PlainBytes design tokens, component styles and assets.",
   "type": "module",
   "license": "Apache-2.0",

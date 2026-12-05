@@ -1,8 +1,8 @@
 /* File tree */
 .pb-tree { padding: 4px 0; }
 .pb-tree__row { display: flex; align-items: center; gap: 4px; min-width: 0; height: 28px; padding: 0 8px 0 calc(8px + var(--depth, 0) * 16px); color: var(--ink); font: 400 13px/1 var(--font-sans); white-space: nowrap; cursor: pointer; }
-.pb-tree__row:hover { background: var(--surface); }
-.pb-tree__row[aria-selected="true"] { background: var(--indigo-tint); }
+.pb-tree__row:hover { background: var(--surface-hover); }
+.pb-tree__row[aria-selected="true"] { background: var(--surface-selected); }
 .pb-tree__row .pb-icon { color: var(--ink-muted); }
 .pb-tree__row[aria-selected="true"] .pb-icon { color: var(--indigo); }
 .pb-tree__twisty { display: inline-grid; place-items: center; flex: none; width: 16px; }

@@ -1,6 +1,6 @@
 # Button
 
-Plain rectangular action: square corners (`radius-0`), no cut.
+Plain rectangular action with `radius-m` corners, no cut.
 
 - **Primary** (`pb-btn pb-btn--primary`): `indigo` fill, `on-indigo` text. One per view: the action the page exists for ("Read the docs", "Get started").
 - **Secondary** (`pb-btn--secondary`): `surface-sunken` fill with an inset `line-strong` edge. "View on GitHub", "NuGet".

@@ -89,7 +89,7 @@ No runtime dependencies.
 
 ### `@plainbytes/ui-fluent`
 
-`createPlainBytesThemes()` returns `{ light, dark }` Fluent v9 themes: the brand ramp, plus the overrides from the Apps section (neutrals, strokes, palette colours to the `signal-*` tokens, every radius 0 except inputs, every shadow `none`, font families). It also exports `useSystemTheme()` (follows `prefers-color-scheme`), `xtermTheme(mode)` and the highlight.js class mapping. Peer dependencies: `react` 19 and `@fluentui/react-components` 9. It depends on `@plainbytes/ui` at the same version.
+`createPlainBytesThemes()` returns `{ light, dark }` Fluent v9 themes: the brand ramp, plus the overrides from the Apps section (neutrals, strokes, palette colours to the `signal-*` tokens, radii from the `radius-*` scale, `shadow-overlay` on flyouts and dialogs and no other shadow, font families). It also exports `useSystemTheme()` (follows `prefers-color-scheme`), `xtermTheme(mode)` and the highlight.js class mapping. Peer dependencies: `react` 19 and `@fluentui/react-components` 9. It depends on `@plainbytes/ui` at the same version.
 
 Both packages release together under one version.
 

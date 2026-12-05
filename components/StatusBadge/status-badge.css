@@ -1,6 +1,6 @@
 /* Status: square mark + word. Never colour alone. */
 .pb-status { display: inline-flex; align-items: center; gap: 6px; font: 600 13px/1.3 var(--font-sans); color: var(--ink); white-space: nowrap; }
-.pb-status__mark { width: var(--status-mark); height: var(--status-mark); flex: none; background: currentColor; }
+.pb-status__mark { width: var(--status-mark); height: var(--status-mark); flex: none; border-radius: var(--radius-xs); background: currentColor; }
 .pb-status.is-running { color: var(--indigo); }
 .pb-status.is-ok { color: var(--signal-ok); }
 .pb-status.is-fail { color: var(--signal-fail); }
@@ -8,7 +8,7 @@
 .pb-status.is-interrupted { color: var(--signal-wait); }
 .pb-status.is-interrupted .pb-status__mark, .pb-status.is-cancelled .pb-status__mark, .pb-status.is-pending .pb-status__mark { background: transparent; box-shadow: inset 0 0 0 1.5px currentColor; }
 .pb-status.is-cancelled, .pb-status.is-unknown, .pb-status.is-pending { color: var(--ink-muted); }
-.pb-status--chip { padding: 3px 8px; background: var(--surface-sunken); }
+.pb-status--chip { padding: 3px 8px; border-radius: var(--radius-s); background: var(--surface-sunken); }
 .pb-status--chip.is-running { background: var(--indigo-tint); }
 .pb-status--chip.is-ok { background: var(--signal-ok-tint); }
 .pb-status--chip.is-fail { background: var(--signal-fail-tint); }

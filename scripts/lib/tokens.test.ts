@@ -32,15 +32,15 @@ test('alias becomes var() in css', () => {
 });
 
 test('alias resolves to hex in axaml', () => {
-  assert.match(axamlTheme('Light'), /<Color x:Key="DiffAdd">#EBF6F0<\/Color>/);
-  assert.match(axamlTheme('Dark'), /<Color x:Key="DiffAdd">#10221A<\/Color>/);
+  assert.match(axamlTheme('Light'), /<Color x:Key="DiffAdd">#EDF6F0<\/Color>/);
+  assert.match(axamlTheme('Dark'), /<Color x:Key="DiffAdd">#1A2A21<\/Color>/);
   assert.doesNotMatch(axaml, /\{[a-z]/);
 });
 
 test('alpha hex reorders for avalonia', () => {
-  assert.match(axamlTheme('Light'), /<Color x:Key="Scrim">#6614121F<\/Color>/);
+  assert.match(axamlTheme('Light'), /<Color x:Key="Scrim">#6618181B<\/Color>/);
   assert.match(axamlTheme('Dark'), /<Color x:Key="Scrim">#99000000<\/Color>/);
-  assert.match(css, /--scrim: #14121f66;/);
+  assert.match(css, /--scrim: #18181b66;/);
 });
 
 test('style family override', () => {
@@ -53,14 +53,25 @@ test('every dimension family is emitted', () => {
   assert.match(css, /--sidebar-w: 240px;/);
   assert.match(axaml, /<x:Double x:Key="ControlM">32<\/x:Double>/);
   assert.match(axaml, /<CornerRadius x:Key="Radius1">2<\/CornerRadius>/);
+  assert.match(axaml, /<CornerRadius x:Key="RadiusM">6<\/CornerRadius>/);
+});
+
+test('shadows take the theme colour', async () => {
+  assert.match(css, /--shadow-overlay: 0 8px 24px -4px var\(--shadow-color\);/);
+  assert.match(axamlTheme('Light'), /<BoxShadows x:Key="ShadowOverlay">0 8 24 -4 #1F18181B<\/BoxShadows>/);
+  assert.match(axamlTheme('Dark'), /<BoxShadows x:Key="ShadowOverlay">0 8 24 -4 #80000000<\/BoxShadows>/);
+  assert.doesNotMatch(axaml, /<x:Double x:Key="ShadowOverlay">/);
+  const m = await loadModule();
+  assert.deepEqual(m.tokens.shadow['shadow-overlay'], { light: '0 8px 24px -4px #18181b1f', dark: '0 8px 24px -4px #00000080' });
+  assert.equal(m.tokens.size['shadow-overlay'], undefined);
 });
 
 test('forced themes', () => {
-  assert.match(cssBlock(':root[data-theme="dark"]'), /--surface: #0f0e17;/);
+  assert.match(cssBlock(':root[data-theme="dark"]'), /--surface: #18181b;/);
   assert.match(cssBlock(':root, :root[data-theme="light"]'), /--surface: #ffffff;/);
   const media = css.slice(css.indexOf('@media (prefers-color-scheme: dark)'));
   assert.match(media, /:root:not\(\[data-theme="light"\]\) \{/);
-  assert.match(media, /--surface: #0f0e17;/);
+  assert.match(media, /--surface: #18181b;/);
 });
 
 test('circular alias throws', () => {
@@ -77,7 +88,7 @@ test('ansi has 16 entries per theme', async () => {
   const { ansi } = await loadModule();
   assert.equal(ansi.light.length, 16);
   assert.equal(ansi.dark.length, 16);
-  assert.equal(ansi.light[0], '#14121f');
+  assert.equal(ansi.light[0], '#18181b');
   assert.equal(ansi.dark[15], '#ffffff');
   assert.deepEqual(JSON.parse(ansiJson(tokens)), ansi);
 });
@@ -85,14 +96,14 @@ test('ansi has 16 entries per theme', async () => {
 test('brand ramp', async () => {
   const { brandRamp } = await loadModule();
   assert.equal(Object.keys(brandRamp).length, 16);
-  assert.equal(brandRamp[80], '#5039f2');
-  assert.equal(brandRamp[100], '#8c7dff');
+  assert.equal(brandRamp[80], '#4f46d8');
+  assert.equal(brandRamp[100], '#9b95f7');
 });
 
 test('module exposes resolved colours, sizes and type', async () => {
   const m = await loadModule();
-  assert.deepEqual(m.tokens.color.indigo, { light: '#5039f2', dark: '#8c7dff' });
-  assert.deepEqual(m.tokens.color['diff-add'], { light: '#ebf6f0', dark: '#10221a' });
+  assert.deepEqual(m.tokens.color.indigo, { light: '#4f46d8', dark: '#9b95f7' });
+  assert.deepEqual(m.tokens.color['diff-add'], { light: '#edf6f0', dark: '#1a2a21' });
   assert.equal(m.tokens.size['control-m'], '32px');
   assert.equal(m.tokens.type['app-mono'].family, 'mono');
 });

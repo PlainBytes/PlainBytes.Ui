@@ -1,6 +1,6 @@
 # Status badge
 
-A status as a square mark and a word. The word carries the meaning; the colour only helps scanning. Plain (`pb-status`) in rows and headers; chip (`pb-status--chip`) where it must stand out on its own.
+A status as a square mark (`radius-xs` corners) and a word. The word carries the meaning; the colour only helps scanning. Plain (`pb-status`) in rows and headers; chip (`pb-status--chip`, `radius-s`) where it must stand out on its own.
 
 | Status | Class | Mark |
 |---|---|---|

@@ -1,5 +1,5 @@
 /* Install line / code block */
-.pb-code { --c: var(--chamfer-m); --r: calc(var(--c) * var(--slope)); display: flex; min-width: 0; align-items: center; gap: var(--space-3); padding: var(--space-3) var(--space-4); background: var(--surface-sunken); font: 400 14px/1.6 var(--font-mono); color: var(--ink); clip-path: polygon(0 0, calc(100% - var(--c)) 0, 100% var(--r), 100% 100%, 0 100%); }
+.pb-code { display: flex; min-width: 0; align-items: center; gap: var(--space-3); padding: var(--space-3) var(--space-4); background: var(--surface-sunken); font: 400 14px/1.6 var(--font-mono); color: var(--ink); border-radius: var(--radius-m); }
 .pb-code__prompt { color: var(--ink-muted); user-select: none; }
 .pb-code__text { flex: 1; min-width: 0; overflow-x: auto; white-space: pre; }
-.pb-code__copy { flex: none; border: 0; background: none; padding: 4px 6px; font: 600 13px/1 var(--font-sans); color: var(--indigo); cursor: pointer; }
+.pb-code__copy { flex: none; border: 0; background: none; padding: 4px 6px; border-radius: var(--radius-s); font: 600 13px/1 var(--font-sans); color: var(--indigo); cursor: pointer; }

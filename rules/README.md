@@ -1,10 +1,10 @@
 ## Principles
 
 1. **Plain over clever.** Every element carries information: a version, a date, a link, a command. No decorative illustrations, stock imagery or filler stats.
-2. **Angled, never rounded.** Corners are square or cut at the logo's 30° (`angle-edge`). `radius-0` is the default. Rounded corners, pills and circles are off-brand.
+2. **Soft corners, one angle.** Corners take a small radius from one scale (`radius-xs` 2px to `radius-l` 8px). Pills and circles are off-brand. The logo's 30° (`angle-edge`) is the signature: it lives in the mark, the spinners, the rhombus glyph and, on the site only, a few chamfered corners.
 3. **Flat colour, one gradient.** The indigo-to-magenta gradient lives **only inside the logo mark**. UI uses flat `indigo` and, sparingly, `magenta`. No gradients elsewhere.
 4. **Real data, not decoration.** Real version numbers, release dates and install commands, set in `version` and `code` mono type.
-5. **Hairlines, not shadows.** Separate things with a 1px `line` rule or with space. No drop shadows, no glow, no glass.
+5. **Hairlines, not shadows.** Separate things with a 1px `line` rule or with space. Only things that float (menus, dialogs, popovers, tooltips) get `shadow-overlay`. No glow, no glass.
 
 ## Voice
 
@@ -17,7 +17,8 @@
 
 ## Colour
 
-- Ground is `surface` (pure white / near-black). Text is `ink`; secondary text `ink-muted`.
+- Ground is `surface`: plain white by day, a neutral dark grey by night. The greys carry no tint, so the light and dark themes read as white and black and `indigo` is the only colour in the chrome. Text is `ink`; secondary text `ink-muted`.
+- Apps add `surface-raised` for things that float, `surface-hover` for hovered rows and buttons, and `surface-selected` for selected rows and nav items.
 - `indigo` is the working colour: links, the one primary button, focus ring, the active nav underline, card edge on hover. Text on an `indigo` fill is `on-indigo`.
 - `magenta` is the sharp accent. Use it for **one** thing per screen: the "Latest" release marker, or the single newest item. Never as a background band, never as body text.
 - `logo-indigo` and `logo-magenta` are the logo's gradient stops (`#5039f2` → `#bd00ad`, top-left to bottom-right). Use them only to draw the mark.
@@ -25,7 +26,7 @@
 - Code, diffs and terminals use their own `code-*`, `diff-*` and `ansi-*` tokens; identity marks (workspaces, chart series) use `cat-1` to `cat-8`. None of them is for UI chrome.
 - `brand-10` to `brand-160` exist only to theme Fluent UI. App code names `indigo`, never a ramp step.
 - `surface-sunken` holds code, install lines and version chips. `line` draws hairlines and the edges of containers (cards, step tiles, menus, dialogs); `line-strong` is only for controls: inputs, checkboxes and secondary buttons.
-- Dark theme is the same design at night. `indigo` and `magenta` lighten (`#8c7dff`, `#f25ce4`) and their `on-` text turns dark. Every text pair in both themes clears 4.5:1; control borders clear 3:1.
+- Dark theme is the same design at night. `indigo` and `magenta` lighten (`#9b95f7`, `#e27ad6`) and their `on-` text turns dark. `surface-raised` is lighter than `surface`, so layers lift without a glow. Every text pair in both themes clears 4.5:1; control borders clear 3:1.
 
 ## Type
 
@@ -33,10 +34,15 @@
 - **JetBrains Mono** (400, 500) for `code` blocks, install lines and every `version` number. Never for headings or labels.
 - Headings are tight (`-0.02em`), heavy (650–700) and one colour. No coloured or italic words inside a heading.
 
-## Shape and the 30° rule
+## Shape
 
-- A **chamfer** cuts a corner at 30° from horizontal: run = `chamfer-s` / `chamfer-m` / `chamfer-l`, drop = run × `slope` (0.577). Build it with `clip-path: polygon(…)`, as the classes in `components.css` do.
-- Buttons are plain rectangles with square corners, no chamfer. Version chips: `chamfer-s`, top-left and bottom-right. Cards and code blocks: `chamfer-m`, top-right only. The hero panel and full-width bands: `chamfer-l`, one corner.
+- Corners come from one scale: `radius-xs` (2px) for status marks, swatches, checkboxes and inline code; `radius-s` (4px) for inputs, tags, chips and tooltips; `radius-m` (6px) for buttons, menu items, message bars, cards, code blocks and install lines; `radius-l` (8px) for dialogs, menus, popovers and frames. Edges that meet the window or another pane (app chrome, the sidebar, pane bodies, table cells) stay `radius-0`.
+- Never a pill or a circle: a radius is at most a quarter of the shorter side.
+
+### The 30° rule
+
+- A **chamfer** is the site's signature and never appears in apps. It cuts a corner at 30° from horizontal: run = `chamfer-s` / `chamfer-m` / `chamfer-l`, drop = run × `slope` (0.577). Build it with `clip-path: polygon(…)`, as the classes in `components.css` do.
+- Project cards: `chamfer-m`, top-right only. The hero panel and full-width bands: `chamfer-l`, one corner. Everything else, buttons, version chips, code blocks and install lines included, uses the radius scale.
 - The **rhombus glyph** (one logo layer, 12×7) is the only bullet-like mark: language indicator, "Latest" marker. Bulleted lists in prose keep plain bullets.
 - A bordered chamfered shape gets its edge from a 1px `line` wrapper (see `pb-card`), because CSS borders don't follow a clip-path.
 
@@ -59,7 +65,7 @@
 ## States
 
 - Focus: 2px solid `indigo` outline, 2px offset (`focus-width`), on every interactive element in both themes.
-- Hover: links underline; primary button fills `ink`; card edge turns `indigo`. No movement, no scale.
+- Hover: links underline; the primary button darkens a step; secondary, ghost and icon buttons and rows take `surface-hover`; card edge turns `indigo`. No movement, no scale.
 - Motion: none beyond colour transitions under 150ms; off under `prefers-reduced-motion`. One exception in apps: the two `Spinner`s, for work in progress.
 
 ## Components

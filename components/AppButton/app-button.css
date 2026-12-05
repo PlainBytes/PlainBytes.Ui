@@ -3,7 +3,7 @@
 .pb-btn--danger { background: var(--surface-sunken); color: var(--signal-fail); box-shadow: inset 0 0 0 1px var(--line-strong); }
 .pb-btn--danger:hover { box-shadow: inset 0 0 0 1px var(--signal-fail); }
 .pb-btn--danger-fill { background: var(--signal-fail); color: var(--surface); }
-.pb-btn--danger-fill:hover { background: var(--ink); color: var(--surface); }
+.pb-btn--danger-fill:hover { background: color-mix(in oklab, var(--signal-fail) 86%, var(--ink)); color: var(--surface); }
 .pb .pb-btn--danger { color: var(--signal-fail); }
 .pb .pb-btn--danger-fill { color: var(--surface); }
 .pb-btn:disabled, .pb-btn[aria-disabled="true"] { background: var(--surface-sunken); color: var(--ink-muted); box-shadow: inset 0 0 0 1px var(--line); cursor: not-allowed; }

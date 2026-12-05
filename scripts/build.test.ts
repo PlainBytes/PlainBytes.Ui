@@ -83,7 +83,7 @@ test('LICENSE is the repo licence', () => {
 
 test('exports resolve', async () => {
   const mod = await import(pathToFileURL(ui('dist/tokens.js')).href);
-  assert.equal(mod.tokens.color.indigo.light, '#5039f2');
+  assert.equal(mod.tokens.color.indigo.light, '#4f46d8');
   const ansi = JSON.parse(readFileSync(ui('dist/ansi.json'), 'utf8'));
   assert.equal(ansi.dark.length, 16);
 });
