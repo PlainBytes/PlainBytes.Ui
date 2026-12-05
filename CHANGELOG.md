@@ -2,6 +2,12 @@
 
 Every release of `@plainbytes/ui` adds a `## <version>` section here, newest first.
 
+## 0.1.1
+
+### Changed
+
+- Published from GitHub Actions with npm provenance. The package contents are the same as 0.1.0. (#8, #9)
+
 ## 0.1.0
 
 First release.
