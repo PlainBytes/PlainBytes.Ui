@@ -32,7 +32,7 @@ The package also contains the brand book in `rules/` and each component's guidel
 
 ## Links
 
-- Catalogue: https://plainbytes.github.io/PlainBytes.Ui/
+- Catalogue: https://plainbytes.github.io/PlainBytes.Ui/components/
 - Source and changelog: https://github.com/PlainBytes/PlainBytes.Ui
 
 ## Licence

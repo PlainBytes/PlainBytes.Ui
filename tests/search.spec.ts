@@ -44,7 +44,7 @@ test('a search with no matches says so', async ({ page }) => {
   await expect(page.locator('.pb-search__note')).toHaveText('No results for “zzqxv”');
 });
 
-test('the landing page and the previews are not indexed', async ({ page }) => {
+test('the root redirect and the previews are not indexed', async ({ page }) => {
   await page.goto('components/');
   const urls = await page.evaluate(async () => {
     const pf = await import(/* @vite-ignore */ `${location.origin}/PlainBytes.Ui/pagefind/pagefind.js`);

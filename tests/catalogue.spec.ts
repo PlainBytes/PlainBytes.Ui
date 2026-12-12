@@ -3,7 +3,7 @@ import AxeBuilder from '@axe-core/playwright';
 import { components } from './components.ts';
 
 // Relative to the base URL in playwright.config.ts.
-const PAGES = ['./', 'components/', 'tokens/', 'rules/', 'rules/apps/', ...components.map((c) => `components/${c.name}/`)];
+const PAGES = ['components/', 'tokens/', 'rules/', 'rules/apps/', ...components.map((c) => `components/${c.name}/`)];
 const serious = (v: { impact?: string | null }) => v.impact === 'serious' || v.impact === 'critical';
 
 for (const scheme of ['light', 'dark'] as const) {
@@ -38,27 +38,15 @@ test('keyboard reaches the sidebar links with a visible focus ring', async ({ pa
   }
 });
 
-test('landing says what the package is and how to start', async ({ page }) => {
+test('the root redirects to the component list', async ({ page }) => {
   await page.goto('./');
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Tokens and components for PlainBytes sites and apps');
-  await expect(page.locator('.pb-header nav').getByRole('link')).toHaveText(['Components', 'Rules', 'GitHub']);
-  await expect(page.getByRole('heading', { level: 2, name: 'Getting started' })).toBeVisible();
-  await expect(page.locator('#start .pb-codeview').last()).toContainText('class="pb-btn pb-btn--primary"');
-});
-
-test('landing links reach the catalogue', async ({ page }) => {
-  await page.goto('./');
-  await page.locator('.pb-header nav').getByRole('link', { name: 'Components' }).click();
-  await expect(page).toHaveURL(/\/components\/$/);
+  await expect(page).toHaveURL(/\/PlainBytes\.Ui\/components\/$/);
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Components');
 });
 
-test('landing fits a 360px phone without sideways scroll', async ({ page }) => {
-  await page.setViewportSize({ width: 360, height: 800 });
-  await page.goto('./');
-  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(360);
-  const header = await page.locator('.pb-header').boundingBox();
-  expect(header!.height).toBeLessThan(80);
+test('the brand link opens the component list directly', async ({ page }) => {
+  await page.goto('tokens/');
+  await expect(page.locator('.cat-brand').getByRole('link', { name: 'Ui', exact: true })).toHaveAttribute('href', '/PlainBytes.Ui/components/');
 });
 
 test('component list shows every component', async ({ page }) => {
