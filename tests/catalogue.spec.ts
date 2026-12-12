@@ -27,7 +27,8 @@ test('width switch resizes both frames', async ({ page }) => {
 
 test('keyboard reaches the sidebar links with a visible focus ring', async ({ page }) => {
   await page.goto('components/');
-  const names = ['PlainBytes', 'Ui', 'Search PlainBytes', 'Components', 'Tokens', 'Rules', 'App rules', 'Project page', 'Changelog'];
+  // The component links follow, then Project page and Changelog after the spacer.
+  const names = ['PlainBytes', 'Ui', 'Search PlainBytes', 'Components', 'Tokens', 'Rules', 'App rules'];
   for (const name of names) {
     await page.keyboard.press('Tab');
     const focused = page.locator(':focus');
@@ -52,4 +53,51 @@ test('the brand link opens the component list directly', async ({ page }) => {
 test('component list shows every component', async ({ page }) => {
   await page.goto('components/');
   for (const c of components) await expect(page.locator('main').getByRole('link', { name: c.name, exact: true })).toBeVisible();
+});
+
+test('below 900px the sidebar is an icon rail', async ({ page }) => {
+  await page.setViewportSize({ width: 800, height: 800 });
+  await page.goto('components/SplitView/');
+  const nav = page.getByRole('navigation', { name: 'Catalogue' });
+  await expect(page.getByRole('combobox', { name: 'Search PlainBytes' })).toBeHidden();
+  await expect(nav.getByRole('link', { name: 'SplitView', exact: true })).toBeHidden();
+  await expect(page.getByRole('button', { name: 'Menu' })).toBeHidden();
+  const components = nav.getByRole('link', { name: 'Components', exact: true });
+  await expect(components).toBeVisible();
+  await expect(components).toHaveAccessibleName('Components');
+  expect((await nav.boundingBox())!.width).toBeLessThan(80);
+  await expect(nav.getByRole('link', { name: 'Changelog', exact: true })).toBeVisible();
+});
+
+test('on a phone the menu button opens the sidebar as a drawer', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 800 });
+  await page.goto('components/SplitView/');
+  const nav = page.getByRole('navigation', { name: 'Catalogue' });
+  const menu = page.getByRole('button', { name: 'Menu' });
+  await expect(nav).toBeHidden();
+  await expect(menu).toHaveAttribute('aria-expanded', 'false');
+  await menu.click();
+  await expect(menu).toHaveAttribute('aria-expanded', 'true');
+  await expect(nav).toBeVisible();
+  await expect(nav.getByRole('link', { name: 'SplitView', exact: true })).toBeVisible();
+  await expect(page.locator(':focus')).toHaveText('PlainBytes');
+  await expect(page.locator('main')).toHaveJSProperty('inert', true);
+  await nav.getByRole('link', { name: 'Changelog', exact: true }).focus();
+  await page.keyboard.press('Tab');
+  expect(await page.evaluate(() => !!document.activeElement?.closest('main, .cat-top'))).toBe(false);
+  await page.keyboard.press('Escape');
+  await expect(menu).toHaveAttribute('aria-expanded', 'false');
+  await expect(nav).toBeHidden();
+  await expect(menu).toBeFocused();
+  await expect(page.locator('main')).toHaveJSProperty('inert', false);
+  await menu.click();
+  await page.mouse.click(380, 400);
+  await expect(nav).toBeHidden();
+  await expect(menu).toBeFocused();
+});
+
+test('the component list scrolls to the current component', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 700 });
+  await page.goto('components/Terminal/');
+  await expect(page.getByRole('navigation', { name: 'Catalogue' }).getByRole('link', { name: 'Terminal', exact: true })).toBeInViewport();
 });

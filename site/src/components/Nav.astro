@@ -6,40 +6,61 @@ interface Props {
   current: string;
 }
 const { current } = Astro.props;
+// [path, label, icon path]: 24 × 24, single stroke.
 const top = [
-  ['components/', 'Components'],
-  ['tokens/', 'Tokens'],
-  ['rules/', 'Rules'],
-  ['rules/apps/', 'App rules'],
+  ['components/', 'Components', 'M4 4h7v7H4z M13 4h7v7h-7z M4 13h7v7H4z M13 13h7v7h-7z'],
+  ['tokens/', 'Tokens', 'M4 7h9 M17 7h3 M13 4.5v5 M4 17h3 M11 17h9 M7 14.5v5'],
+  ['rules/', 'Rules', 'M5 3.5h14v17H5z M8.5 8h7 M8.5 12h7 M8.5 16h4'],
+  ['rules/apps/', 'App rules', 'M3.5 4.5h17v15h-17z M3.5 8.5h17 M7.5 12.5h9 M7.5 15.5h5'],
+];
+const bottom = [
+  [PROJECT_PAGE, 'Project page', 'M4 10.5 12 4l8 6.5v9.5H4z M10 20v-5.5h4V20'],
+  [CHANGELOG, 'Changelog', 'M4.5 12a7.5 7.5 0 1 0 2.2-5.3 M4.5 3.5v4h4 M12 8v4.5l3 2'],
 ];
 const mark = href('ui/plain-bytes-logo.png');
 ---
-<nav class="pb-side cat-side" aria-label="Catalogue">
+<nav class="pb-side cat-side" id="catalogue-nav" aria-label="Catalogue">
   <div class="cat-brand">
-    <a href={PLAINBYTES}><img src={mark} alt="" width="24" height="24" />PlainBytes</a>
+    <a href={PLAINBYTES}><img src={mark} alt="" width="24" height="24" /><span class="cat-brand__name">PlainBytes</span></a>
     <span class="cat-brand__sep" aria-hidden="true">/</span>
-    <a href={href('components/')}>Ui</a>
+    <a class="cat-brand__project" href={href('components/')}>Ui</a>
   </div>
   <div class="pb-search cat-search" data-pb-search data-bundle={href('pagefind/')} data-merge={`${PLAINBYTES}pagefind/`}>
     <label class="pb-search__label" for="site-search">Search PlainBytes</label>
     <input class="pb-search__input" id="site-search" type="search" placeholder="Search" />
     <kbd class="pb-search__key" aria-hidden="true">/</kbd>
   </div>
-  {top.map(([path, label]) => (
-    <a class="pb-side__item" href={href(path)} aria-current={current === path ? 'page' : undefined}>{label}</a>
+  {top.map(([path, label, d]) => (
+    <a class="pb-side__item" href={href(path)} aria-current={current === path ? 'page' : undefined}>
+      <svg class="pb-icon" viewBox="0 0 24 24" aria-hidden="true"><path d={d} /></svg><span class="pb-side__label">{label}</span>
+    </a>
   ))}
-  <a class="pb-side__item" href={PROJECT_PAGE}>Project page</a>
-  <a class="pb-side__item" href={CHANGELOG}>Changelog</a>
+  <div class="cat-side__groups">
   {groups().map(([group, list]) => (
     <>
       <p class="cat-side__group">{group}</p>
       {list.map((e) => {
         const path = `components/${e.name}/`;
-        return <a class="pb-side__item" href={href(path)} aria-current={current === path ? 'page' : undefined}>{e.name}</a>;
+        return <a class="pb-side__item cat-side__comp" href={href(path)} aria-current={current === path ? 'page' : undefined}>{e.name}</a>;
       })}
     </>
+  ))}
+  </div>
+  <span class="pb-side__spacer"></span>
+  {bottom.map(([url, label, d]) => (
+    <a class="pb-side__item" href={url}>
+      <svg class="pb-icon" viewBox="0 0 24 24" aria-hidden="true"><path d={d} /></svg><span class="pb-side__label">{label}</span>
+    </a>
   ))}
 </nav>
 <script>
   import '@plainbytes/ui/search.js';
+
+  // Scroll the component list so the current component is in view.
+  const list = document.querySelector<HTMLElement>('.cat-side__groups');
+  const current = list?.querySelector<HTMLElement>('[aria-current="page"]');
+  if (list && current) {
+    const top = current.offsetTop - list.offsetTop;
+    if (top + current.offsetHeight > list.clientHeight) list.scrollTop = top - (list.clientHeight - current.offsetHeight) / 2;
+  }
 </script>
