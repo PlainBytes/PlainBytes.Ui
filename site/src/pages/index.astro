@@ -1,73 +1,21 @@
 ---
-import Landing from '../layouts/Landing.astro';
+// The catalogue is tool-only: the project overview lives on the PlainBytes site, so the root sends you to the components.
+// No data-pagefind-body here, so Pagefind leaves this page out of the index.
 import { href } from '../lib/url.ts';
-import pkg from '@plainbytes/ui/package.json';
 
-const github = 'https://github.com/PlainBytes/PlainBytes.Ui';
-const install = `npm i ${pkg.name}`;
-const load = ['fonts.css', 'tokens.css', 'components.css'].map((f) => `import '${pkg.name}/${f}';`);
-const example = [
-  '<a class="pb-btn pb-btn--primary" href="/docs/">Read the docs</a>',
-  '<a class="pb-btn pb-btn--secondary" href="/changelog/">Changelog</a>',
-  '<span class="pb-version">',
-  '  <span class="pb-version__num">v1.2.0</span>',
-  '  <span class="pb-version__latest">Latest</span>',
-  '</span>',
-];
-const markup = ['<body class="pb">', ...example.map((l) => `  ${l}`), '</body>'];
+const target = href('components/');
+const canonical = Astro.site ? new URL(target, Astro.site).href : target;
 ---
-<Landing title="PlainBytes.Ui" description="The PlainBytes design tokens, CSS components and rules, as one npm package.">
-  <section class="land-hero">
-    <div class="land-hero__text">
-      <h1 class="land-hero__title">Tokens and components for PlainBytes sites and apps</h1>
-      <p class="land-lead">Plain CSS, light and dark. Works with any framework.</p>
-    </div>
-    <figure class="land-hero__sample">
-      <article class="pb-card"><div class="pb-card__in">
-        <div class="pb-card__top"><img class="pb-card__mark" src={href('ui/plain-bytes-logo.png')} alt="" /><h2 class="pb-card__name"><a href={github}>PlainBytes.Ui</a></h2></div>
-        <p class="pb-card__desc">Design tokens, component styles and assets for PlainBytes sites and apps.</p>
-        <div class="pb-card__meta"><span class="pb-card__lang"><span class="pb-rhombus"></span>CSS · TypeScript</span><span class="pb-version"><span class="pb-version__num">{pkg.version}</span></span></div>
-        <nav class="pb-card__links" aria-label="PlainBytes.Ui links"><a href={href('rules/')}>Docs</a><a href={href('components/')}>Components</a><a href={github}>GitHub</a></nav>
-      </div></article>
-    </figure>
-  </section>
-
-  <section class="land-section" id="start" aria-labelledby="start-title">
-    <h2 id="start-title">Getting started</h2>
-    <ol class="land-steps">
-      <li>
-        <h3>Install the package</h3>
-        <div class="pb-code land-install"><span class="pb-code__prompt">$</span><span class="pb-code__text" tabindex="0">{install}</span><button class="pb-code__copy" type="button">Copy</button></div>
-      </li>
-      <li>
-        <h3>Load the styles, in this order</h3>
-        <p><code>fonts.css</code> bundles Archivo and JetBrains Mono.</p>
-        <div class="pb-codeview">
-          {load.map((l, i) => <div class="pb-codeview__line"><span class="pb-codeview__ln">{i + 1}</span><span>{l}</span></div>)}
-        </div>
-      </li>
-      <li>
-        <h3>Put <code>pb</code> on the root and use the classes</h3>
-        <p>Use <code>pb pb-app</code> in an app. The theme follows the system; set <code>data-theme="light"</code> or <code>"dark"</code> on <code>&lt;html&gt;</code> to force one.</p>
-        <div class="pb-codeview">
-          {markup.map((l, i) => <div class="pb-codeview__line"><span class="pb-codeview__ln">{i + 1}</span><span>{l}</span></div>)}
-        </div>
-      </li>
-    </ol>
-  </section>
-</Landing>
-
-<script>
-  for (const button of document.querySelectorAll<HTMLButtonElement>('.pb-code__copy')) {
-    button.addEventListener('click', async () => {
-      const text = button.previousElementSibling?.textContent ?? '';
-      try {
-        await navigator.clipboard.writeText(text);
-        button.textContent = 'Copied';
-      } catch {
-        button.textContent = 'Select to copy';
-      }
-      setTimeout(() => (button.textContent = 'Copy'), 1400);
-    });
-  }
-</script>
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>PlainBytes.Ui components</title>
+    <meta http-equiv="refresh" content={`0;url=${target}`} />
+    <meta name="robots" content="noindex" />
+    <link rel="canonical" href={canonical} />
+  </head>
+  <body>
+    <a href={target}>Go to the PlainBytes.Ui components</a>
+  </body>
+</html>

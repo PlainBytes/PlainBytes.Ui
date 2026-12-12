@@ -1,4 +1,4 @@
-// @plainbytes/ui v0.2.0 — generated, do not edit. PlainBytes design tokens with aliases resolved.
+// @plainbytes/ui v0.3.0 — generated, do not edit. PlainBytes design tokens with aliases resolved.
 export const tokens = {
   "color": {
     "surface": {

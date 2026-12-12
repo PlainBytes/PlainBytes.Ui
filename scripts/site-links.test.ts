@@ -47,11 +47,19 @@ test('one component page and two preview pages per preview', () => {
   assert.equal(pages.filter((p) => p.startsWith('components/') && p !== join('components', 'index.html')).length, names.length);
 });
 
-test('the landing page and the catalogue link back to the project on the PlainBytes site', () => {
-  for (const page of ['index.html', 'components/index.html', 'tokens/index.html']) {
+test('the catalogue links back to the project on the PlainBytes site', () => {
+  for (const page of ['components/index.html', 'tokens/index.html']) {
     const html = readFileSync(join(dist, page), 'utf8');
     for (const url of ['https://plainbytes.github.io/', 'https://plainbytes.github.io/ui/', 'https://plainbytes.github.io/ui/changelog/']) {
       assert.ok(html.includes(`href="${url}"`), `${page} links ${url}`);
     }
   }
+});
+
+test('the root is only a redirect to the component list', () => {
+  const html = readFileSync(join(dist, 'index.html'), 'utf8');
+  assert.match(html, /<meta http-equiv="refresh" content="0;url=\/PlainBytes\.Ui\/components\/"/);
+  assert.match(html, /<link rel="canonical" href="[^"]*\/PlainBytes\.Ui\/components\/"/);
+  assert.match(html, /<a href="\/PlainBytes\.Ui\/components\/">/);
+  assert.doesNotMatch(html, /data-pagefind-body/);
 });

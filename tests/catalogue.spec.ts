@@ -2,7 +2,8 @@ import { expect, test } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 import { components } from './components.ts';
 
-const PAGES = ['/', '/components/', '/tokens/', '/rules/', '/rules/apps/', ...components.map((c) => `/components/${c.name}/`)];
+// Relative to the base URL in playwright.config.ts.
+const PAGES = ['components/', 'tokens/', 'rules/', 'rules/apps/', ...components.map((c) => `components/${c.name}/`)];
 const serious = (v: { impact?: string | null }) => v.impact === 'serious' || v.impact === 'critical';
 
 for (const scheme of ['light', 'dark'] as const) {
@@ -17,7 +18,7 @@ for (const scheme of ['light', 'dark'] as const) {
 }
 
 test('width switch resizes both frames', async ({ page }) => {
-  await page.goto('/components/SplitView/');
+  await page.goto('components/SplitView/');
   const option = page.getByRole('button', { name: '390', exact: true });
   await option.click();
   await expect(option).toHaveAttribute('aria-pressed', 'true');
@@ -25,41 +26,30 @@ test('width switch resizes both frames', async ({ page }) => {
 });
 
 test('keyboard reaches the sidebar links with a visible focus ring', async ({ page }) => {
-  await page.goto('/components/');
-  const names = ['PlainBytes', 'Ui', 'Components', 'Tokens', 'Rules', 'App rules', 'Project page', 'Changelog'];
+  await page.goto('components/');
+  const names = ['PlainBytes', 'Ui', 'Search PlainBytes', 'Components', 'Tokens', 'Rules', 'App rules', 'Project page', 'Changelog'];
   for (const name of names) {
     await page.keyboard.press('Tab');
     const focused = page.locator(':focus');
-    await expect(focused).toHaveText(name);
+    if (name === 'Search PlainBytes') await expect(focused).toHaveAccessibleName(name);
+    else await expect(focused).toHaveText(name);
     const outline = await focused.evaluate((el) => getComputedStyle(el).outlineWidth);
     expect(outline).toBe('2px');
   }
 });
 
-test('landing says what the package is and how to start', async ({ page }) => {
-  await page.goto('/');
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Tokens and components for PlainBytes sites and apps');
-  await expect(page.locator('.pb-header nav').getByRole('link')).toHaveText(['Components', 'Rules', 'GitHub']);
-  await expect(page.getByRole('heading', { level: 2, name: 'Getting started' })).toBeVisible();
-  await expect(page.locator('#start .pb-codeview').last()).toContainText('class="pb-btn pb-btn--primary"');
-});
-
-test('landing links reach the catalogue', async ({ page }) => {
-  await page.goto('/');
-  await page.locator('.pb-header nav').getByRole('link', { name: 'Components' }).click();
-  await expect(page).toHaveURL(/\/components\/$/);
+test('the root redirects to the component list', async ({ page }) => {
+  await page.goto('./');
+  await expect(page).toHaveURL(/\/PlainBytes\.Ui\/components\/$/);
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Components');
 });
 
-test('landing fits a 360px phone without sideways scroll', async ({ page }) => {
-  await page.setViewportSize({ width: 360, height: 800 });
-  await page.goto('/');
-  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(360);
-  const header = await page.locator('.pb-header').boundingBox();
-  expect(header!.height).toBeLessThan(80);
+test('the brand link opens the component list directly', async ({ page }) => {
+  await page.goto('tokens/');
+  await expect(page.locator('.cat-brand').getByRole('link', { name: 'Ui', exact: true })).toHaveAttribute('href', '/PlainBytes.Ui/components/');
 });
 
 test('component list shows every component', async ({ page }) => {
-  await page.goto('/components/');
+  await page.goto('components/');
   for (const c of components) await expect(page.locator('main').getByRole('link', { name: c.name, exact: true })).toBeVisible();
 });

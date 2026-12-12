@@ -25,13 +25,14 @@ import '@plainbytes/ui/components.css';
 | `@plainbytes/ui/tokens.json` | The raw tokens |
 | `@plainbytes/ui/tokens.avalonia.axaml` | An Avalonia resource dictionary |
 | `@plainbytes/ui/ansi.json` | The 16-colour terminal palette for light and dark |
+| `@plainbytes/ui/search.js` | The search box script over Pagefind, with types. See `components/Search/README.md` |
 | `@plainbytes/ui/assets/*` | Logos and project marks |
 
 The package also contains the brand book in `rules/` and each component's guidelines and preview in `components/<Name>/`.
 
 ## Links
 
-- Catalogue: https://plainbytes.github.io/PlainBytes.Ui/
+- Catalogue: https://plainbytes.github.io/PlainBytes.Ui/components/
 - Source and changelog: https://github.com/PlainBytes/PlainBytes.Ui
 
 ## Licence

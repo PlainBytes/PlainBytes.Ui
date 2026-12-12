@@ -1,4 +1,4 @@
-/* @plainbytes/ui v0.2.0 — generated, do not edit. PlainBytes components: load fonts.css and tokens.css first. */
+/* @plainbytes/ui v0.3.0 — generated, do not edit. PlainBytes components: load fonts.css and tokens.css first. */
 /* PlainBytes component styles. Every value comes from tokens.css. */
 /* Corners: --radius-* everywhere. Chamfers are a site-only signature (ProjectCard, hero bands):
    horizontal run = --chamfer-*, vertical drop = run x --slope (30deg, the logo's hexagon). */
@@ -73,6 +73,35 @@
 .pb-header nav a { color: var(--ink-muted); text-decoration: none; padding-block: 6px; border-bottom: 2px solid transparent; }
 .pb-header nav a:hover { color: var(--ink); }
 .pb-header nav a[aria-current="page"] { color: var(--ink); border-bottom-color: var(--indigo); }
+
+/* Search box with a results panel (search.js adds the behaviour) */
+.pb-search { position: relative; min-width: 0; font-family: var(--font-sans); }
+.pb-search::before { content: ""; position: absolute; left: 10px; top: calc(var(--control-m) / 2 - 8px); width: 16px; height: 16px; background: var(--ink-muted); -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='10.5' cy='10.5' r='6.5'/%3E%3Cpath d='M15.5 15.5 20 20'/%3E%3C/svg%3E") center / contain no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='10.5' cy='10.5' r='6.5'/%3E%3Cpath d='M15.5 15.5 20 20'/%3E%3C/svg%3E") center / contain no-repeat; pointer-events: none; }
+.pb-search__label, .pb-search__live { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
+.pb-search__input { width: 100%; height: var(--control-m); padding: 5px 32px 5px 34px; background: var(--surface); color: var(--ink); border: var(--hairline) solid var(--line-strong); border-radius: var(--radius-s); font: 400 14px/1.45 var(--font-sans); }
+.pb-search__input::placeholder { color: var(--ink-muted); }
+.pb-search__input:hover { border-color: var(--ink-muted); }
+.pb-search__input:focus-visible { outline: var(--focus-width) solid var(--indigo); outline-offset: 0; border-color: var(--indigo); }
+.pb-search__key { position: absolute; right: 8px; top: calc(var(--control-m) / 2 - 10px); display: grid; place-items: center; min-width: 20px; height: 20px; padding: 0 4px; border-radius: var(--radius-xs); box-shadow: inset 0 0 0 1px var(--line-strong); color: var(--ink-muted); font: 500 12px/1 var(--font-mono); pointer-events: none; }
+.pb-search__input:focus ~ .pb-search__key, .pb-search__input:not(:placeholder-shown) ~ .pb-search__key { display: none; }
+.pb-search__panel { position: absolute; z-index: 10; top: calc(var(--control-m) + 4px); left: 0; right: 0; display: grid; max-height: min(70vh, 480px); overflow-y: auto; padding: 4px; background: var(--surface-raised); border: var(--hairline) solid var(--line); border-radius: var(--radius-l); box-shadow: var(--shadow-overlay); }
+.pb-search__panel[hidden], .pb-search__filters[hidden], .pb-search__note[hidden] { display: none; }
+.pb-search__filters { display: flex; flex-wrap: wrap; gap: 6px; padding: 6px 6px 8px; margin-bottom: 4px; border-bottom: var(--hairline) solid var(--line); }
+.pb-search__chip { display: inline-flex; align-items: center; gap: 6px; height: 24px; padding: 0 8px; border: 0; border-radius: var(--radius-s); background: var(--surface-raised); color: var(--ink); box-shadow: inset 0 0 0 1px var(--line-strong); font: 600 12px/1 var(--font-sans); white-space: nowrap; cursor: pointer; }
+.pb-search__chip:hover { background: var(--surface-hover); }
+.pb-search__chip[aria-pressed="true"] { background: var(--indigo-tint); color: var(--indigo); box-shadow: none; }
+.pb-search__count { font-weight: 500; color: var(--ink-muted); }
+.pb-search__chip[aria-pressed="true"] .pb-search__count { color: var(--indigo); }
+.pb-search__results { display: grid; }
+.pb .pb-search__result { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px var(--space-2); padding: 8px 10px; border-radius: var(--radius-s); color: var(--ink); text-decoration: none; }
+.pb-search__result:hover, .pb-search__result[aria-selected="true"] { background: var(--surface-hover); }
+.pb-search__result[aria-selected="true"] { box-shadow: inset var(--focus-width) 0 0 var(--indigo); }
+.pb-search__title { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 600 14px/1.35 var(--font-sans); }
+.pb-search__project { font: 600 12px/1.35 var(--font-sans); color: var(--ink-muted); }
+.pb-search__excerpt { grid-column: 1 / -1; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; font: 400 13px/1.45 var(--font-sans); color: var(--ink-muted); }
+.pb-search__excerpt mark { padding: 0 1px; border-radius: var(--radius-xs); background: var(--indigo-tint); color: var(--ink); }
+.pb-search__note { margin: 0; padding: 10px; font-size: 14px; line-height: 1.45; color: var(--ink-muted); }
+@media (max-width: 599px) { .pb-search__input { font-size: 16px; } }
 
 /* ================================================================
    Apps. Denser chrome for desktop and web apps (Fluent-hosted or not).

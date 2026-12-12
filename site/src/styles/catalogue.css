@@ -8,6 +8,7 @@ html, body { height: 100%; margin: 0; }
 .pb .cat-brand a:hover { text-decoration: underline; }
 .cat-brand__sep { color: var(--ink-muted); font-weight: 400; }
 .cat-brand img { width: 24px; height: 24px; }
+.cat-search { margin: 0 0 var(--space-3); }
 .cat-main { min-width: 0; }
 .cat-body { padding: var(--space-6); display: grid; gap: var(--space-6); max-width: 1240px; }
 .cat-prose { max-width: 70ch; font-size: 15px; line-height: 1.6; }
@@ -15,6 +16,8 @@ html, body { height: 100%; margin: 0; }
 .cat-prose h1 { font: 650 20px/1.3 var(--font-sans); letter-spacing: -0.01em; }
 .cat-prose h2 { font: 600 16px/1.35 var(--font-sans); margin-top: var(--space-6); }
 .cat-prose code { font: 400 13px/1 var(--font-mono); background: var(--surface-sunken); padding: 1px 4px; }
+.cat-prose pre { margin: var(--space-4) 0; padding: var(--space-3) var(--space-4); background: var(--surface-sunken); border-radius: var(--radius-m); white-space: pre-wrap; overflow-wrap: anywhere; }
+.cat-prose pre code { padding: 0; line-height: 1.6; }
 .cat-prose table { border-collapse: collapse; font-size: 14px; }
 .cat-prose th, .cat-prose td { text-align: left; padding: 6px 12px 6px 0; border-bottom: var(--hairline) solid var(--line); vertical-align: top; }
 .cat-frames { display: grid; gap: var(--space-4); }

@@ -21,11 +21,14 @@ const { title, current, description } = Astro.props;
     <title>{title === 'PlainBytes.Ui' ? title : `${title} · PlainBytes.Ui`}</title>
     {description && <meta name="description" content={description} />}
     <link rel="icon" type="image/png" href={href('ui/favicon.png')} />
+    <meta data-pagefind-meta="title[content]" content={title} />
+    <meta data-pagefind-filter="project[content]" content="Ui" />
+    <meta data-pagefind-filter="type[content]" content="Catalogue" />
   </head>
   <body class="pb pb-app">
     <div class="pb-shell cat-shell">
       <Nav current={current} />
-      <main class="pb-main cat-main">
+      <main class="pb-main cat-main" data-pagefind-body>
         <slot />
       </main>
     </div>

@@ -11,5 +11,5 @@ package:
   registry: npm
   id: '@plainbytes/ui'
 site:
-  url: https://plainbytes.github.io/PlainBytes.Ui/
+  url: https://plainbytes.github.io/PlainBytes.Ui/components/
   label: Catalogue

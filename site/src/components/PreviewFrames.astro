@@ -10,7 +10,7 @@ const WIDTHS = [1280, 720, 390];
 const initial = entry.width ?? 1280;
 const options = WIDTHS.includes(initial) ? WIDTHS : [initial, ...WIDTHS];
 ---
-<section class="cat-frames" data-frames data-width={initial} aria-label="Preview">
+<section class="cat-frames" data-frames data-width={initial} aria-label="Preview" data-pagefind-ignore>
   <div class="pb-panehead" style="border: var(--hairline) solid var(--line)">
     <span class="pb-panehead__title">Preview</span>
     {entry.subtitle && <span class="pb-panehead__meta">{entry.subtitle}</span>}

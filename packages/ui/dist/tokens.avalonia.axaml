@@ -1,4 +1,4 @@
-<!-- @plainbytes/ui v0.2.0 — generated, do not edit. PlainBytes design tokens for Avalonia. Merge into App.axaml; colours follow the theme variant. -->
+<!-- @plainbytes/ui v0.3.0 — generated, do not edit. PlainBytes design tokens for Avalonia. Merge into App.axaml; colours follow the theme variant. -->
 <ResourceDictionary xmlns="https://github.com/avaloniaui"
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
   <ResourceDictionary.ThemeDictionaries>

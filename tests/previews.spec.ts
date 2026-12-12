@@ -9,7 +9,7 @@ for (const c of components) {
     for (const width of c.width ? [c.width] : [1280, 390]) {
       test(`${c.name} ${theme} ${width}`, async ({ page }) => {
         await page.setViewportSize({ width, height: Math.max(c.height + 48, 200) });
-        const response = await page.goto(`/previews/${c.name}/${theme}/`);
+        const response = await page.goto(`previews/${c.name}/${theme}/`);
         expect(response?.status()).toBe(200);
         await expect(page.locator('html')).toHaveAttribute('data-theme', theme);
         await page.evaluate(() => document.fonts.ready);
