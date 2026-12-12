@@ -63,3 +63,10 @@ test('previewMarkup handles a document without a body', () => {
   assert.equal(previewMarkup('<!doctype html>\n<html><head><title>t</title></head>\n  <p>x</p>\n</html>'), '<p>x</p>');
   assert.equal(previewMarkup(''), '');
 });
+
+test('previewMarkup drops scripts with spaced or upper-case end tags', () => {
+  assert.equal(previewMarkup('<body>\n<p>x</p>\n<SCRIPT>a()</script >\n<script>b()</SCRIPT\n>\n<p>y</p>\n</body>'), '<p>x</p>\n\n<p>y</p>');
+  assert.equal(previewMarkup('<body>\n<p>x</p>\n<scripts-list></scripts-list>\n</body>'), '<p>x</p>\n<scripts-list></scripts-list>');
+  assert.equal(previewMarkup('<body>\n<p>x</p>\n<script>never closed\n</body>'), '<p>x</p>');
+});
+

@@ -22,10 +22,28 @@ export function previewMarkup(html: string): string {
   const body = /<body\b[^>]*>([\s\S]*?)<\/body>/i.exec(doc);
   if (body) doc = body[1];
   else doc = doc.replace(/<head\b[\s\S]*?<\/head>/i, '').replace(/<\/?html\b[^>]*>/gi, '');
-  doc = doc.replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, '');
+  doc = withoutScripts(doc);
   const lines = doc.split(/\r?\n/).map((line) => line.trimEnd()).filter((line, i, all) => line || all[i - 1]);
   while (lines.length && !lines[0]) lines.shift();
   while (lines.length && !lines.at(-1)) lines.pop();
   const indent = Math.min(...lines.filter(Boolean).map((line) => /^[ \t]*/.exec(line)![0].length));
   return lines.map((line) => line.slice(Number.isFinite(indent) ? indent : 0)).join('\n');
+}
+
+/** Drops every <script> element, from its start tag to the next `</script` and the `>` after it. An unclosed script runs to the end. */
+function withoutScripts(html: string): string {
+  const lower = html.toLowerCase();
+  let out = '';
+  let at = 0;
+  for (;;) {
+    let start = lower.indexOf('<script', at);
+    while (start >= 0 && /[\w-]/.test(lower[start + 7] ?? '')) start = lower.indexOf('<script', start + 7);
+    if (start < 0) return out + html.slice(at);
+    out += html.slice(at, start);
+    const close = lower.indexOf('</script', start + 7);
+    if (close < 0) return out;
+    const end = lower.indexOf('>', close);
+    if (end < 0) return out;
+    at = end + 1;
+  }
 }

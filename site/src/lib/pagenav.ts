@@ -9,11 +9,11 @@ export function outline(headings: Heading[]): Heading[] {
   return headings.filter((h) => h.depth === 2 || h.depth === 3);
 }
 
-/** Adds a `#` link after the text of each h2 and h3 that has an id. The label uses the heading's text from `headings`. */
+/** Adds a `#` link after the text of each h2 and h3 that has an id. The label uses the heading's text from `headings`, or the id. */
 export function anchorHeadings(html: string, headings: Heading[]): string {
   const text = new Map(headings.map((h) => [h.slug, h.text]));
   return html.replace(/<h([23]) id="([^"]+)">([\s\S]*?)<\/h\1>/g, (_m, depth: string, id: string, inner: string) => {
-    const label = escape(`Link to ${text.get(id) ?? inner.replace(/<[^>]*>/g, '')}`);
+    const label = escape(`Link to ${text.get(id) ?? id}`);
     return `<h${depth} id="${id}">${inner} <a class="cat-anchor" href="#${id}" aria-label="${label}" data-pagefind-ignore>#</a></h${depth}>`;
   });
 }
