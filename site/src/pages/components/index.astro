@@ -2,15 +2,8 @@
 import Catalogue from '../../layouts/Catalogue.astro';
 import { groups } from '../../lib/catalogue.ts';
 import { href } from '../../lib/url.ts';
-import { getCollection } from 'astro:content';
 import pkg from '@plainbytes/ui/package.json';
 
-const readmes = new Map((await getCollection('components')).map((c) => [c.id, c.body ?? '']));
-/** The README's first sentence, without its heading and markdown code ticks. */
-function summary(name: string): string {
-  const text = (readmes.get(name) ?? '').replace(/^#.*$/m, '').trim().split('\n\n')[0] ?? '';
-  return (text.split(/(?<=\.)\s/)[0] ?? '').replace(/`/g, '');
-}
 ---
 <Catalogue title="Components" current="components/" description="Every PlainBytes component, previewed in light and dark.">
   <header class="pb-pagehead">
@@ -25,7 +18,7 @@ function summary(name: string): string {
           <thead><tr><th scope="col">Component</th><th scope="col">What it is</th></tr></thead>
           <tbody>
             {list.map((e) => (
-              <tr><td style="white-space:nowrap"><a href={href(`components/${e.name}/`)}>{e.name}</a></td><td>{summary(e.name) || e.subtitle}</td></tr>
+              <tr><td style="white-space:nowrap"><a href={href(`components/${e.name}/`)}>{e.name}</a></td><td>{e.summary ?? e.subtitle}</td></tr>
             ))}
           </tbody>
         </table>

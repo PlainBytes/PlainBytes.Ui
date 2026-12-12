@@ -11,7 +11,7 @@ const { entry } = Astro.props as { entry: Entry };
 const readme = (await getCollection('components')).find((c) => c.id === entry.name);
 const Content = readme ? (await render(readme)).Content : null;
 ---
-<Catalogue title={entry.name} current={`components/${entry.name}/`} description={entry.subtitle}>
+<Catalogue title={entry.name} current={`components/${entry.name}/`} description={entry.summary ?? entry.subtitle}>
   <header class="pb-pagehead">
     <h1>{entry.name}</h1>
     <span class="pb-pagehead__meta">{entry.group}</span>
