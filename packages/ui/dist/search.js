@@ -1,4 +1,4 @@
-// @plainbytes/ui v0.2.0 — generated, do not edit.
+// @plainbytes/ui v0.3.0 — generated, do not edit.
 // pb-search: a search box over Pagefind. Enhances `[data-pb-search]` markup on import; no dependencies.
 // See components/Search/README.md for the markup and the data attributes.
 

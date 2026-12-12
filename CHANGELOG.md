@@ -2,6 +2,17 @@
 
 Every release of `@plainbytes/ui` adds a `## <version>` section here, newest first.
 
+## 0.3.0
+
+### Added
+
+- `pb-search`, a search box over Pagefind, shipped as `@plainbytes/ui/search.js` with its styles in `components.css`. It searches the site's own index and merges the indexes of the other PlainBytes sites, with project chips, keyboard support and a quiet fallback when an index is missing. (#17)
+- The catalogue publishes a Pagefind index at `/PlainBytes.Ui/pagefind/` and has the search box in its side nav. (#17)
+
+### Changed
+
+- The catalogue opens straight on its components: its root redirects to the component list, and the getting-started steps are in the README. (#17)
+
 ## 0.2.0
 
 ### Changed

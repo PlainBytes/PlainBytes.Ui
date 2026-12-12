@@ -1,4 +1,4 @@
-// @plainbytes/ui v0.2.0 — generated, do not edit.
+// @plainbytes/ui v0.3.0 — generated, do not edit.
 /** Enhances every `[data-pb-search]` box in `root` (the document by default). Runs on import; safe to call again. */
 export function initSearch(root?: ParentNode): void;
 
