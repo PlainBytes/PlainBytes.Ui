@@ -38,7 +38,8 @@ export function excerptParts(html) {
     if (/^<mark\b/i.test(piece)) mark = true;
     else if (/^<\/mark/i.test(piece)) mark = false;
     else {
-      const text = decode(piece.replace(/<[^>]*>/g, ''));
+      // Pagefind escapes a literal < as &lt;, so any raw < or > left is part of a tag and goes.
+      const text = decode(piece.replace(/<[^<>]*>/g, '').replace(/[<>]/g, ''));
       if (!text) continue;
       const last = parts.at(-1);
       if (last && last.mark === mark) last.text += text;
