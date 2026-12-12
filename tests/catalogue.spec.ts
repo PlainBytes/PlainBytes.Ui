@@ -23,7 +23,56 @@ test('width switch resizes both frames', async ({ page }) => {
   await option.click();
   await expect(option).toHaveAttribute('aria-pressed', 'true');
   for (const frame of await page.locator('iframe').all()) await expect(frame).toHaveAttribute('width', '390');
+  await expect(page).toHaveURL(/#width=390$/);
 });
+
+test('theme switch shows only the dark frame and keeps it in the hash', async ({ page }) => {
+  await page.goto('components/SplitView/');
+  const group = page.getByRole('group', { name: 'Preview theme' });
+  await expect(group.getByRole('button', { name: 'Both', exact: true })).toHaveAttribute('aria-pressed', 'true');
+  const length = await page.evaluate(() => history.length);
+  const dark = group.getByRole('button', { name: 'Dark', exact: true });
+  await dark.click();
+  await expect(dark).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('iframe[title$="light theme"]')).toBeHidden();
+  await expect(page.locator('iframe[title$="dark theme"]')).toBeVisible();
+  await expect(page.locator('.cat-frame__label', { hasText: 'Light' })).toBeHidden();
+  await expect(page).toHaveURL(/#theme=dark$/);
+  expect(await page.evaluate(() => history.length)).toBe(length);
+  await group.getByRole('button', { name: 'Both', exact: true }).click();
+  await expect(page).not.toHaveURL(/#/);
+});
+
+test('the hash restores the preview theme and width', async ({ page }) => {
+  await page.goto('components/SplitView/#theme=light&width=390');
+  await expect(page.getByRole('group', { name: 'Preview theme' }).getByRole('button', { name: 'Light', exact: true })).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.getByRole('group', { name: 'Preview width' }).getByRole('button', { name: '390', exact: true })).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('iframe[title$="light theme"]')).toHaveAttribute('width', '390');
+  await expect(page.locator('iframe[title$="dark theme"]')).toBeHidden();
+});
+
+test('invalid hash values fall back to the defaults and other anchors are kept', async ({ page }) => {
+  await page.goto('components/SplitView/#theme=sepia&width=333');
+  await expect(page.getByRole('button', { name: 'Both', exact: true })).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.getByRole('button', { name: '1100', exact: true })).toHaveAttribute('aria-pressed', 'true');
+  await page.goto('components/SplitView/#usage');
+  await expect(page.getByRole('button', { name: 'Both', exact: true })).toHaveAttribute('aria-pressed', 'true');
+  await expect(page).toHaveURL(/#usage$/);
+});
+
+for (const name of ['SplitView', 'Button']) {
+  test(`each preview box is filled by its frame at 1440: ${name}`, async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto(`components/${name}/`);
+    for (const box of await page.locator('.cat-frame__box').all()) {
+      const frame = box.locator('iframe');
+      await expect(frame).toHaveAttribute('width', /\d+/);
+      const inner = await box.evaluate((el) => el.clientWidth);
+      const scaled = (await frame.boundingBox())!.width;
+      expect(Math.abs(inner - scaled)).toBeLessThanOrEqual(2);
+    }
+  });
+}
 
 test('keyboard reaches the sidebar links with a visible focus ring', async ({ page }) => {
   await page.goto('components/');

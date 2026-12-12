@@ -24,9 +24,11 @@ html, body { height: 100%; margin: 0; }
 .cat-prose th, .cat-prose td { text-align: left; padding: 6px 12px 6px 0; border-bottom: var(--hairline) solid var(--line); vertical-align: top; }
 .cat-frames { display: grid; gap: var(--space-4); }
 .cat-frame { display: grid; gap: var(--space-2); }
+.cat-frame[hidden] { display: none; }
 .cat-frame__label { font: 600 12px/1 var(--font-sans); color: var(--ink-muted); }
-.cat-frame__box { overflow: hidden; border: var(--hairline) solid var(--line); }
+.cat-frame__box { max-width: 100%; overflow: hidden; border: var(--hairline) solid var(--line); }
 .cat-frame__box iframe { display: block; border: 0; transform-origin: 0 0; background: transparent; }
+.cat-seg__num { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
 .cat-swatch { display: inline-block; width: 24px; height: 24px; border: var(--hairline) solid var(--line); vertical-align: middle; }
 .cat-scroll { overflow-x: auto; }
 /* Component list: one card grid per group. The name link covers the card; the thumbnail is decoration. */
@@ -64,4 +66,7 @@ html, body { height: 100%; margin: 0; }
   .pb .cat-top__brand { display: inline-flex; align-items: center; gap: 10px; color: var(--ink); text-decoration: none; font: 650 14px/1.3 var(--font-sans); }
   .cat-top__brand img { width: 24px; height: 24px; }
   .cat-body { padding: var(--space-4); }
+  /* The preview controls drop below the title. */
+  .cat-frames .pb-panehead { flex-wrap: wrap; row-gap: var(--space-2); padding-block: var(--space-2); }
+  .cat-frames .pb-panehead__actions { margin-left: 0; }
 }
