@@ -173,3 +173,58 @@ test('the component list scrolls to the current component', async ({ page }) => 
   await page.goto('components/Terminal/');
   await expect(page.getByRole('navigation', { name: 'Catalogue' }).getByRole('link', { name: 'Terminal', exact: true })).toBeInViewport();
 });
+
+test('the arrow keys switch to the HTML tab, which shows the markup instead of the previews', async ({ page }) => {
+  await page.goto('components/Button/');
+  const tablist = page.getByRole('tablist', { name: 'Button views' });
+  const preview = tablist.getByRole('tab', { name: 'Preview' });
+  const html = tablist.getByRole('tab', { name: 'HTML' });
+  await expect(preview).toHaveAttribute('aria-selected', 'true');
+  await expect(preview).toHaveAttribute('tabindex', '0');
+  await expect(html).toHaveAttribute('tabindex', '-1');
+  const code = page.getByRole('region', { name: 'HTML of Button' });
+  await expect(code).toBeHidden();
+  await preview.focus();
+  await page.keyboard.press('ArrowRight');
+  await expect(html).toBeFocused();
+  await expect(html).toHaveAttribute('aria-selected', 'true');
+  await expect(html).toHaveAttribute('tabindex', '0');
+  await expect(preview).toHaveAttribute('tabindex', '-1');
+  await expect(code).toBeVisible();
+  await expect(code).toHaveAttribute('tabindex', '0');
+  await expect(code).toContainText('pb-btn pb-btn--primary');
+  await expect(page.locator('iframe').first()).toBeHidden();
+  await expect(page.getByRole('tabpanel', { name: 'HTML' }).locator('.pb-panehead__meta')).toHaveText(/^\d+ lines$/);
+  await expect(page).toHaveURL(/#html$/);
+  await page.keyboard.press('Home');
+  await expect(preview).toBeFocused();
+  await expect(preview).toHaveAttribute('aria-selected', 'true');
+  await expect(page.locator('iframe').first()).toBeVisible();
+  await expect(page).not.toHaveURL(/#/);
+});
+
+test('#html opens the HTML tab', async ({ page }) => {
+  await page.goto('components/SplitView/#html');
+  await expect(page.getByRole('tab', { name: 'HTML' })).toHaveAttribute('aria-selected', 'true');
+  await expect(page.getByRole('region', { name: 'HTML of SplitView' })).toBeVisible();
+  await expect(page.locator('iframe').first()).toBeHidden();
+  await page.evaluate(() => { location.hash = 'usage'; });
+  await expect(page).toHaveURL(/#usage$/);
+  await expect(page.getByRole('tab', { name: 'HTML' })).toHaveAttribute('aria-selected', 'true');
+  await expect(page.getByRole('region', { name: 'HTML of SplitView' })).toBeVisible();
+  await expect(page.getByRole('region', { name: 'HTML of SplitView' })).not.toContainText('<script');
+});
+
+test('Copy HTML puts the markup in the clipboard', async ({ page, context }) => {
+  await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+  await page.goto('components/Button/#html');
+  await page.getByRole('button', { name: 'Copy HTML' }).click();
+  await expect(page.getByRole('tabpanel', { name: 'HTML' }).getByRole('status')).toHaveText('HTML copied');
+  await expect(page.getByRole('tabpanel', { name: 'HTML' }).getByRole('button', { name: 'Copied' })).toBeVisible();
+  const text = await page.evaluate(() => navigator.clipboard.readText());
+  expect(text.startsWith('<div style="display:flex')).toBe(true);
+  expect(text).toContain('<a class="pb-btn pb-btn--primary" href="#">Read the docs</a>');
+  expect(text).not.toContain('@dsCard');
+  expect(text).not.toMatch(/^\s*\d/);
+  await expect(page.getByRole('button', { name: 'Copy HTML' })).toBeVisible({ timeout: 4000 });
+});

@@ -3,6 +3,7 @@ import type { GetStaticPaths } from 'astro';
 import { getCollection, render } from 'astro:content';
 import Catalogue from '../../layouts/Catalogue.astro';
 import PreviewFrames from '../../components/PreviewFrames.astro';
+import Markup from '../../components/Markup.astro';
 import { entries, type Entry } from '../../lib/catalogue.ts';
 
 export const getStaticPaths = (() => entries.map((entry) => ({ params: { name: entry.name }, props: { entry } }))) satisfies GetStaticPaths;
@@ -17,7 +18,57 @@ const Content = readme ? (await render(readme)).Content : null;
     <span class="pb-pagehead__meta">{entry.group}</span>
   </header>
   <div class="cat-body">
-    <PreviewFrames entry={entry} />
+    <div class="cat-views" data-views>
+      <div class="pb-tabs" role="tablist" aria-label={`${entry.name} views`}>
+        <button type="button" class="pb-tab" role="tab" id="tab-preview" aria-controls="panel-preview" aria-selected="true" tabindex="0" data-view="preview">Preview</button>
+        <button type="button" class="pb-tab" role="tab" id="tab-html" aria-controls="panel-html" aria-selected="false" tabindex="-1" data-view="html">HTML</button>
+      </div>
+      <div role="tabpanel" id="panel-preview" aria-labelledby="tab-preview">
+        <PreviewFrames entry={entry} />
+      </div>
+      <div role="tabpanel" id="panel-html" aria-labelledby="tab-html" data-pagefind-ignore hidden>
+        <Markup entry={entry} />
+      </div>
+    </div>
     {Content && <article class="cat-prose"><Content /></article>}
   </div>
 </Catalogue>
+
+<script>
+  // Preview and HTML tabs. #html selects the HTML tab; the preview's own #theme=…&width=… hash is left alone.
+  for (const views of document.querySelectorAll<HTMLElement>('[data-views]')) {
+    const tabs = [...views.querySelectorAll<HTMLButtonElement>('[role="tab"]')];
+    const select = (tab: HTMLButtonElement, focus: boolean) => {
+      for (const t of tabs) {
+        const on = t === tab;
+        t.setAttribute('aria-selected', String(on));
+        t.tabIndex = on ? 0 : -1;
+        document.getElementById(t.getAttribute('aria-controls')!)!.hidden = !on;
+      }
+      if (focus) tab.focus();
+    };
+    const writeHash = (view: string) => {
+      if (view === 'html') history.replaceState(history.state, '', '#html');
+      else if (location.hash === '#html') history.replaceState(history.state, '', location.pathname + location.search);
+    };
+    const choose = (tab: HTMLButtonElement, focus: boolean) => {
+      if (tab.getAttribute('aria-selected') === 'true') return void (focus && tab.focus());
+      select(tab, focus);
+      writeHash(tab.dataset.view!);
+    };
+    for (const tab of tabs) {
+      tab.addEventListener('click', () => choose(tab, false));
+      tab.addEventListener('keydown', (e) => {
+        const i = tabs.indexOf(tab);
+        const next = { ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: tabs.length - 1 }[e.key];
+        if (next === undefined) return;
+        e.preventDefault();
+        choose(tabs[(next + tabs.length) % tabs.length], true);
+      });
+    }
+    // Only #html selects a tab; other anchors (README headings) leave the selection alone.
+    const fromHash = () => { if (location.hash === '#html') select(tabs.find((t) => t.dataset.view === 'html')!, false); };
+    fromHash();
+    addEventListener('hashchange', fromHash);
+  }
+</script>

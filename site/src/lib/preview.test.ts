@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { previewDocument } from './preview.ts';
+import { previewDocument, previewMarkup } from './preview.ts';
 
 const preview = (name: string) => readFileSync(new URL(`../../../components/${name}/preview.html`, import.meta.url), 'utf8');
 
@@ -38,4 +38,28 @@ test('no component preview uses an artifact-only blob url', () => {
 test('previewDocument gives the page a language when it has none', () => {
   assert.match(previewDocument('<html><head></head><body></body></html>', 'light', []), /<html lang="en" data-theme="light">/);
   assert.match(previewDocument('<html lang="de"><head></head><body></body></html>', 'dark', []), /<html lang="de" data-theme="dark">/);
+});
+
+test('previewMarkup keeps only the body contents', () => {
+  const markup = previewMarkup(preview('Button'));
+  assert.ok(markup.startsWith('<div style="display:flex'), markup.slice(0, 40));
+  assert.ok(markup.endsWith('</div>'), markup.slice(-40));
+  for (const gone of ['@dsCard', '<!doctype', '<head', '<body', '</body>', '<html', '<script']) assert.ok(!markup.toLowerCase().includes(gone.toLowerCase()), gone);
+});
+
+test('previewMarkup drops every script and the blank lines they leave', () => {
+  assert.doesNotMatch(previewMarkup(preview('SplitView')), /<script|setPointerCapture/);
+  assert.doesNotMatch(previewMarkup(preview('InstallLine')), /<script|clipboard/);
+  assert.equal(previewMarkup('<body>\n<p>x</p>\n\n<script>/* static */</script>\n\n<script type="module">\nrun();\n</script>\n\n<p>y</p>\n</body>'), '<p>x</p>\n\n<p>y</p>');
+});
+
+test('previewMarkup dedents and trims trailing whitespace', () => {
+  const html = '<!-- @dsCard height=1 -->\n<!doctype html>\n<html><head><title>t</title></head>\n<body class="pb">\n\n    <div>  \n      <p>x</p>\t\n\n    </div>\n  \n</body></html>';
+  assert.equal(previewMarkup(html), '<div>\n  <p>x</p>\n\n</div>');
+  assert.equal(previewMarkup('<body>\n<p>x</p>\n\n\n\n<p>y</p>\n</body>'), '<p>x</p>\n\n<p>y</p>');
+});
+
+test('previewMarkup handles a document without a body', () => {
+  assert.equal(previewMarkup('<!doctype html>\n<html><head><title>t</title></head>\n  <p>x</p>\n</html>'), '<p>x</p>');
+  assert.equal(previewMarkup(''), '');
 });
