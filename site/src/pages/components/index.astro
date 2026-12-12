@@ -1,16 +1,9 @@
 ---
 import Catalogue from '../../layouts/Catalogue.astro';
+import ComponentCard from '../../components/ComponentCard.astro';
 import { groups } from '../../lib/catalogue.ts';
-import { href } from '../../lib/url.ts';
-import { getCollection } from 'astro:content';
 import pkg from '@plainbytes/ui/package.json';
 
-const readmes = new Map((await getCollection('components')).map((c) => [c.id, c.body ?? '']));
-/** The README's first sentence, without its heading and markdown code ticks. */
-function summary(name: string): string {
-  const text = (readmes.get(name) ?? '').replace(/^#.*$/m, '').trim().split('\n\n')[0] ?? '';
-  return (text.split(/(?<=\.)\s/)[0] ?? '').replace(/`/g, '');
-}
 ---
 <Catalogue title="Components" current="components/" description="Every PlainBytes component, previewed in light and dark.">
   <header class="pb-pagehead">
@@ -19,16 +12,11 @@ function summary(name: string): string {
   </header>
   <div class="cat-body">
     {groups().map(([group, list]) => (
-      <section class="cat-scroll" aria-label={group}>
-        <h2 style="margin:0 0 8px">{group}</h2>
-        <table class="pb-table">
-          <thead><tr><th scope="col">Component</th><th scope="col">What it is</th></tr></thead>
-          <tbody>
-            {list.map((e) => (
-              <tr><td style="white-space:nowrap"><a href={href(`components/${e.name}/`)}>{e.name}</a></td><td>{summary(e.name) || e.subtitle}</td></tr>
-            ))}
-          </tbody>
-        </table>
+      <section class="cat-group" aria-label={group}>
+        <h2 class="cat-group__title">{group}</h2>
+        <ul class="cat-cards" role="list">
+          {list.map((e) => <ComponentCard entry={e} />)}
+        </ul>
       </section>
     ))}
   </div>

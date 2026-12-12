@@ -1,0 +1,42 @@
+---
+import type { Entry } from '../lib/catalogue.ts';
+import { href } from '../lib/url.ts';
+
+interface Props {
+  entry: Entry;
+}
+const { entry } = Astro.props;
+---
+<li class="cat-card">
+  <div class="cat-card__thumb" data-thumb aria-hidden="true" inert>
+    {(['light', 'dark'] as const).map((theme) => (
+      <iframe
+        class={`cat-card__frame cat-card__frame--${theme}`}
+        title={`${entry.name}, ${theme} theme`}
+        src={href(`previews/${entry.name}/${theme}/index.html`)}
+        loading="lazy"
+        tabindex="-1"
+        aria-hidden="true"
+        inert
+      ></iframe>
+    ))}
+  </div>
+  <h3 class="cat-card__name"><a class="cat-card__link" href={href(`components/${entry.name}/`)}>{entry.name}</a></h3>
+  {(entry.summary ?? entry.subtitle) && <p class="cat-card__summary">{entry.summary ?? entry.subtitle}</p>}
+</li>
+
+<script>
+  // Lay each preview out at the thumbnail size divided by SCALE, then scale it down to fill the thumbnail.
+  const SCALE = 0.5;
+  const resize = new ResizeObserver((records) => {
+    for (const { target } of records) {
+      const thumb = target as HTMLElement;
+      for (const frame of thumb.querySelectorAll('iframe')) {
+        frame.width = String(Math.ceil(thumb.clientWidth / SCALE));
+        frame.height = String(Math.ceil(thumb.clientHeight / SCALE));
+        frame.style.transform = `scale(${SCALE})`;
+      }
+    }
+  });
+  for (const thumb of document.querySelectorAll<HTMLElement>('[data-thumb]')) resize.observe(thumb);
+</script>

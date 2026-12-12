@@ -6,30 +6,45 @@ interface Props {
   entry: Entry;
 }
 const { entry } = Astro.props;
-const WIDTHS = [1280, 720, 390];
-const initial = entry.width ?? 1280;
-const options = WIDTHS.includes(initial) ? WIDTHS : [initial, ...WIDTHS];
+// Desktop is the entry's own width; Tablet is left out when Desktop is no wider.
+const desktop = entry.width ?? 1280;
+const widths = [
+  { w: desktop, label: 'Desktop' },
+  ...(desktop > 720 ? [{ w: 720, label: 'Tablet' }] : []),
+  ...(desktop > 390 ? [{ w: 390, label: 'Phone' }] : []),
+];
+const themes = [
+  { value: 'light', label: 'Light' },
+  { value: 'dark', label: 'Dark' },
+  { value: 'both', label: 'Both' },
+];
 ---
-<section class="cat-frames" data-frames data-width={initial} aria-label="Preview" data-pagefind-ignore>
+<section class="cat-frames" data-frames data-width={desktop} aria-label="Preview" data-pagefind-ignore>
   <div class="pb-panehead" style="border: var(--hairline) solid var(--line)">
     <span class="pb-panehead__title">Preview</span>
     {entry.subtitle && <span class="pb-panehead__meta">{entry.subtitle}</span>}
     <span class="pb-panehead__actions">
+      <span class="pb-seg" role="group" aria-label="Preview theme">
+        {themes.map((t) => (
+          <button type="button" class="pb-seg__opt" data-theme={t.value} aria-pressed={String(t.value === 'both')}>{t.label}</button>
+        ))}
+      </span>
+      <span class="pb-toolbar__sep" aria-hidden="true"></span>
       <span class="pb-seg" role="group" aria-label="Preview width">
-        {options.map((w) => (
-          <button type="button" class="pb-seg__opt" data-w={w} aria-pressed={String(w === initial)}>{w}</button>
+        {widths.map(({ w, label }) => (
+          <button type="button" class="pb-seg__opt cat-seg__num" data-w={w} title={`${label}, ${w}px`} aria-pressed={String(w === desktop)}>{w}</button>
         ))}
       </span>
     </span>
   </div>
   {(['light', 'dark'] as const).map((theme) => (
-    <div class="cat-frame">
+    <div class="cat-frame" data-frame={theme}>
       <span class="cat-frame__label">{theme === 'light' ? 'Light' : 'Dark'}</span>
       <div class="cat-frame__box" data-box>
         <iframe
           title={`${entry.name}, ${theme} theme`}
           src={href(`previews/${entry.name}/${theme}/index.html`)}
-          width={initial}
+          width={desktop}
           height={entry.height}
           data-height={entry.height}
           loading="lazy"
@@ -40,28 +55,63 @@ const options = WIDTHS.includes(initial) ? WIDTHS : [initial, ...WIDTHS];
 </section>
 
 <script>
+  // State lives in the hash as #theme=dark&width=390; only non-default values are written.
+  const THEMES = ['light', 'dark', 'both'];
   for (const section of document.querySelectorAll<HTMLElement>('[data-frames]')) {
-    const buttons = [...section.querySelectorAll<HTMLButtonElement>('[data-w]')];
-    const boxes = [...section.querySelectorAll<HTMLElement>('[data-box]')];
-    let width = Number(section.dataset.width);
+    const widthButtons = [...section.querySelectorAll<HTMLButtonElement>('[data-w]')];
+    const themeButtons = [...section.querySelectorAll<HTMLButtonElement>('[data-theme]')];
+    const frames = [...section.querySelectorAll<HTMLElement>('[data-frame]')];
+    const widths = widthButtons.map((b) => Number(b.dataset.w));
+    const defaults = { theme: 'both', width: Number(section.dataset.width) };
+    const state = { ...defaults };
+
+    const hash = location.hash.slice(1);
+    if (/(^|&)(theme|width)=/.test(hash)) {
+      const params = new URLSearchParams(hash);
+      const theme = params.get('theme');
+      const width = Number(params.get('width'));
+      if (theme && THEMES.includes(theme)) state.theme = theme;
+      if (widths.includes(width)) state.width = width;
+    }
+
     const layout = () => {
-      for (const box of boxes) {
-        const frame = box.querySelector('iframe')!;
-        const height = Number(frame.dataset.height);
-        const scale = Math.min(1, box.clientWidth / width);
-        frame.width = String(width);
-        frame.style.transform = scale < 1 ? `scale(${scale})` : '';
-        box.style.height = `${Math.ceil(height * scale) + 2}px`;
+      for (const frame of frames) {
+        if (frame.hidden) continue;
+        const box = frame.querySelector<HTMLElement>('[data-box]')!;
+        const iframe = box.querySelector('iframe')!;
+        const border = box.offsetWidth - box.clientWidth;
+        const scale = Math.min(1, (frame.clientWidth - border) / state.width);
+        iframe.width = String(state.width);
+        iframe.style.transform = scale < 1 ? `scale(${scale})` : '';
+        // The box hugs the scaled frame so the preview's own background fills it.
+        box.style.width = `${Math.round(state.width * scale) + border}px`;
+        box.style.height = `${Math.ceil(Number(iframe.dataset.height) * scale) + border}px`;
       }
     };
-    for (const b of buttons) {
-      b.addEventListener('click', () => {
-        width = Number(b.dataset.w);
-        for (const o of buttons) o.setAttribute('aria-pressed', String(o === b));
-        layout();
-      });
+
+    const render = () => {
+      for (const b of themeButtons) b.setAttribute('aria-pressed', String(b.dataset.theme === state.theme));
+      for (const b of widthButtons) b.setAttribute('aria-pressed', String(Number(b.dataset.w) === state.width));
+      for (const f of frames) f.hidden = state.theme !== 'both' && f.dataset.frame !== state.theme;
+      layout();
+    };
+
+    const writeHash = () => {
+      const params = new URLSearchParams();
+      if (state.theme !== defaults.theme) params.set('theme', state.theme);
+      if (state.width !== defaults.width) params.set('width', String(state.width));
+      const ours = /(^|&)(theme|width)=/.test(location.hash.slice(1));
+      if (params.size) history.replaceState(history.state, '', `#${params}`);
+      else if (ours) history.replaceState(history.state, '', location.pathname + location.search);
+    };
+
+    for (const b of themeButtons) {
+      b.addEventListener('click', () => { state.theme = b.dataset.theme!; render(); writeHash(); });
+    }
+    for (const b of widthButtons) {
+      b.addEventListener('click', () => { state.width = Number(b.dataset.w); render(); writeHash(); });
     }
     new ResizeObserver(layout).observe(section);
-    layout();
+    render();
   }
 </script>

@@ -1,0 +1,48 @@
+---
+import type { Entry } from '../lib/catalogue.ts';
+import { previewMarkup } from '../lib/preview.ts';
+
+interface Props {
+  entry: Entry;
+}
+const { entry } = Astro.props;
+const lines = previewMarkup(entry.html).split('\n');
+---
+<div class="cat-markup" data-markup>
+  <div class="pb-panehead">
+    <span class="pb-panehead__title">HTML</span>
+    <span class="pb-panehead__meta">{lines.length === 1 ? '1 line' : `${lines.length} lines`}</span>
+    <span class="pb-panehead__actions">
+      <span class="cat-sr" role="status" data-copy-status></span>
+      <button type="button" class="pb-btn pb-btn--m pb-btn--secondary" data-copy>Copy HTML</button>
+    </span>
+  </div>
+  <div class="pb-codeview" tabindex="0" role="region" aria-label={`HTML of ${entry.name}`}>
+    {lines.map((line, i) => (
+      <div class="pb-codeview__line"><span class="pb-codeview__ln" aria-hidden="true">{i + 1}</span><span data-code>{line}</span></div>
+    ))}
+  </div>
+</div>
+
+<script>
+  for (const box of document.querySelectorAll<HTMLElement>('[data-markup]')) {
+    const button = box.querySelector<HTMLButtonElement>('[data-copy]')!;
+    const status = box.querySelector<HTMLElement>('[data-copy-status]')!;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const show = (text: string, said: string) => {
+      button.textContent = text;
+      status.textContent = said;
+      clearTimeout(timer);
+      timer = setTimeout(() => { button.textContent = 'Copy HTML'; status.textContent = ''; }, 2000);
+    };
+    button.addEventListener('click', async () => {
+      const markup = [...box.querySelectorAll<HTMLElement>('[data-code]')].map((c) => c.textContent).join('\n');
+      try {
+        await navigator.clipboard.writeText(markup);
+        show('Copied', 'HTML copied');
+      } catch {
+        show('Select to copy', 'Copy failed, select the code to copy it');
+      }
+    });
+  }
+</script>

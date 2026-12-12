@@ -27,10 +27,45 @@ const { title, current, description } = Astro.props;
   </head>
   <body class="pb pb-app">
     <div class="pb-shell cat-shell">
+      <header class="cat-top">
+        <button class="pb-iconbtn pb-side-toggle" type="button" aria-label="Menu" aria-expanded="false" aria-controls="catalogue-nav">
+          <svg class="pb-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6.5h16 M4 12h16 M4 17.5h16" /></svg>
+        </button>
+        <a class="cat-top__brand" href={href('components/')}><img src={href('ui/plain-bytes-logo.png')} alt="" width="24" height="24" />PlainBytes.Ui</a>
+      </header>
       <Nav current={current} />
+      <div class="pb-shell__scrim" aria-hidden="true"></div>
       <main class="pb-main cat-main" data-pagefind-body>
         <slot />
       </main>
     </div>
+    <script>
+      // Phone drawer: the toggle opens the nav; Escape, the scrim and a followed link close it.
+      // While it is open the rest of the page is inert and does not scroll.
+      const toggle = document.querySelector<HTMLButtonElement>('.pb-side-toggle')!;
+      const side = document.getElementById(toggle.getAttribute('aria-controls')!)!;
+      const scrim = document.querySelector<HTMLElement>('.pb-shell__scrim')!;
+      const outside = document.querySelectorAll<HTMLElement>('.cat-top, .cat-main');
+      const isOpen = () => side.classList.contains('is-open');
+      function setOpen(open: boolean, refocus = false) {
+        side.classList.toggle('is-open', open);
+        toggle.setAttribute('aria-expanded', String(open));
+        for (const el of outside) el.inert = open;
+        document.documentElement.style.overflow = open ? 'hidden' : '';
+        if (open) side.querySelector<HTMLElement>('a[href], input')?.focus();
+        else if (refocus) toggle.focus();
+      }
+      toggle.addEventListener('click', () => setOpen(!isOpen()));
+      scrim.addEventListener('click', () => setOpen(false, true));
+      side.addEventListener('click', (e) => {
+        if (isOpen() && (e.target as Element).closest('a[href]')) setOpen(false);
+      });
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && isOpen() && !e.defaultPrevented) setOpen(false, true);
+      });
+      matchMedia('(min-width: 600px)').addEventListener('change', (e) => {
+        if (e.matches && isOpen()) setOpen(false);
+      });
+    </script>
   </body>
 </html>

@@ -3,21 +3,110 @@ import type { GetStaticPaths } from 'astro';
 import { getCollection, render } from 'astro:content';
 import Catalogue from '../../layouts/Catalogue.astro';
 import PreviewFrames from '../../components/PreviewFrames.astro';
-import { entries, type Entry } from '../../lib/catalogue.ts';
+import Markup from '../../components/Markup.astro';
+import { entries, groups, type Entry } from '../../lib/catalogue.ts';
+import { href } from '../../lib/url.ts';
+import { anchorHeadings, neighbours, outline, related } from '../../lib/pagenav.ts';
 
 export const getStaticPaths = (() => entries.map((entry) => ({ params: { name: entry.name }, props: { entry } }))) satisfies GetStaticPaths;
 
 const { entry } = Astro.props as { entry: Entry };
 const readme = (await getCollection('components')).find((c) => c.id === entry.name);
-const Content = readme ? (await render(readme)).Content : null;
+const headings = readme ? (await render(readme)).headings : [];
+const html = readme?.rendered ? anchorHeadings(readme.rendered.html, headings) : '';
+const toc = outline(headings);
+const order = groups().flatMap(([, list]) => list.map((e) => e.name));
+const mentions = related(entry.name, readme?.body ?? '', order);
+const { previous, next } = neighbours(entry.name, order);
+const page = (name: string) => href(`components/${name}/`);
 ---
-<Catalogue title={entry.name} current={`components/${entry.name}/`} description={entry.subtitle}>
+<Catalogue title={entry.name} current={`components/${entry.name}/`} description={entry.summary ?? entry.subtitle}>
   <header class="pb-pagehead">
     <h1>{entry.name}</h1>
     <span class="pb-pagehead__meta">{entry.group}</span>
   </header>
   <div class="cat-body">
-    <PreviewFrames entry={entry} />
-    {Content && <article class="cat-prose"><Content /></article>}
+    <div class="cat-views" data-views>
+      <div class="pb-tabs" role="tablist" data-pagefind-ignore aria-label={`${entry.name} views`}>
+        <button type="button" class="pb-tab" role="tab" id="tab-preview" aria-controls="panel-preview" aria-selected="true" tabindex="0" data-view="preview">Preview</button>
+        <button type="button" class="pb-tab" role="tab" id="tab-html" aria-controls="panel-html" aria-selected="false" tabindex="-1" data-view="html">HTML</button>
+      </div>
+      <div role="tabpanel" id="panel-preview" aria-labelledby="tab-preview">
+        <PreviewFrames entry={entry} />
+      </div>
+      <div role="tabpanel" id="panel-html" aria-labelledby="tab-html" data-pagefind-ignore hidden>
+        <Markup entry={entry} />
+      </div>
+    </div>
+    {html && (
+      <div class="cat-doc">
+        {(toc.length >= 2 || mentions.length > 0) && (
+          <aside class="cat-aside" data-pagefind-ignore>
+            {toc.length >= 2 && (
+              <nav class="cat-toc" aria-labelledby="toc-title">
+                <p class="cat-aside__title" id="toc-title">On this page</p>
+                <ul class="cat-aside__list">
+                  {toc.map((h) => <li class={h.depth === 3 ? 'cat-toc__sub' : undefined}><a class="cat-toc__link" href={`#${h.slug}`}>{h.text}</a></li>)}
+                </ul>
+              </nav>
+            )}
+            {mentions.length > 0 && (
+              <section class="cat-related" aria-labelledby="related-title">
+                <p class="cat-aside__title" id="related-title">Related</p>
+                <ul class="cat-related__list">
+                  {mentions.map((name) => <li><a class="pb-tag cat-related__link" href={page(name)}>{name}</a></li>)}
+                </ul>
+              </section>
+            )}
+          </aside>
+        )}
+        <article class="cat-prose" set:html={html} />
+      </div>
+    )}
+    {(previous || next) && (
+      <nav class="cat-pager" aria-label="Components" data-pagefind-ignore>
+        {previous && <a class="cat-pager__link" href={page(previous)} rel="prev"><span class="cat-pager__dir">Previous</span><span class="cat-pager__name">{previous}</span></a>}
+        {next && <a class="cat-pager__link cat-pager__link--next" href={page(next)} rel="next"><span class="cat-pager__dir">Next</span><span class="cat-pager__name">{next}</span></a>}
+      </nav>
+    )}
   </div>
 </Catalogue>
+
+<script>
+  // Preview and HTML tabs. #html selects the HTML tab; the preview's own #theme=…&width=… hash is left alone.
+  for (const views of document.querySelectorAll<HTMLElement>('[data-views]')) {
+    const tabs = [...views.querySelectorAll<HTMLButtonElement>('[role="tab"]')];
+    const select = (tab: HTMLButtonElement, focus: boolean) => {
+      for (const t of tabs) {
+        const on = t === tab;
+        t.setAttribute('aria-selected', String(on));
+        t.tabIndex = on ? 0 : -1;
+        document.getElementById(t.getAttribute('aria-controls')!)!.hidden = !on;
+      }
+      if (focus) tab.focus();
+    };
+    const writeHash = (view: string) => {
+      if (view === 'html') history.replaceState(history.state, '', '#html');
+      else if (location.hash === '#html') history.replaceState(history.state, '', location.pathname + location.search);
+    };
+    const choose = (tab: HTMLButtonElement, focus: boolean) => {
+      if (tab.getAttribute('aria-selected') === 'true') return void (focus && tab.focus());
+      select(tab, focus);
+      writeHash(tab.dataset.view!);
+    };
+    for (const tab of tabs) {
+      tab.addEventListener('click', () => choose(tab, false));
+      tab.addEventListener('keydown', (e) => {
+        const i = tabs.indexOf(tab);
+        const next = { ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: tabs.length - 1 }[e.key];
+        if (next === undefined) return;
+        e.preventDefault();
+        choose(tabs[(next + tabs.length) % tabs.length], true);
+      });
+    }
+    // Only #html selects a tab; other anchors (README headings) leave the selection alone.
+    const fromHash = () => { if (location.hash === '#html') select(tabs.find((t) => t.dataset.view === 'html')!, false); };
+    fromHash();
+    addEventListener('hashchange', fromHash);
+  }
+</script>
