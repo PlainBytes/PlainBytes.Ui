@@ -28,7 +28,7 @@
     "@fontsource-variable/archivo": "5.3.1",
     "@fontsource/jetbrains-mono": "5.3.1",
     "@playwright/test": "1.65.2",
-    "@types/node": "24.19.2",
+    "@types/node": "25.9.12",
     "typescript": "7.0.2"
   }
 }
