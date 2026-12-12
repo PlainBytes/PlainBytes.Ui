@@ -29,6 +29,26 @@ html, body { height: 100%; margin: 0; }
 .cat-frame__box iframe { display: block; border: 0; transform-origin: 0 0; background: transparent; }
 .cat-swatch { display: inline-block; width: 24px; height: 24px; border: var(--hairline) solid var(--line); vertical-align: middle; }
 .cat-scroll { overflow-x: auto; }
+/* Component list: one card grid per group. The name link covers the card; the thumbnail is decoration. */
+.cat-group { display: grid; gap: var(--space-3); }
+.cat-group__title { margin: 0; font: 600 16px/1.35 var(--font-sans); }
+.cat-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(260px, 100%), 1fr)); gap: var(--space-4); margin: 0; padding: 0; list-style: none; }
+.cat-card { position: relative; display: flex; flex-direction: column; overflow: hidden; background: var(--surface); border: var(--hairline) solid var(--line); border-radius: var(--radius-m); }
+.cat-card:hover { background: var(--surface-hover); }
+.cat-card:has(.cat-card__link:focus-visible) { outline: var(--focus-width) solid var(--indigo); outline-offset: 2px; }
+.cat-card__thumb { position: relative; height: 160px; overflow: hidden; background: var(--surface-sunken); border-bottom: var(--hairline) solid var(--line); }
+.cat-card__frame { position: absolute; top: 0; left: 0; display: block; border: 0; transform-origin: 0 0; pointer-events: none; background: transparent; }
+.cat-card__frame--dark { display: none; }
+@media (prefers-color-scheme: dark) {
+  .cat-card__frame--light { display: none; }
+  .cat-card__frame--dark { display: block; }
+}
+.cat-card__name { margin: var(--space-3) var(--space-3) 0; font: 600 14px/1.35 var(--font-sans); }
+.pb .cat-card__link { color: var(--ink); text-decoration: none; }
+.pb .cat-card__link:focus-visible { outline: none; }
+.cat-card__link::after { content: ""; position: absolute; inset: 0; }
+.cat-card:hover .cat-card__link { text-decoration: underline; }
+.cat-card__summary { margin: var(--space-1) var(--space-3) var(--space-3); font: 400 13px/1.45 var(--font-sans); color: var(--ink-muted); }
 /* Icon rail: the mark and the icon items. Component links stay on the Components page. */
 @media (min-width: 600px) and (max-width: 899.98px) {
   .cat-body { padding: var(--space-4); }

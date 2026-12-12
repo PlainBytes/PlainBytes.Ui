@@ -55,6 +55,29 @@ test('component list shows every component', async ({ page }) => {
   for (const c of components) await expect(page.locator('main').getByRole('link', { name: c.name, exact: true })).toBeVisible();
 });
 
+test('each component card is one link and its thumbnails are not focusable', async ({ page }) => {
+  await page.goto('components/');
+  const cards = page.locator('main .cat-card');
+  await expect(cards).toHaveCount(components.length);
+  for (const card of await cards.all()) {
+    const links = card.getByRole('link');
+    await expect(links).toHaveCount(1);
+    const name = (await card.locator('.cat-card__name').textContent())!.trim();
+    await expect(links).toHaveAccessibleName(name);
+    await links.focus();
+    await expect(links).toBeFocused();
+    for (const frame of await card.locator('iframe').all()) {
+      await expect(frame).toHaveAttribute('tabindex', '-1');
+      await expect(frame).toHaveAttribute('aria-hidden', 'true');
+    }
+  }
+  // Tab moves from one card to the next.
+  const first = cards.nth(0).getByRole('link');
+  await first.focus();
+  await page.keyboard.press('Tab');
+  await expect(cards.nth(1).getByRole('link')).toBeFocused();
+});
+
 test('below 900px the sidebar is an icon rail', async ({ page }) => {
   await page.setViewportSize({ width: 800, height: 800 });
   await page.goto('components/SplitView/');
