@@ -228,3 +228,54 @@ test('Copy HTML puts the markup in the clipboard', async ({ page, context }) => 
   expect(text).not.toMatch(/^\s*\d/);
   await expect(page.getByRole('button', { name: 'Copy HTML' })).toBeVisible({ timeout: 4000 });
 });
+
+test('SplitView links its related components and its neighbours', async ({ page }) => {
+  await page.goto('components/SplitView/');
+  await expect(page.getByRole('link', { name: 'PaneHeader', exact: true }).and(page.locator('.cat-related__link'))).toHaveAttribute('href', '/PlainBytes.Ui/components/PaneHeader/');
+  const pager = page.getByRole('navigation', { name: 'Components' });
+  await expect(pager.getByRole('link', { name: 'Previous PaneHeader' })).toHaveAttribute('href', '/PlainBytes.Ui/components/PaneHeader/');
+  await expect(pager.getByRole('link', { name: 'Next Stepper' })).toHaveAttribute('href', '/PlainBytes.Ui/components/Stepper/');
+  // SplitView's README has no h2 or h3 headings, so it has no outline.
+  await expect(page.getByRole('navigation', { name: 'On this page' })).toHaveCount(0);
+});
+
+test('the first and last components have one neighbour each', async ({ page }) => {
+  await page.goto('components/Search/');
+  const first = page.getByRole('navigation', { name: 'Components' });
+  await expect(first.getByRole('link')).toHaveCount(1);
+  await expect(first.getByRole('link', { name: 'Next SiteHeader' })).toBeVisible();
+  await page.goto('components/Cover/');
+  const last = page.getByRole('navigation', { name: 'Components' });
+  await expect(last.getByRole('link')).toHaveCount(1);
+  await expect(last.getByRole('link', { name: 'Previous AppExample' })).toBeVisible();
+});
+
+test('the outline links to the README headings, and a heading anchor keeps the HTML tab', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('components/Search/#html');
+  const toc = page.getByRole('navigation', { name: 'On this page' });
+  const links = toc.getByRole('link');
+  await expect(links).toHaveText(['Markup', 'Data attributes', 'Merging', 'Keyboard']);
+  const target = (await links.first().getAttribute('href'))!;
+  expect(target).toBe('#markup');
+  await expect(page.locator(target)).toHaveCount(1);
+  // On wide screens the outline sits beside the README.
+  const prose = (await page.locator('.cat-prose').boundingBox())!;
+  expect((await toc.boundingBox())!.x).toBeGreaterThan(prose.x + prose.width);
+  const heading = page.getByRole('heading', { name: /^Data attributes/ });
+  const anchor = heading.getByRole('link', { name: 'Link to Data attributes' });
+  await expect(anchor).toHaveText('#');
+  await heading.hover();
+  await anchor.click();
+  await expect(page).toHaveURL(/#data-attributes$/);
+  await expect(page.getByRole('tab', { name: 'HTML' })).toHaveAttribute('aria-selected', 'true');
+  await expect(page.getByRole('region', { name: 'HTML of Search' })).toBeVisible();
+});
+
+test('below 1200px the outline sits above the README', async ({ page }) => {
+  await page.setViewportSize({ width: 1000, height: 900 });
+  await page.goto('components/Search/');
+  const toc = (await page.getByRole('navigation', { name: 'On this page' }).boundingBox())!;
+  const prose = (await page.locator('.cat-prose').boundingBox())!;
+  expect(toc.y + toc.height).toBeLessThanOrEqual(prose.y);
+});

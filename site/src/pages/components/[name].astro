@@ -4,13 +4,21 @@ import { getCollection, render } from 'astro:content';
 import Catalogue from '../../layouts/Catalogue.astro';
 import PreviewFrames from '../../components/PreviewFrames.astro';
 import Markup from '../../components/Markup.astro';
-import { entries, type Entry } from '../../lib/catalogue.ts';
+import { entries, groups, type Entry } from '../../lib/catalogue.ts';
+import { href } from '../../lib/url.ts';
+import { anchorHeadings, neighbours, outline, related } from '../../lib/pagenav.ts';
 
 export const getStaticPaths = (() => entries.map((entry) => ({ params: { name: entry.name }, props: { entry } }))) satisfies GetStaticPaths;
 
 const { entry } = Astro.props as { entry: Entry };
 const readme = (await getCollection('components')).find((c) => c.id === entry.name);
-const Content = readme ? (await render(readme)).Content : null;
+const headings = readme ? (await render(readme)).headings : [];
+const html = readme?.rendered ? anchorHeadings(readme.rendered.html, headings) : '';
+const toc = outline(headings);
+const order = groups().flatMap(([, list]) => list.map((e) => e.name));
+const mentions = related(entry.name, readme?.body ?? '', order);
+const { previous, next } = neighbours(entry.name, order);
+const page = (name: string) => href(`components/${name}/`);
 ---
 <Catalogue title={entry.name} current={`components/${entry.name}/`} description={entry.summary ?? entry.subtitle}>
   <header class="pb-pagehead">
@@ -30,7 +38,37 @@ const Content = readme ? (await render(readme)).Content : null;
         <Markup entry={entry} />
       </div>
     </div>
-    {Content && <article class="cat-prose"><Content /></article>}
+    {html && (
+      <div class="cat-doc">
+        {(toc.length >= 2 || mentions.length > 0) && (
+          <aside class="cat-aside" data-pagefind-ignore>
+            {toc.length >= 2 && (
+              <nav class="cat-toc" aria-labelledby="toc-title">
+                <p class="cat-aside__title" id="toc-title">On this page</p>
+                <ul class="cat-aside__list">
+                  {toc.map((h) => <li class={h.depth === 3 ? 'cat-toc__sub' : undefined}><a class="cat-toc__link" href={`#${h.slug}`}>{h.text}</a></li>)}
+                </ul>
+              </nav>
+            )}
+            {mentions.length > 0 && (
+              <section class="cat-related" aria-labelledby="related-title">
+                <p class="cat-aside__title" id="related-title">Related</p>
+                <ul class="cat-related__list">
+                  {mentions.map((name) => <li><a class="pb-tag cat-related__link" href={page(name)}>{name}</a></li>)}
+                </ul>
+              </section>
+            )}
+          </aside>
+        )}
+        <article class="cat-prose" set:html={html} />
+      </div>
+    )}
+    {(previous || next) && (
+      <nav class="cat-pager" aria-label="Components" data-pagefind-ignore>
+        {previous && <a class="cat-pager__link" href={page(previous)} rel="prev"><span class="cat-pager__dir">Previous</span><span class="cat-pager__name">{previous}</span></a>}
+        {next && <a class="cat-pager__link cat-pager__link--next" href={page(next)} rel="next"><span class="cat-pager__dir">Next</span><span class="cat-pager__name">{next}</span></a>}
+      </nav>
+    )}
   </div>
 </Catalogue>
 
