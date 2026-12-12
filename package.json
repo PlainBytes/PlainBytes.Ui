@@ -21,7 +21,7 @@
     "check": "npm run build:check && npm run contrast",
     "site:build": "npm run build && npm run build -w site",
     "site:dev": "npm run build && npm run dev -w site",
-    "test:site": "npm run site:build && playwright test"
+    "test:site": "BASE=/PlainBytes.Ui/ npm run site:build && playwright test"
   },
   "devDependencies": {
     "@axe-core/playwright": "4.14.1",

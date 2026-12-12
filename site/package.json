@@ -5,11 +5,14 @@
   "scripts": {
     "copy-ui": "node scripts/copy-ui.ts",
     "dev": "npm run copy-ui && astro dev",
-    "build": "npm run copy-ui && astro build",
+    "build": "npm run copy-ui && astro build && node scripts/pagefind.ts",
     "preview": "astro preview"
   },
   "dependencies": {
     "@plainbytes/ui": "*",
     "astro": "7.4.13"
+  },
+  "devDependencies": {
+    "pagefind": "1.6.0"
   }
 }

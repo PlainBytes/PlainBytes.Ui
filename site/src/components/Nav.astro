@@ -20,6 +20,11 @@ const mark = href('ui/plain-bytes-logo.png');
     <span class="cat-brand__sep" aria-hidden="true">/</span>
     <a href={href('')}>Ui</a>
   </div>
+  <div class="pb-search cat-search" data-pb-search data-bundle={href('pagefind/')} data-merge={`${PLAINBYTES}pagefind/`}>
+    <label class="pb-search__label" for="site-search">Search PlainBytes</label>
+    <input class="pb-search__input" id="site-search" type="search" placeholder="Search" />
+    <kbd class="pb-search__key" aria-hidden="true">/</kbd>
+  </div>
   {top.map(([path, label]) => (
     <a class="pb-side__item" href={href(path)} aria-current={current === path ? 'page' : undefined}>{label}</a>
   ))}
@@ -35,3 +40,6 @@ const mark = href('ui/plain-bytes-logo.png');
     </>
   ))}
 </nav>
+<script>
+  import '@plainbytes/ui/search.js';
+</script>
