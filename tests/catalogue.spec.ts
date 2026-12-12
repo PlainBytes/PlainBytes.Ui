@@ -3,7 +3,7 @@ import AxeBuilder from '@axe-core/playwright';
 import { components } from './components.ts';
 
 // Relative to the base URL in playwright.config.ts.
-const PAGES = ['components/', 'tokens/', 'rules/', 'rules/apps/', ...components.map((c) => `components/${c.name}/`)];
+const PAGES = ['components/', 'tokens/', 'classes/', 'rules/', 'rules/apps/', ...components.map((c) => `components/${c.name}/`)];
 const serious = (v: { impact?: string | null }) => v.impact === 'serious' || v.impact === 'critical';
 
 for (const scheme of ['light', 'dark'] as const) {
@@ -77,7 +77,7 @@ for (const name of ['SplitView', 'Button']) {
 test('keyboard reaches the sidebar links with a visible focus ring', async ({ page }) => {
   await page.goto('components/');
   // The component links follow, then Project page and Changelog after the spacer.
-  const names = ['PlainBytes', 'Ui', 'Search PlainBytes', 'Components', 'Tokens', 'Rules', 'App rules'];
+  const names = ['PlainBytes', 'Ui', 'Search PlainBytes', 'Components', 'Tokens', 'Classes', 'Rules', 'App rules'];
   for (const name of names) {
     await page.keyboard.press('Tab');
     const focused = page.locator(':focus');
@@ -86,6 +86,19 @@ test('keyboard reaches the sidebar links with a visible focus ring', async ({ pa
     const outline = await focused.evaluate((el) => getComputedStyle(el).outlineWidth);
     expect(outline).toBe('2px');
   }
+});
+
+test('the class index links each class to its component and deep-links a row', async ({ page }) => {
+  await page.goto('classes/');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Classes');
+  await expect(page.locator('.pb-pagehead__meta')).toHaveText(/^\d+ classes$/);
+  await expect(page.getByRole('navigation', { name: 'Catalogue' }).getByRole('link', { name: 'Classes', exact: true })).toHaveAttribute('aria-current', 'page');
+  const row = (name: string) => page.locator('main tr').filter({ has: page.locator(`code[id="${name}"]`) });
+  await expect(row('pb-side__item').getByRole('link', { name: 'AppShell', exact: true })).toHaveAttribute('href', '/PlainBytes.Ui/components/AppShell/');
+  await expect(row('pb-btn--primary').getByRole('link', { name: 'Button', exact: true })).toHaveAttribute('href', '/PlainBytes.Ui/components/Button/');
+  await page.goto('classes/#pb-split__handle');
+  await expect(row('pb-split__handle')).toBeInViewport();
+  await expect(row('pb-split__handle').getByRole('link', { name: 'SplitView', exact: true })).toBeVisible();
 });
 
 test('the root redirects to the component list', async ({ page }) => {

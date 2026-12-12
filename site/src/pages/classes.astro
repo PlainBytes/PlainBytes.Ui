@@ -1,0 +1,36 @@
+---
+import Catalogue from '../layouts/Catalogue.astro';
+import { entries } from '../lib/catalogue.ts';
+import { BASE, indexClasses } from '../lib/classes.ts';
+import { href } from '../lib/url.ts';
+
+const sheets = import.meta.glob('../../../components/*/*.css', { query: '?raw', import: 'default', eager: true }) as Record<string, string>;
+const shared = import.meta.glob('../../../styles/*.css', { query: '?raw', import: 'default', eager: true }) as Record<string, string>;
+const byComponent: Record<string, string> = {};
+for (const [path, css] of Object.entries(sheets)) {
+  const name = path.split('/').at(-2)!;
+  byComponent[name] = `${byComponent[name] ?? ''}\n${css}`;
+}
+const { classes } = indexClasses(byComponent, Object.values(shared));
+const pages = new Set(entries.map((e) => e.name));
+---
+<Catalogue title="Classes" current="classes/" description="Every pb-* class in @plainbytes/ui and the component that defines it.">
+  <header class="pb-pagehead"><h1>Classes</h1><span class="pb-pagehead__meta">{classes.length} classes</span></header>
+  <div class="cat-body">
+    <div class="cat-scroll">
+      <table class="pb-table cat-classes">
+        <thead><tr><th scope="col">Class</th><th scope="col">Component</th></tr></thead>
+        <tbody>
+          {classes.map((c) => (
+            <tr>
+              <td><code class="pb-mono" id={c.name}>{c.name}</code></td>
+              <td>{c.components.map((name, i) => (
+                <>{i > 0 && ', '}{name !== BASE && pages.has(name) ? <a href={href(`components/${name}/`)}>{name}</a> : name}</>
+              ))}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</Catalogue>

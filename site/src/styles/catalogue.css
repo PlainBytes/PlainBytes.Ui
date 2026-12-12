@@ -31,6 +31,9 @@ html, body { height: 100%; margin: 0; }
 .cat-seg__num { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
 .cat-swatch { display: inline-block; width: 24px; height: 24px; border: var(--hairline) solid var(--line); vertical-align: middle; }
 .cat-scroll { overflow-x: auto; }
+/* Class index: a linked class row is marked. */
+.cat-classes code { scroll-margin-top: var(--space-6); }
+.pb-table.cat-classes tbody tr:has(:target) { background: var(--surface-selected); }
 /* Component list: one card grid per group. The name link covers the card; the thumbnail is decoration. */
 .cat-group { display: grid; gap: var(--space-3); }
 .cat-group__title { margin: 0; font: 600 16px/1.35 var(--font-sans); }
