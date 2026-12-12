@@ -35,6 +35,8 @@ async function outputs(root: string): Promise<Out[]> {
     { path: 'dist/tokens.json', content: tokensText },
     { path: 'dist/tokens.avalonia.axaml', content: tokensAvalonia(tokens, version) },
     { path: 'dist/ansi.json', content: ansiJson(tokens) },
+    { path: 'dist/search.js', content: `// ${stamp}.\n${await readFile(join(root, 'components/Search/search.js'), 'utf8')}` },
+    { path: 'dist/search.d.ts', content: `// ${stamp}.\n${await readFile(join(root, 'components/Search/search.d.ts'), 'utf8')}` },
     { path: 'LICENSE', content: await readFile(join(root, 'LICENSE')) },
   ];
   for (const f of fonts.files) out.push({ path: `fonts/${f.to}`, content: await readFile(join(root, f.from)) });

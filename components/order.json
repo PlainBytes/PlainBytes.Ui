@@ -6,6 +6,7 @@
   "ProjectCard",
   "ReleaseEntry",
   "SiteHeader",
+  "Search",
   "styles/app-base.css",
   "AppButton",
   "IconButton",

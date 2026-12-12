@@ -1,0 +1,28 @@
+<!-- @dsCard group="Navigation" height=440 subtitle="Search across every PlainBytes site" -->
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Search</title></head>
+<body class="pb" style="margin:0;padding:24px">
+<div style="max-width:520px;min-height:392px">
+<div class="pb-search" data-pb-search data-bundle="/pagefind/" data-merge="/PlainBytes.Ui/pagefind/">
+  <label class="pb-search__label" for="q">Search PlainBytes</label>
+  <input class="pb-search__input" id="q" type="search" placeholder="Search docs" value="tokens" role="combobox" aria-autocomplete="list" aria-expanded="true" aria-controls="q-results" aria-activedescendant="q-opt-1" autocomplete="off">
+  <kbd class="pb-search__key" aria-hidden="true">/</kbd>
+  <div class="pb-search__panel">
+    <div class="pb-search__filters" role="group" aria-label="Filter by project">
+      <button class="pb-search__chip" type="button" aria-pressed="true" data-project="">All</button>
+      <button class="pb-search__chip" type="button" aria-pressed="false" data-project="Ui">Ui <span class="pb-search__count">2</span></button>
+      <button class="pb-search__chip" type="button" aria-pressed="false" data-project="Whiphand">Whiphand <span class="pb-search__count">1</span></button>
+      <button class="pb-search__chip" type="button" aria-pressed="false" data-project="Mediation">Mediation <span class="pb-search__count">1</span></button>
+    </div>
+    <div class="pb-search__results" role="listbox" id="q-results" aria-label="Search results">
+      <a class="pb-search__result" role="option" id="q-opt-0" href="#" tabindex="-1" aria-selected="false"><span class="pb-search__title">Tokens</span><span class="pb-search__project">Ui</span><span class="pb-search__excerpt">Every colour, type and size <mark>token</mark> with its usage note and measured contrast, in light and dark.</span></a>
+      <a class="pb-search__result" role="option" id="q-opt-1" href="#" tabindex="-1" aria-selected="true"><span class="pb-search__title">Getting started</span><span class="pb-search__project">Ui</span><span class="pb-search__excerpt">Load fonts.css, <mark>tokens</mark>.css and components.css in that order, and put class="pb" on the root element.</span></a>
+      <a class="pb-search__result" role="option" id="q-opt-2" href="#" tabindex="-1" aria-selected="false"><span class="pb-search__title">Theme and fonts</span><span class="pb-search__project">Whiphand</span><span class="pb-search__excerpt">The desktop app themes Fluent from the shared <mark>tokens</mark>, so both themes follow the system setting.</span></a>
+      <a class="pb-search__result" role="option" id="q-opt-3" href="#" tabindex="-1" aria-selected="false"><span class="pb-search__title">Cancellation</span><span class="pb-search__project">Mediation</span><span class="pb-search__excerpt">Every handler takes a cancellation <mark>token</mark> and passes it on to the next behaviour in the pipeline.</span></a>
+    </div>
+  </div>
+  <p class="pb-search__live" role="status">4 results</p>
+</div>
+</div>
+<script>/* static */</script>
+</body></html>

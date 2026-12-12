@@ -11,7 +11,7 @@
     "directory": "packages/ui"
   },
   "files": ["dist", "rules", "components", "assets", "fonts"],
-  "sideEffects": ["*.css"],
+  "sideEffects": ["*.css", "./dist/search.js"],
   "exports": {
     "./tokens.css": "./dist/tokens.css",
     "./components.css": "./dist/components.css",
@@ -20,6 +20,7 @@
     "./tokens.json": "./dist/tokens.json",
     "./tokens.avalonia.axaml": "./dist/tokens.avalonia.axaml",
     "./ansi.json": "./dist/ansi.json",
+    "./search.js": { "types": "./dist/search.d.ts", "default": "./dist/search.js" },
     "./assets/*": "./assets/*",
     "./package.json": "./package.json"
   }

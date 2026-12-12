@@ -71,7 +71,7 @@ test('fonts.css', () => {
 test('package contents', () => {
   const [pack] = JSON.parse(execFileSync('npm', ['pack', '--dry-run', '--json'], { cwd: ui(''), encoding: 'utf8' }));
   const files: string[] = pack.files.map((f: { path: string }) => f.path);
-  for (const f of ['README.md', 'LICENSE', 'dist/tokens.css', 'dist/components.css', 'dist/tokens.d.ts', 'rules/README.md', 'components/SplitView/README.md', 'components/SplitView/preview.html', 'assets/marks/whiphand.png', 'fonts/OFL-Archivo.txt'])
+  for (const f of ['README.md', 'LICENSE', 'dist/tokens.css', 'dist/components.css', 'dist/tokens.d.ts', 'dist/search.js', 'dist/search.d.ts', 'rules/README.md', 'components/SplitView/README.md', 'components/SplitView/preview.html', 'assets/marks/whiphand.png', 'fonts/OFL-Archivo.txt'])
     assert.ok(files.includes(f), f);
   assert.equal(files.filter((f) => f.endsWith('.ts') && !f.endsWith('.d.ts')).length, 0);
   assert.equal(files.filter((f) => f.endsWith('.css') && f.startsWith('components/')).length, 0, 'component sources are not shipped');
@@ -86,4 +86,6 @@ test('exports resolve', async () => {
   assert.equal(mod.tokens.color.indigo.light, '#4f46d8');
   const ansi = JSON.parse(readFileSync(ui('dist/ansi.json'), 'utf8'));
   assert.equal(ansi.dark.length, 16);
+  const search = await import(pathToFileURL(ui('dist/search.js')).href);
+  assert.equal(typeof search.initSearch, 'function');
 });
