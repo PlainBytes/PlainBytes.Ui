@@ -27,7 +27,7 @@ const page = (name: string) => href(`components/${name}/`);
   </header>
   <div class="cat-body">
     <div class="cat-views" data-views>
-      <div class="pb-tabs" role="tablist" aria-label={`${entry.name} views`}>
+      <div class="pb-tabs" role="tablist" data-pagefind-ignore aria-label={`${entry.name} views`}>
         <button type="button" class="pb-tab" role="tab" id="tab-preview" aria-controls="panel-preview" aria-selected="true" tabindex="0" data-view="preview">Preview</button>
         <button type="button" class="pb-tab" role="tab" id="tab-html" aria-controls="panel-html" aria-selected="false" tabindex="-1" data-view="html">HTML</button>
       </div>
