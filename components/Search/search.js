@@ -29,6 +29,18 @@ function decode(text) {
   });
 }
 
+/** Drops everything from a raw < to the next >, in one pass. Pagefind escapes a literal < as &lt;, so no real text is lost. */
+function stripTags(html) {
+  let out = '';
+  let inTag = false;
+  for (const ch of html) {
+    if (ch === '<') inTag = true;
+    else if (ch === '>') inTag = false;
+    else if (!inTag) out += ch;
+  }
+  return out;
+}
+
 /** Splits a Pagefind excerpt into plain text runs, marking the `<mark>` ones. Every other tag is dropped. */
 export function excerptParts(html) {
   const parts = [];
@@ -37,8 +49,7 @@ export function excerptParts(html) {
     if (/^<mark\b/i.test(piece)) mark = true;
     else if (/^<\/mark/i.test(piece)) mark = false;
     else {
-      // Pagefind escapes a literal < as &lt;, so any raw < or > left is part of a tag and goes.
-      const text = decode(piece.replace(/<[^<>]*>/g, '').replace(/[<>]/g, ''));
+      const text = decode(stripTags(piece));
       if (!text) continue;
       const last = parts.at(-1);
       if (last && last.mark === mark) last.text += text;

@@ -34,7 +34,7 @@ test('excerptParts keeps the marks and nothing else', () => {
   assert.deepEqual(excerptParts('<img src=x onerror=alert(1)>&lt;script&gt; &#39;a&#x27;'), [{ text: "<script> 'a'", mark: false }]);
   assert.deepEqual(excerptParts('&bogus; &#99999999;'), [{ text: '&bogus; &#99999999;', mark: false }]);
   assert.deepEqual(excerptParts(undefined), []);
-  assert.deepEqual(excerptParts('a <scr<b>ipt> b'), [{ text: 'a script b', mark: false }]);
+  assert.deepEqual(excerptParts('a <scr<b>ipt> b'), [{ text: 'a ipt b', mark: false }]);
   assert.deepEqual(excerptParts('<'.repeat(50_000)), []);
 });
 
