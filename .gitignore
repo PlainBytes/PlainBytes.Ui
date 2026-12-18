@@ -5,3 +5,5 @@ site/dist/
 site/.astro/
 .superpowers/
 site/.test-dist-*/
+avalonia/**/bin/
+avalonia/**/obj/

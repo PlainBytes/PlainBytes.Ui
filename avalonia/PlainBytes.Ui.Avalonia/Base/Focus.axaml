@@ -1,0 +1,16 @@
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <!-- The outer margin is the 2px offset; the inner one puts the ring outside it. -->
+    <Style Selector="AdornerLayer">
+        <Setter Property="DefaultFocusAdorner">
+            <FocusAdornerTemplate>
+                <Panel Margin="-2">
+                    <Border Margin="{DynamicResource FocusWidthOutset}"
+                            BorderBrush="{DynamicResource IndigoBrush}"
+                            BorderThickness="{DynamicResource FocusWidthThickness}"
+                            CornerRadius="{DynamicResource RadiusL}" />
+                </Panel>
+            </FocusAdornerTemplate>
+        </Setter>
+    </Style>
+</Styles>

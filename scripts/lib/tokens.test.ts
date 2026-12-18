@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { ansiJson, resolveColor, tokensAvalonia, tokensCss, tokensModule, type Tokens } from './tokens.ts';
+import { ansiJson, resolveColor, tokensAvalonia, tokensAvaloniaPackage, tokensCss, tokensModule, versionProps, type Tokens } from './tokens.ts';
 
 const tokens: Tokens = JSON.parse(readFileSync(new URL('../../tokens.json', import.meta.url), 'utf8'));
 const css = tokensCss(tokens, '0.1.0');
@@ -125,4 +125,18 @@ test('per-style font families in axaml are plain family names', () => {
   assert.equal(family('TypeAppMonoFamily'), family('FontMono'));
   assert.equal(family('TypeBodyFamily'), family('FontSans'));
   assert.doesNotMatch(axaml, />\{StaticResource/);
+});
+
+test('the Avalonia package keys light as Default and bundles the fonts', () => {
+  const pkg = tokensAvaloniaPackage(tokens, '0.1.0');
+  assert.match(pkg, /<ResourceDictionary x:Key="Default">\n\s+<Color x:Key="Surface">#FFFFFF<\/Color>/);
+  assert.doesNotMatch(pkg, /x:Key="Light"/);
+  assert.match(pkg, /<FontFamily x:Key="FontSans">avares:\/\/PlainBytes\.Ui\.Avalonia\/Assets\/Fonts#Archivo, Helvetica Neue, Arial<\/FontFamily>/);
+  assert.match(pkg, /<FontFamily x:Key="TypeAppMonoFamily">avares:\/\/PlainBytes\.Ui\.Avalonia\/Assets\/Fonts#JetBrains Mono, Menlo, Consolas<\/FontFamily>/);
+  assert.match(pkg, /<Thickness x:Key="FocusWidthThickness">2<\/Thickness>/);
+  assert.match(pkg, /<Thickness x:Key="FocusWidthOutset">-2<\/Thickness>/);
+});
+
+test('version props carry the package version', () => {
+  assert.match(versionProps('1.2.3'), /<Version>1\.2\.3<\/Version>/);
 });

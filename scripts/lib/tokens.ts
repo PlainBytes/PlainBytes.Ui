@@ -106,9 +106,41 @@ function xamlColor(hex: string): string {
   throw new Error(`Avalonia needs a 6 or 8 digit hex colour, got ${hex}`);
 }
 
+type AvaloniaOptions = {
+  intro: string;
+  /** The key of the light theme dictionary. */
+  light: 'Light' | 'Default';
+  /** Folder URI of bundled fonts, set on the first family of each list. */
+  fonts?: string;
+  /** Adds each line width as a Thickness and as the negative margin that puts an edge outside its control. */
+  thickness?: boolean;
+};
+
 export function tokensAvalonia(t: Tokens, version: string): string {
+  return avaloniaDictionary(t, version, { intro: 'Merge into App.axaml; colours follow the theme variant.', light: 'Light' });
+}
+
+/** The dictionary inside PlainBytes.Ui.Avalonia. Light sits under Default, so Fluent's light brushes can see it. */
+export function tokensAvaloniaPackage(t: Tokens, version: string): string {
+  return avaloniaDictionary(t, version, {
+    intro: 'Part of PlainBytesTheme.',
+    light: 'Default',
+    fonts: 'avares://PlainBytes.Ui.Avalonia/Assets/Fonts',
+    thickness: true,
+  });
+}
+
+export function versionProps(version: string): string {
+  return [
+    `<!-- ${stamp(version)}. The version of packages/ui/package.json. -->`,
+    '<Project>', '    <PropertyGroup>', `        <Version>${version}</Version>`, '    </PropertyGroup>', '</Project>', '',
+  ].join('\n');
+}
+
+function avaloniaDictionary(t: Tokens, version: string, o: AvaloniaOptions): string {
+  const fontFamily = (css: string) => `${o.fonts ? `${o.fonts}#` : ''}${xamlFamily(css)}`;
   const theme = (key: Theme) => {
-    const lines = [`      <ResourceDictionary x:Key="${key === 'light' ? 'Light' : 'Dark'}">`];
+    const lines = [`      <ResourceDictionary x:Key="${key === 'light' ? o.light : 'Dark'}">`];
     for (const c of t.color.tokens) {
       lines.push(`        <Color x:Key="${pascal(c.name)}">${xamlColor(resolveColor(t, c.name, key))}</Color>`);
       lines.push(`        <SolidColorBrush x:Key="${pascal(c.name)}Brush" Color="{DynamicResource ${pascal(c.name)}}" />`);
@@ -129,17 +161,23 @@ export function tokensAvalonia(t: Tokens, version: string): string {
       if (Number.isNaN(n)) continue;
       if (family === 'radius') shared.push(`  <CornerRadius x:Key="${pascal(d.name)}">${round(n)}</CornerRadius>`);
       else shared.push(`  <x:Double x:Key="${pascal(d.name)}">${round(n)}</x:Double>`);
+      if (o.thickness && family === 'line-width') {
+        shared.push(
+          `  <Thickness x:Key="${pascal(d.name)}Thickness">${round(n)}</Thickness>`,
+          `  <Thickness x:Key="${pascal(d.name)}Outset">${round(-n)}</Thickness>`,
+        );
+      }
     }
   }
   shared.push(
-    `  <FontFamily x:Key="FontSans">${xamlFamily(t.type.families.sans)}</FontFamily>`,
-    `  <FontFamily x:Key="FontMono">${xamlFamily(t.type.families.mono)}</FontFamily>`,
+    `  <FontFamily x:Key="FontSans">${fontFamily(t.type.families.sans)}</FontFamily>`,
+    `  <FontFamily x:Key="FontMono">${fontFamily(t.type.families.mono)}</FontFamily>`,
   );
   for (const s of typeStyles(t)) {
     const key = `Type${pascal(s.name)}`;
     const size = num(s.fontSize);
     shared.push(
-      `  <FontFamily x:Key="${key}Family">${xamlFamily(t.type.families[s.family])}</FontFamily>`,
+      `  <FontFamily x:Key="${key}Family">${fontFamily(t.type.families[s.family])}</FontFamily>`,
       `  <x:Double x:Key="${key}Size">${round(size)}</x:Double>`,
       `  <x:Double x:Key="${key}LineHeight">${round(size * num(s.lineHeight))}</x:Double>`,
       `  <FontWeight x:Key="${key}Weight">${s.fontWeight}</FontWeight>`,
@@ -147,7 +185,7 @@ export function tokensAvalonia(t: Tokens, version: string): string {
     );
   }
   return [
-    `<!-- ${stamp(version)}. PlainBytes design tokens for Avalonia. Merge into App.axaml; colours follow the theme variant. -->`,
+    `<!-- ${stamp(version)}. PlainBytes design tokens for Avalonia. ${o.intro} -->`,
     '<ResourceDictionary xmlns="https://github.com/avaloniaui"',
     '                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">',
     '  <ResourceDictionary.ThemeDictionaries>',

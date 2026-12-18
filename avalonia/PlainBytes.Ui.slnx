@@ -1,0 +1,4 @@
+<Solution>
+    <Project Path="PlainBytes.Ui.Avalonia/PlainBytes.Ui.Avalonia.csproj" />
+    <Project Path="PlainBytes.Ui.Avalonia.Tests/PlainBytes.Ui.Avalonia.Tests.csproj" />
+</Solution>
