@@ -15,4 +15,6 @@
     </Styles.Resources>
 
     <StyleInclude Source="/Base/Focus.axaml" />
+    <StyleInclude Source="/Components/IconButton.axaml" />
+    <StyleInclude Source="/Components/ScrollBar.axaml" />
 </Styles>

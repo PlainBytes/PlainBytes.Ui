@@ -172,7 +172,7 @@ public partial class HardCodedValuesTests
     [GeneratedRegex(@"\b(FallbackValue|TargetNullValue)\s*=\s*(?<value>'[^']*'|[^,{}]+)")]
     private static partial Regex FallbackArgument();
 
-    private static string AvaloniaFolder()
+    internal static string AvaloniaFolder()
     {
         var folder = new DirectoryInfo(AppContext.BaseDirectory);
         while (folder is not null && !File.Exists(Path.Combine(folder.FullName, "PlainBytes.Ui.slnx"))) folder = folder.Parent;

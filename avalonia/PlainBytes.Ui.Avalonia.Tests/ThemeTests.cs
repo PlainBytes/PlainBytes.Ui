@@ -1,9 +1,9 @@
+using System.Xml.Linq;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
 using Avalonia.Headless.XUnit;
 using Avalonia.Input;
-using Avalonia.Markup.Xaml;
 using Avalonia.Markup.Xaml.Styling;
 using Avalonia.Media;
 using Avalonia.Styling;
@@ -84,11 +84,16 @@ public class ThemeTests
     [AvaloniaFact]
     public void Generated_tokens_do_not_replace_fluent_resources()
     {
-        var tokens = (IResourceDictionary)AvaloniaXamlLoader.Load(new Uri("avares://PlainBytes.Ui.Avalonia/Generated/Tokens.axaml"));
+        // From the file, because the compiled dictionary also holds the ones the theme merges into it.
+        XNamespace x = "http://schemas.microsoft.com/winfx/2006/xaml";
+        var file = Path.Combine(HardCodedValuesTests.AvaloniaFolder(), "PlainBytes.Ui.Avalonia", "Generated", "Tokens.axaml");
+        var tokens = XDocument.Load(file).Descendants().Attributes(x + "Key").Select(key => key.Value)
+            .Except(["Default", "Dark"]).ToList();
         var fluent = StyleKeys(Application.Current!.Styles.OfType<FluentTheme>().Single()).ToHashSet();
 
         Assert.Contains("ScrollBarSize", fluent);
-        Assert.DoesNotContain(ResourceKeys(tokens), fluent.Contains);
+        Assert.Contains("ScrollBarWidth", tokens);
+        Assert.DoesNotContain(tokens, fluent.Contains);
     }
 
     [AvaloniaTheory]
