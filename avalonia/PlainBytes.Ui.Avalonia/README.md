@@ -1,6 +1,8 @@
 # PlainBytes.Ui.Avalonia
 
-PlainBytes design tokens, fonts and control themes for Avalonia, on top of the Fluent theme.
+PlainBytes design tokens, fonts and control themes for Avalonia 12.2.1 or later, on top of the Fluent theme.
+
+## Install
 
 ```sh
 dotnet add package PlainBytes.Ui.Avalonia
@@ -20,11 +22,106 @@ Add the theme after `FluentTheme` in `App.axaml`. The Fluent theme comes with th
 </Application>
 ```
 
+Light and dark follow the app's theme variant, which follows the system unless you set `RequestedThemeVariant`.
+
 ## What it sets
 
-- The design tokens as resources, such as `SurfaceBrush`, `Space4` and `TypeAppBodySize`. Colours follow the theme variant.
+- The design tokens, as resources.
 - Archivo in weights 400, 500, 600 and 700, and JetBrains Mono in 400 and 500, as `FontSans` and `FontMono`. Both fonts are in the package.
 - The Fluent accent, corner radii and focus ring.
+- The look of buttons, icon buttons and scroll bars. Other controls keep their Fluent look, with the accent, radii and font above.
+
+## Buttons
+
+A plain `Button` is the 32px app button. Classes change its kind and size:
+
+| Class | Effect |
+|---|---|
+| none | secondary: a grey fill with an edge |
+| `primary` | the one main action |
+| `ghost` | no fill or edge |
+| `danger` | red label, for opening a destructive action |
+| `danger-fill` | red fill, for confirming it |
+| `l` | the 40px site size |
+
+Use one kind at a time. `l` combines with every kind:
+
+```xml
+<StackPanel Orientation="Horizontal" Spacing="{DynamicResource Space2}">
+    <Button Classes="primary">Save</Button>
+    <Button>Cancel</Button>
+    <Button Classes="danger">Delete</Button>
+    <Button Classes="ghost l">Changelog</Button>
+</StackPanel>
+```
+
+To put an icon beside the label, use a `StackPanel` with the gap from the tokens:
+
+```xml
+<Button Classes="primary">
+    <StackPanel Orientation="Horizontal" Spacing="{DynamicResource AppButtonIconGap}">
+        <PathIcon Width="{DynamicResource IconS}" Height="{DynamicResource IconS}"
+                  Data="M0 0M24 24M11 4H13V11H20V13H13V20H11V13H4V11H11Z" />
+        <TextBlock VerticalAlignment="Center">Add</TextBlock>
+    </StackPanel>
+</Button>
+```
+
+A plain button that sets only `Background` keeps its edge. `BorderThickness="0"` removes it:
+
+```xml
+<Button Background="{DynamicResource IndigoTintBrush}" BorderThickness="0">Filter</Button>
+```
+
+## Icon buttons
+
+`icon` makes a `Button` or a `ToggleButton` a 32px square around one 20px `PathIcon`. It combines with `s`, for a 24px square with a 16px icon, and with `danger`. The other button classes don't apply to it. Give it a tooltip and an accessible name with the same words:
+
+```xml
+<StackPanel Orientation="Horizontal" Spacing="{DynamicResource Space1}">
+    <Button Classes="icon" ToolTip.Tip="Add" AutomationProperties.Name="Add">
+        <PathIcon Data="M0 0M24 24M11 4H13V11H20V13H13V20H11V13H4V11H11Z" />
+    </Button>
+    <ToggleButton Classes="icon s" ToolTip.Tip="Split view" AutomationProperties.Name="Split view">
+        <PathIcon Data="M0 0M24 24M3 4H21V20H3ZM5 6V18H11V6ZM13 6V18H19V6Z" />
+    </ToggleButton>
+    <Button Classes="icon danger" ToolTip.Tip="Remove" AutomationProperties.Name="Remove">
+        <PathIcon Data="M0 0M24 24M4 11H20V13H4Z" />
+    </Button>
+</StackPanel>
+```
+
+A `PathIcon` stretches its drawing to the full size. Start the path data with `M0 0M24 24` to keep the margin of an icon drawn on a 24px grid.
+
+## Scroll bars
+
+Scroll bars take their own space and never hide while there is something to scroll. To let them lie over the content of one control instead, set `ScrollViewer.AllowAutoHide="True"` on it. They stay visible there too:
+
+```xml
+<ListBox ScrollViewer.AllowAutoHide="True" />
+```
+
+The theme sets Fluent's `ScrollBarSize` to 8. Controls that size their bars from it, such as a `DataGrid`, change with it.
+
+## Tokens in your own XAML
+
+Use `DynamicResource`, so colours change with the theme variant:
+
+```xml
+<Border Padding="{DynamicResource Space4Inset}"
+        Background="{DynamicResource SurfaceRaisedBrush}"
+        BorderBrush="{DynamicResource LineBrush}"
+        BorderThickness="{DynamicResource HairlineThickness}"
+        CornerRadius="{DynamicResource RadiusM}">
+    <TextBlock Foreground="{DynamicResource InkMutedBrush}"
+               FontFamily="{DynamicResource TypeAppBodyFamily}"
+               FontSize="{DynamicResource TypeAppBodySize}"
+               FontWeight="{DynamicResource TypeAppBodyWeight}"
+               Text="Updated 26 Nov 2026" />
+</Border>
+```
+
+A key is the token's name in Pascal case: `surface-raised` is the colour `SurfaceRaised` and the brush `SurfaceRaisedBrush`. A space is a number, such as `Space4` for `Spacing`, and `Space4Inset` is the same space as left and right padding. The [token list](https://plainbytes.github.io/PlainBytes.Ui/tokens/) says what each one is for.
 
 ## Links
 
