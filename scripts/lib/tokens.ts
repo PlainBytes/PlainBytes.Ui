@@ -1,6 +1,9 @@
 // Turns tokens.json into tokens.css, an Avalonia resource dictionary, a typed JS module and the ANSI palette.
 // Ported from PlainBytes.Marketplace/scripts/lib/tokens.ts and extended for aliases, alpha colours,
-// per-style font families, any dimension family and forced themes.
+// per-style font families, any dimension family, component values and forced themes.
+
+import { kebab } from './css.ts';
+import { mixOklab } from './ramp.ts';
 
 type Theme = 'light' | 'dark';
 type Themed = { light: string; dark: string };
@@ -15,14 +18,20 @@ type TypeStyle = {
   letterSpacing?: string;
   family?: 'sans' | 'mono';
 };
+/**
+ * A value only one component uses. `inset` is left and right padding;
+ * `color` is `color-mix(in oklab, {a} <n>%, {b})` of two colour tokens.
+ */
+type ComponentValue = { name: string; type: 'size' | 'inset' | 'number' | 'weight' | 'color'; value: string; usage?: string };
 export type Tokens = {
   name?: string;
   version?: number;
   color: { themes?: unknown; tokens: Token[] };
+  component?: Record<string, ComponentValue[]>;
   type: { families: { sans: string; mono: string }; groups: { name: string; family: 'sans' | 'mono'; styles: TypeStyle[] }[] };
 } & Record<string, unknown>;
 
-const RESERVED = new Set(['name', 'version', 'color', 'type']);
+const RESERVED = new Set(['name', 'version', 'color', 'type', 'component']);
 const ANSI = ['black', 'red', 'green', 'yellow', 'blue', 'magenta', 'cyan', 'white'];
 const ANSI_NAMES = [...ANSI.map((c) => `ansi-${c}`), ...ANSI.map((c) => `ansi-bright-${c}`)];
 const RAMP_STEPS = Array.from({ length: 16 }, (_, i) => (i + 1) * 10);
@@ -44,6 +53,20 @@ const coloured = (t: Tokens) => dimensionFamilies(t).flatMap(([, list]) => list.
 
 /** A coloured dimension with its colour resolved for one theme. */
 const withColor = (t: Tokens, d: Dimension, theme: Theme) => `${d.value} ${resolveColor(t, d.color!, theme)}`;
+
+/** Component values named `<component>-<value>`, in file order. */
+function componentValues(t: Tokens): ComponentValue[] {
+  return Object.entries(t.component ?? {}).flatMap(([component, values]) => values.map((v) => ({ ...v, name: `${kebab(component)}-${v.name}` })));
+}
+
+/** A component's colour mix worked out for one theme. */
+function mixedColor(t: Tokens, v: ComponentValue, theme: Theme): string {
+  const [, a, share, b] = /^color-mix\(in oklab, \{([^}]+)\} ([\d.]+)%, \{([^}]+)\}\)$/.exec(v.value) ?? [];
+  if (!a) throw new Error(`${v.name}: expected color-mix(in oklab, {a} <n>%, {b}), got ${v.value}`);
+  const [from, to] = [a, b].map((name) => resolveColor(t, name, theme));
+  if (from.length !== 7 || to.length !== 7) throw new Error(`${v.name}: only opaque colours can be mixed`);
+  return mixOklab(from, to, num(share) / 100);
+}
 
 function typeStyles(t: Tokens): (TypeStyle & { family: 'sans' | 'mono' })[] {
   return t.type.groups.flatMap((g) => g.styles.map((s) => ({ ...s, family: s.family ?? g.family })));
@@ -78,6 +101,7 @@ export function tokensCss(t: Tokens, version: string): string {
     );
     if (s.letterSpacing) root.push(`  --type-${s.name}-tracking: ${s.letterSpacing};`);
   }
+  for (const v of componentValues(t)) root.push(`  --${v.name}: ${v.value.replace(/\{([^}]+)\}/g, 'var(--$1)')};`);
   const light = t.color.tokens.map((c) => `  --${c.name}: ${cssColor(raw(c, 'light'))};`);
   const dark = (indent: string) =>
     t.color.tokens.filter((c) => themed(c.value)).map((c) => `${indent}--${c.name}: ${cssColor(raw(c, 'dark'))};`);
@@ -112,7 +136,7 @@ type AvaloniaOptions = {
   light: 'Light' | 'Default';
   /** Folder URI of bundled fonts, set on the first family of each list. */
   fonts?: string;
-  /** Adds each line width as a Thickness and as the negative margin that puts an edge outside its control. */
+  /** Adds each line width as a Thickness and as the negative margin that puts an edge outside its control, and each space as left and right padding. */
   thickness?: boolean;
 };
 
@@ -141,10 +165,12 @@ function avaloniaDictionary(t: Tokens, version: string, o: AvaloniaOptions): str
   const fontFamily = (css: string) => `${o.fonts ? `${o.fonts}#` : ''}${xamlFamily(css)}`;
   const theme = (key: Theme) => {
     const lines = [`      <ResourceDictionary x:Key="${key === 'light' ? o.light : 'Dark'}">`];
-    for (const c of t.color.tokens) {
-      lines.push(`        <Color x:Key="${pascal(c.name)}">${xamlColor(resolveColor(t, c.name, key))}</Color>`);
-      lines.push(`        <SolidColorBrush x:Key="${pascal(c.name)}Brush" Color="{DynamicResource ${pascal(c.name)}}" />`);
-    }
+    const color = (name: string, hex: string) => lines.push(
+      `        <Color x:Key="${pascal(name)}">${xamlColor(hex)}</Color>`,
+      `        <SolidColorBrush x:Key="${pascal(name)}Brush" Color="{DynamicResource ${pascal(name)}}" />`,
+    );
+    for (const c of t.color.tokens) color(c.name, resolveColor(t, c.name, key));
+    for (const v of componentValues(t)) if (v.type === 'color') color(v.name, mixedColor(t, v, key));
     for (const d of coloured(t)) {
       const [x, y, blur, spread] = d.value.split(/\s+/).map(num);
       const color = xamlColor(resolveColor(t, d.color!, key));
@@ -167,6 +193,7 @@ function avaloniaDictionary(t: Tokens, version: string, o: AvaloniaOptions): str
           `  <Thickness x:Key="${pascal(d.name)}Outset">${round(-n)}</Thickness>`,
         );
       }
+      if (o.thickness && family === 'spacing') shared.push(`  <Thickness x:Key="${pascal(d.name)}Inset">${round(n)},0</Thickness>`);
     }
   }
   shared.push(
@@ -183,6 +210,17 @@ function avaloniaDictionary(t: Tokens, version: string, o: AvaloniaOptions): str
       `  <FontWeight x:Key="${key}Weight">${s.fontWeight}</FontWeight>`,
       `  <x:Double x:Key="${key}LetterSpacing">${round(size * (s.letterSpacing ? num(s.letterSpacing) : 0))}</x:Double>`,
     );
+  }
+  for (const v of componentValues(t)) {
+    const key = pascal(v.name);
+    switch (v.type) {
+      case 'color': break;
+      case 'weight': shared.push(`  <FontWeight x:Key="${key}">${v.value}</FontWeight>`); break;
+      case 'inset': shared.push(`  <Thickness x:Key="${key}">${round(num(v.value))},0</Thickness>`); break;
+      case 'size':
+      case 'number': shared.push(`  <x:Double x:Key="${key}">${round(num(v.value))}</x:Double>`); break;
+      default: throw new Error(`${v.name}: unknown type ${v.type satisfies never}`);
+    }
   }
   return [
     `<!-- ${stamp(version)}. PlainBytes design tokens for Avalonia. ${o.intro} -->`,

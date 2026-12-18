@@ -149,6 +149,10 @@
         <SolidColorBrush x:Key="Brand150Brush" Color="{DynamicResource Brand150}" />
         <Color x:Key="Brand160">#F5F3FF</Color>
         <SolidColorBrush x:Key="Brand160Brush" Color="{DynamicResource Brand160}" />
+        <Color x:Key="ButtonPrimaryHover">#4641BB</Color>
+        <SolidColorBrush x:Key="ButtonPrimaryHoverBrush" Color="{DynamicResource ButtonPrimaryHover}" />
+        <Color x:Key="AppButtonDangerFillHover">#A6372B</Color>
+        <SolidColorBrush x:Key="AppButtonDangerFillHoverBrush" Color="{DynamicResource AppButtonDangerFillHover}" />
         <BoxShadows x:Key="ShadowOverlay">0 8 24 -4 #1F18181B</BoxShadows>
       </ResourceDictionary>
       <ResourceDictionary x:Key="Dark">
@@ -298,18 +302,31 @@
         <SolidColorBrush x:Key="Brand150Brush" Color="{DynamicResource Brand150}" />
         <Color x:Key="Brand160">#F5F3FF</Color>
         <SolidColorBrush x:Key="Brand160Brush" Color="{DynamicResource Brand160}" />
+        <Color x:Key="ButtonPrimaryHover">#A6A2F7</Color>
+        <SolidColorBrush x:Key="ButtonPrimaryHoverBrush" Color="{DynamicResource ButtonPrimaryHover}" />
+        <Color x:Key="AppButtonDangerFillHover">#F39281</Color>
+        <SolidColorBrush x:Key="AppButtonDangerFillHoverBrush" Color="{DynamicResource AppButtonDangerFillHover}" />
         <BoxShadows x:Key="ShadowOverlay">0 8 24 -4 #80000000</BoxShadows>
       </ResourceDictionary>
   </ResourceDictionary.ThemeDictionaries>
   <x:Double x:Key="Space1">4</x:Double>
+  <Thickness x:Key="Space1Inset">4,0</Thickness>
   <x:Double x:Key="Space2">8</x:Double>
+  <Thickness x:Key="Space2Inset">8,0</Thickness>
   <x:Double x:Key="Space3">12</x:Double>
+  <Thickness x:Key="Space3Inset">12,0</Thickness>
   <x:Double x:Key="Space4">16</x:Double>
+  <Thickness x:Key="Space4Inset">16,0</Thickness>
   <x:Double x:Key="Space6">24</x:Double>
+  <Thickness x:Key="Space6Inset">24,0</Thickness>
   <x:Double x:Key="Space8">32</x:Double>
+  <Thickness x:Key="Space8Inset">32,0</Thickness>
   <x:Double x:Key="Space12">48</x:Double>
+  <Thickness x:Key="Space12Inset">48,0</Thickness>
   <x:Double x:Key="Space16">64</x:Double>
+  <Thickness x:Key="Space16Inset">64,0</Thickness>
   <x:Double x:Key="Space24">96</x:Double>
+  <Thickness x:Key="Space24Inset">96,0</Thickness>
   <CornerRadius x:Key="Radius0">0</CornerRadius>
   <CornerRadius x:Key="RadiusXs">2</CornerRadius>
   <CornerRadius x:Key="RadiusS">4</CornerRadius>
@@ -327,6 +344,9 @@
   <x:Double x:Key="FocusWidth">2</x:Double>
   <Thickness x:Key="FocusWidthThickness">2</Thickness>
   <Thickness x:Key="FocusWidthOutset">-2</Thickness>
+  <x:Double x:Key="FocusOffset">2</x:Double>
+  <Thickness x:Key="FocusOffsetThickness">2</Thickness>
+  <Thickness x:Key="FocusOffsetOutset">-2</Thickness>
   <x:Double x:Key="ControlS">24</x:Double>
   <x:Double x:Key="ControlM">32</x:Double>
   <x:Double x:Key="ControlL">40</x:Double>
@@ -411,4 +431,13 @@
   <x:Double x:Key="TypeAppMonoLineHeight">19.5</x:Double>
   <FontWeight x:Key="TypeAppMonoWeight">400</FontWeight>
   <x:Double x:Key="TypeAppMonoLetterSpacing">0</x:Double>
+  <Thickness x:Key="ButtonSidePadding">18,0</Thickness>
+  <x:Double x:Key="ButtonLabelSize">14</x:Double>
+  <x:Double x:Key="ButtonGhostUnderlineOffset">3</x:Double>
+  <x:Double x:Key="AppButtonIconGap">6</x:Double>
+  <x:Double x:Key="IconButtonTipKeySize">11</x:Double>
+  <FontWeight x:Key="IconButtonTipKeyWeight">500</FontWeight>
+  <x:Double x:Key="IconButtonTipKeyGap">6</x:Double>
+  <x:Double x:Key="IconButtonTipKeyOpacity">0.8</x:Double>
+  <x:Double x:Key="ScrollBarWidth">8</x:Double>
 </ResourceDictionary>

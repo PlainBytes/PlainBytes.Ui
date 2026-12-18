@@ -3,9 +3,11 @@ using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
 using Avalonia.Headless.XUnit;
 using Avalonia.Input;
+using Avalonia.Markup.Xaml;
 using Avalonia.Markup.Xaml.Styling;
 using Avalonia.Media;
 using Avalonia.Styling;
+using Avalonia.Themes.Fluent;
 using Avalonia.VisualTree;
 
 namespace PlainBytes.Ui.Tests;
@@ -77,6 +79,27 @@ public class ThemeTests
     {
         Assert.Equal(Resource<CornerRadius>("RadiusS"), Resource<CornerRadius>("ControlCornerRadius"));
         Assert.Equal(Resource<CornerRadius>("RadiusL"), Resource<CornerRadius>("OverlayCornerRadius"));
+    }
+
+    [AvaloniaFact]
+    public void Generated_tokens_do_not_replace_fluent_resources()
+    {
+        var tokens = (IResourceDictionary)AvaloniaXamlLoader.Load(new Uri("avares://PlainBytes.Ui.Avalonia/Generated/Tokens.axaml"));
+        var fluent = StyleKeys(Application.Current!.Styles.OfType<FluentTheme>().Single()).ToHashSet();
+
+        Assert.Contains("ScrollBarSize", fluent);
+        Assert.DoesNotContain(ResourceKeys(tokens), fluent.Contains);
+    }
+
+    [AvaloniaTheory]
+    [MemberData(nameof(Variants))]
+    public void Component_values_are_typed(string variant)
+    {
+        Assert.Equal(new Thickness(18, 0), Resource<Thickness>("ButtonSidePadding", variant));
+        Assert.Equal(new Thickness(12, 0), Resource<Thickness>("Space3Inset", variant));
+        Assert.Equal(FontWeight.Medium, Resource<FontWeight>("IconButtonTipKeyWeight", variant));
+        Assert.Equal(6d, Resource<double>("AppButtonIconGap", variant));
+        Assert.Equal(Resource<Color>("ButtonPrimaryHover", variant), Resource<ISolidColorBrush>("ButtonPrimaryHoverBrush", variant).Color);
     }
 
     [AvaloniaTheory]

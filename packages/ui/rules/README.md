@@ -64,7 +64,7 @@
 
 ## States
 
-- Focus: 2px solid `indigo` outline, 2px offset (`focus-width`), on every interactive element in both themes.
+- Focus: 2px solid `indigo` outline (`focus-width`), 2px offset (`focus-offset`), on every interactive element in both themes.
 - Hover: links underline; the primary button darkens a step; secondary, ghost and icon buttons and rows take `surface-hover`; card edge turns `indigo`. No movement, no scale.
 - Motion: none beyond colour transitions under 150ms; off under `prefers-reduced-motion`. One exception in apps: the two `Spinner`s, for work in progress.
 
