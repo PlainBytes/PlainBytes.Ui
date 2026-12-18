@@ -1,0 +1,26 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+    <!-- An app that has only the packed package. Pack into avalonia/artifacts first, then run it. -->
+    <Import Project="../PlainBytes.Ui.Avalonia/Generated/Version.props" />
+
+    <PropertyGroup>
+        <TargetFramework>net10.0</TargetFramework>
+        <OutputType>Exe</OutputType>
+        <RootNamespace>PlainBytes.Ui.Consumer</RootNamespace>
+        <IsPackable>false</IsPackable>
+        <!-- Not the global folder: it may hold an older build of this version. -->
+        <RestorePackagesPath>$(MSBuildProjectDirectory)/obj/packages</RestorePackagesPath>
+    </PropertyGroup>
+
+    <ItemGroup>
+        <PackageReference Include="PlainBytes.Ui.Avalonia" Version="[$(Version)]" />
+        <PackageReference Include="Avalonia.Headless" Version="$(AvaloniaVersion)" />
+        <PackageReference Include="Avalonia.Skia" Version="$(AvaloniaVersion)" />
+    </ItemGroup>
+
+    <!-- Nor the build the last restore unpacked here. -->
+    <Target Name="RemoveUnpackedPackage" BeforeTargets="Restore">
+        <RemoveDir Directories="$(RestorePackagesPath)/plainbytes.ui.avalonia" />
+    </Target>
+
+</Project>

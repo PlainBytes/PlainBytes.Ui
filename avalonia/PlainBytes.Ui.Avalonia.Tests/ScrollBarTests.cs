@@ -1,4 +1,3 @@
-using System.Runtime.InteropServices;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Presenters;
@@ -9,9 +8,9 @@ using Avalonia.Input;
 using Avalonia.Layout;
 using Avalonia.Media;
 using Avalonia.Media.Imaging;
-using Avalonia.Platform;
 using Avalonia.Styling;
 using Avalonia.VisualTree;
+using static PlainBytes.Ui.Tests.TestUi;
 
 namespace PlainBytes.Ui.Tests;
 
@@ -51,7 +50,7 @@ public class ScrollBarTests
     public void The_thumb_turns_indigo_on_hover_and_drag(string variant, Orientation orientation)
     {
         using var scene = new Scene(variant, orientation);
-        Color Fill() => Assert.IsType<ISolidColorBrush>(scene.Thumb.GetVisualDescendants().OfType<Border>().Single().Background, exactMatch: false).Color;
+        Color Fill() => ColourOf(scene.Thumb.GetVisualDescendants().OfType<Border>().Single().Background);
 
         scene.Window.MouseMove(scene.At(10, Side - 4));
         Assert.Equal(Resource<Color>("Indigo", variant), Fill());
@@ -199,7 +198,7 @@ public class ScrollBarTests
         {
             var separator = viewer.GetVisualDescendants().OfType<Panel>().Single(panel => panel.Name == "PART_ScrollBarsSeparator");
             Assert.Equal(new Size(Bar, Bar), separator.Bounds.Size);
-            Assert.Equal(Colors.Transparent, Assert.IsType<ISolidColorBrush>(separator.Background, exactMatch: false).Color);
+            Assert.Equal(Colors.Transparent, ColourOf(separator.Background));
         }
         finally
         {
@@ -212,24 +211,6 @@ public class ScrollBarTests
     [InlineData("Dark")]
     public void Templates_that_read_the_fluent_size_get_ours(string variant) =>
         Assert.Equal(Resource<double>("ScrollBarWidth", variant), Resource<double>("ScrollBarSize", variant));
-
-    private static ThemeVariant Variant(string name) => name == "Dark" ? ThemeVariant.Dark : ThemeVariant.Light;
-
-    private static T Resource<T>(string key, string variant)
-    {
-        Assert.True(Application.Current!.TryGetResource(key, Variant(variant), out var value), $"{key} is missing");
-        return Assert.IsType<T>(value);
-    }
-
-    private static Color Pixel(WriteableBitmap frame, Point at)
-    {
-        using var buffer = frame.Lock();
-        var pixel = new byte[4];
-        Marshal.Copy(buffer.Address + (int)at.Y * buffer.RowBytes + (int)at.X * pixel.Length, pixel, 0, pixel.Length);
-        return buffer.Format == PixelFormat.Rgba8888
-            ? Color.FromArgb(pixel[3], pixel[0], pixel[1], pixel[2])
-            : Color.FromArgb(pixel[3], pixel[2], pixel[1], pixel[0]);
-    }
 
     /// <summary>A viewer that scrolls one way. Positions are along its bar and across it.</summary>
     private sealed class Scene : IDisposable

@@ -26,6 +26,7 @@
     <!-- Avalonia.Themes.Fluent is left out on purpose: the package has to bring it. -->
     <ItemGroup>
         <ProjectReference Include="..\PlainBytes.Ui.Avalonia\PlainBytes.Ui.Avalonia.csproj" />
+        <ProjectReference Include="..\PlainBytes.Ui.Avalonia.Gallery\PlainBytes.Ui.Avalonia.Gallery.csproj" />
     </ItemGroup>
 
 </Project>

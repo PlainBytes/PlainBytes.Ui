@@ -3,121 +3,148 @@
     danger-fill for the kind, and l for the 40px site size. accent, the class Fluent's own dialogs use, is primary.
     There is no pressed rule, as in the CSS: a button pressed with the pointer keeps its hover look.
 -->
-<ResourceDictionary xmlns="https://github.com/avaloniaui"
-                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
-    <!-- Baseline, because CSS measures the offset from there. Underline would add it to the font's own offset. -->
-    <TextDecorationCollection x:Key="ButtonGhostUnderline">
-        <TextDecoration Location="Baseline"
-                        StrokeOffset="{DynamicResource ButtonGhostUnderlineOffset}"
-                        StrokeOffsetUnit="Pixel"
-                        StrokeThickness="{DynamicResource Hairline}"
-                        StrokeThicknessUnit="Pixel" />
-    </TextDecorationCollection>
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <Styles.Resources>
+        <!-- Baseline, because CSS measures the offset from there. Underline would add it to the font's own offset. -->
+        <TextDecorationCollection x:Key="ButtonGhostUnderline">
+            <TextDecoration Location="Baseline"
+                            StrokeOffset="{DynamicResource ButtonGhostUnderlineOffset}"
+                            StrokeOffsetUnit="Pixel"
+                            StrokeThickness="{DynamicResource Hairline}"
+                            StrokeThicknessUnit="Pixel" />
+        </TextDecorationCollection>
 
-    <ControlTheme x:Key="{x:Type Button}" TargetType="Button">
-        <Setter Property="Background" Value="{DynamicResource SurfaceSunkenBrush}" />
-        <Setter Property="Foreground" Value="{DynamicResource InkBrush}" />
-        <Setter Property="BorderBrush" Value="{DynamicResource LineStrongBrush}" />
-        <!-- Kinds without an edge clear the brush, not this, so a template that sets 0 has no edge in any state. -->
-        <Setter Property="BorderThickness" Value="{DynamicResource HairlineThickness}" />
-        <Setter Property="CornerRadius" Value="{DynamicResource RadiusM}" />
-        <Setter Property="MinHeight" Value="{DynamicResource ControlM}" />
-        <Setter Property="Padding" Value="{DynamicResource Space3Inset}" />
-        <Setter Property="FontFamily" Value="{DynamicResource TypeAppLabelFamily}" />
-        <Setter Property="FontSize" Value="{DynamicResource TypeAppLabelSize}" />
-        <Setter Property="FontWeight" Value="{DynamicResource TypeAppLabelWeight}" />
-        <Setter Property="Cursor" Value="Hand" />
-        <!-- A button clips by default, and its focus ring with it. -->
+        <ControlTheme x:Key="{x:Type Button}" TargetType="Button">
+            <Setter Property="Background" Value="{DynamicResource SurfaceSunkenBrush}" />
+            <Setter Property="Foreground" Value="{DynamicResource InkBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource LineStrongBrush}" />
+            <!-- Kinds without an edge clear the brush, not this, so a template that sets 0 has no edge in any state. -->
+            <Setter Property="BorderThickness" Value="{DynamicResource HairlineThickness}" />
+            <Setter Property="CornerRadius" Value="{DynamicResource RadiusM}" />
+            <Setter Property="MinHeight" Value="{DynamicResource ControlM}" />
+            <Setter Property="Padding" Value="{DynamicResource Space3Inset}" />
+            <Setter Property="FontFamily" Value="{DynamicResource TypeAppLabelFamily}" />
+            <Setter Property="FontSize" Value="{DynamicResource TypeAppLabelSize}" />
+            <Setter Property="FontWeight" Value="{DynamicResource TypeAppLabelWeight}" />
+            <Setter Property="Cursor" Value="Hand" />
+            <!-- A button clips by default, and its focus ring with it. -->
+            <Setter Property="ClipToBounds" Value="False" />
+            <Setter Property="HorizontalAlignment" Value="Left" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+            <Setter Property="HorizontalContentAlignment" Value="Center" />
+            <Setter Property="VerticalContentAlignment" Value="Center" />
+            <Setter Property="Template">
+                <ControlTemplate>
+                    <Panel>
+                        <!--
+                            Not rounded, because the label's line is centred on a half pixel, and rounding puts the text
+                            1px above where the CSS does. At the l size, rounding is what matches the CSS. The text is
+                            where Chromium has it at 100% and 125% display scale, and can be a device pixel or two lower
+                            above that.
+                        -->
+                        <ContentPresenter x:Name="PART_ContentPresenter"
+                                          Background="{TemplateBinding Background}"
+                                          CornerRadius="{TemplateBinding CornerRadius}"
+                                          Padding="{TemplateBinding Padding}"
+                                          Content="{TemplateBinding Content}"
+                                          ContentTemplate="{TemplateBinding ContentTemplate}"
+                                          HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                          VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}"
+                                          RecognizesAccessKey="True"
+                                          UseLayoutRounding="False" />
+                        <!-- Drawn over the fill, like the CSS inset edge, so it adds no width. -->
+                        <Border x:Name="Edge"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="{TemplateBinding CornerRadius}"
+                                IsHitTestVisible="False" />
+                    </Panel>
+                </ControlTemplate>
+            </Setter>
+
+            <Style Selector="^:pointerover">
+                <Setter Property="Background" Value="{DynamicResource SurfaceHoverBrush}" />
+            </Style>
+
+            <Style Selector="^.l">
+                <Setter Property="MinHeight" Value="{DynamicResource ControlL}" />
+                <Setter Property="Padding" Value="{DynamicResource ButtonSidePadding}" />
+                <Setter Property="FontFamily" Value="{DynamicResource TypeLabelFamily}" />
+                <Setter Property="FontSize" Value="{DynamicResource ButtonLabelSize}" />
+                <Setter Property="FontWeight" Value="{DynamicResource TypeLabelWeight}" />
+            </Style>
+            <Style Selector="^.l /template/ ContentPresenter#PART_ContentPresenter">
+                <Setter Property="UseLayoutRounding" Value="True" />
+            </Style>
+
+            <Style Selector="^.primary, ^.accent">
+                <Setter Property="Background" Value="{DynamicResource IndigoBrush}" />
+                <Setter Property="Foreground" Value="{DynamicResource OnIndigoBrush}" />
+                <Setter Property="BorderBrush" Value="Transparent" />
+            </Style>
+            <Style Selector="^.primary:pointerover, ^.accent:pointerover">
+                <Setter Property="Background" Value="{DynamicResource ButtonPrimaryHoverBrush}" />
+            </Style>
+
+            <Style Selector="^.ghost">
+                <Setter Property="Background" Value="Transparent" />
+                <Setter Property="Foreground" Value="{DynamicResource IndigoBrush}" />
+                <Setter Property="BorderBrush" Value="Transparent" />
+            </Style>
+            <Style Selector="^.ghost.l">
+                <Setter Property="Padding" Value="{DynamicResource Space2Inset}" />
+            </Style>
+            <!-- For the label, which doesn't clip itself. -->
+            <Style Selector="^.ghost /template/ ContentPresenter#PART_ContentPresenter">
+                <Setter Property="ClipToBounds" Value="True" />
+            </Style>
+            <Style Selector="^.ghost:pointerover">
+                <Setter Property="Inline.TextDecorations" Value="{StaticResource ButtonGhostUnderline}" />
+            </Style>
+
+            <Style Selector="^.danger">
+                <Setter Property="Background" Value="{DynamicResource SurfaceSunkenBrush}" />
+                <Setter Property="Foreground" Value="{DynamicResource SignalFailBrush}" />
+            </Style>
+            <Style Selector="^.danger:pointerover">
+                <Setter Property="BorderBrush" Value="{DynamicResource SignalFailBrush}" />
+            </Style>
+
+            <Style Selector="^.danger-fill">
+                <Setter Property="Background" Value="{DynamicResource SignalFailBrush}" />
+                <Setter Property="Foreground" Value="{DynamicResource SurfaceBrush}" />
+                <Setter Property="BorderBrush" Value="Transparent" />
+            </Style>
+            <Style Selector="^.danger-fill:pointerover">
+                <Setter Property="Background" Value="{DynamicResource AppButtonDangerFillHoverBrush}" />
+            </Style>
+
+            <!-- Last, so it wins over every kind. -->
+            <Style Selector="^:disabled">
+                <Setter Property="Background" Value="{DynamicResource SurfaceSunkenBrush}" />
+                <Setter Property="Foreground" Value="{DynamicResource InkMutedBrush}" />
+                <Setter Property="BorderBrush" Value="{DynamicResource LineBrush}" />
+            </Style>
+
+            <!-- The back button in Fluent's NavigationPage, which counts on a button having no edge of its own. -->
+            <Style Selector="^#PART_BackButton">
+                <Setter Property="BorderThickness" Value="0" />
+            </Style>
+        </ControlTheme>
+    </Styles.Resources>
+
+    <!-- A control theme can't reach the content, so these are set from here. -->
+
+    <!-- Rounding is inherited. Only text goes without it: an icon off the pixel grid is blurred. -->
+    <Style Selector="Button > :is(Control)">
+        <Setter Property="UseLayoutRounding" Value="True" />
+    </Style>
+    <Style Selector="Button:not(.l) :is(TextBlock)">
+        <Setter Property="UseLayoutRounding" Value="False" />
+    </Style>
+    <!-- The underline is drawn below the label's own line. -->
+    <Style Selector="Button.ghost :is(TextBlock)">
         <Setter Property="ClipToBounds" Value="False" />
-        <Setter Property="HorizontalAlignment" Value="Left" />
-        <Setter Property="VerticalAlignment" Value="Center" />
-        <Setter Property="HorizontalContentAlignment" Value="Center" />
-        <Setter Property="VerticalContentAlignment" Value="Center" />
-        <Setter Property="Template">
-            <ControlTemplate>
-                <Panel>
-                    <ContentPresenter x:Name="PART_ContentPresenter"
-                                      Background="{TemplateBinding Background}"
-                                      CornerRadius="{TemplateBinding CornerRadius}"
-                                      Padding="{TemplateBinding Padding}"
-                                      Content="{TemplateBinding Content}"
-                                      ContentTemplate="{TemplateBinding ContentTemplate}"
-                                      HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"
-                                      VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}"
-                                      RecognizesAccessKey="True" />
-                    <!-- Drawn over the fill, like the CSS inset edge, so it adds no width. -->
-                    <Border x:Name="Edge"
-                            BorderBrush="{TemplateBinding BorderBrush}"
-                            BorderThickness="{TemplateBinding BorderThickness}"
-                            CornerRadius="{TemplateBinding CornerRadius}"
-                            IsHitTestVisible="False" />
-                </Panel>
-            </ControlTemplate>
-        </Setter>
-
-        <Style Selector="^:pointerover">
-            <Setter Property="Background" Value="{DynamicResource SurfaceHoverBrush}" />
-        </Style>
-
-        <Style Selector="^.l">
-            <Setter Property="MinHeight" Value="{DynamicResource ControlL}" />
-            <Setter Property="Padding" Value="{DynamicResource ButtonSidePadding}" />
-            <Setter Property="FontFamily" Value="{DynamicResource TypeLabelFamily}" />
-            <Setter Property="FontSize" Value="{DynamicResource ButtonLabelSize}" />
-            <Setter Property="FontWeight" Value="{DynamicResource TypeLabelWeight}" />
-        </Style>
-
-        <Style Selector="^.primary, ^.accent">
-            <Setter Property="Background" Value="{DynamicResource IndigoBrush}" />
-            <Setter Property="Foreground" Value="{DynamicResource OnIndigoBrush}" />
-            <Setter Property="BorderBrush" Value="Transparent" />
-        </Style>
-        <Style Selector="^.primary:pointerover, ^.accent:pointerover">
-            <Setter Property="Background" Value="{DynamicResource ButtonPrimaryHoverBrush}" />
-        </Style>
-
-        <Style Selector="^.ghost">
-            <Setter Property="Background" Value="Transparent" />
-            <Setter Property="Foreground" Value="{DynamicResource IndigoBrush}" />
-            <Setter Property="BorderBrush" Value="Transparent" />
-            <!-- The label clips to its line, and the font's own line is too short for the underline. -->
-            <Setter Property="TextBlock.LineHeight" Value="{DynamicResource TypeAppLabelLineHeight}" />
-        </Style>
-        <Style Selector="^.ghost.l">
-            <Setter Property="TextBlock.LineHeight" Value="{DynamicResource TypeLabelLineHeight}" />
-            <Setter Property="Padding" Value="{DynamicResource Space2Inset}" />
-        </Style>
-        <Style Selector="^.ghost:pointerover">
-            <Setter Property="Inline.TextDecorations" Value="{StaticResource ButtonGhostUnderline}" />
-        </Style>
-
-        <Style Selector="^.danger">
-            <Setter Property="Background" Value="{DynamicResource SurfaceSunkenBrush}" />
-            <Setter Property="Foreground" Value="{DynamicResource SignalFailBrush}" />
-        </Style>
-        <Style Selector="^.danger:pointerover">
-            <Setter Property="BorderBrush" Value="{DynamicResource SignalFailBrush}" />
-        </Style>
-
-        <Style Selector="^.danger-fill">
-            <Setter Property="Background" Value="{DynamicResource SignalFailBrush}" />
-            <Setter Property="Foreground" Value="{DynamicResource SurfaceBrush}" />
-            <Setter Property="BorderBrush" Value="Transparent" />
-        </Style>
-        <Style Selector="^.danger-fill:pointerover">
-            <Setter Property="Background" Value="{DynamicResource AppButtonDangerFillHoverBrush}" />
-        </Style>
-
-        <!-- Last, so it wins over every kind. -->
-        <Style Selector="^:disabled">
-            <Setter Property="Background" Value="{DynamicResource SurfaceSunkenBrush}" />
-            <Setter Property="Foreground" Value="{DynamicResource InkMutedBrush}" />
-            <Setter Property="BorderBrush" Value="{DynamicResource LineBrush}" />
-        </Style>
-
-        <!-- The back button in Fluent's NavigationPage, which counts on a button having no edge of its own. -->
-        <Style Selector="^#PART_BackButton">
-            <Setter Property="BorderThickness" Value="0" />
-        </Style>
-    </ControlTheme>
-</ResourceDictionary>
+    </Style>
+</Styles>

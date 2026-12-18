@@ -9,6 +9,7 @@ using Avalonia.Media;
 using Avalonia.Styling;
 using Avalonia.Themes.Fluent;
 using Avalonia.VisualTree;
+using static PlainBytes.Ui.Tests.TestUi;
 
 namespace PlainBytes.Ui.Tests;
 
@@ -17,14 +18,6 @@ public class ThemeTests
     private static readonly Color FluentBlue = Color.Parse("#0078D7");
 
     public static TheoryData<string> Variants => ["Light", "Dark"];
-
-    private static ThemeVariant Variant(string name) => name == "Dark" ? ThemeVariant.Dark : ThemeVariant.Light;
-
-    private static T Resource<T>(string key, string variant = "Light")
-    {
-        Assert.True(Application.Current!.TryGetResource(key, Variant(variant), out var value), $"{key} is missing");
-        return Assert.IsType<T>(value, exactMatch: false);
-    }
 
     [AvaloniaTheory]
     [InlineData("Light", "#FFFFFF", "#4F46D8")]
@@ -121,7 +114,7 @@ public class ThemeTests
 
             var ring = Assert.Single(AdornerLayer.GetAdornerLayer(button)!.GetVisualDescendants().OfType<Border>());
             Assert.Equal(new Thickness(2), ring.BorderThickness);
-            Assert.Equal(Resource<Color>("Indigo", variant), Assert.IsType<ISolidColorBrush>(ring.BorderBrush, exactMatch: false).Color);
+            Assert.Equal(Resource<Color>("Indigo", variant), ColourOf(ring.BorderBrush));
             Assert.Equal(new Size(80 + 8, 32 + 8), ring.Bounds.Size);
         }
         finally

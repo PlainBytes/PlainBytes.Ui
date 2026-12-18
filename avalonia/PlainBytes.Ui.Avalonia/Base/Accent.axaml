@@ -20,6 +20,12 @@
             <StaticResource x:Key="ToggleButtonForegroundCheckedPressed" ResourceKey="OnIndigoBrush" />
             <StaticResource x:Key="ToggleButtonBackgroundCheckedPointerOver" ResourceKey="ButtonPrimaryHoverBrush" />
             <StaticResource x:Key="ToggleButtonBackgroundCheckedPressed" ResourceKey="ButtonPrimaryHoverBrush" />
+            <StaticResource x:Key="SplitButtonForegroundChecked" ResourceKey="OnIndigoBrush" />
+            <StaticResource x:Key="SplitButtonForegroundCheckedPointerOver" ResourceKey="OnIndigoBrush" />
+            <StaticResource x:Key="SplitButtonForegroundCheckedPressed" ResourceKey="OnIndigoBrush" />
+            <StaticResource x:Key="SplitButtonBackgroundChecked" ResourceKey="IndigoBrush" />
+            <StaticResource x:Key="SplitButtonBackgroundCheckedPointerOver" ResourceKey="ButtonPrimaryHoverBrush" />
+            <StaticResource x:Key="SplitButtonBackgroundCheckedPressed" ResourceKey="ButtonPrimaryHoverBrush" />
         </ResourceDictionary>
         <ResourceDictionary x:Key="Dark">
             <StaticResource x:Key="SystemAccentColor" ResourceKey="Indigo" />
@@ -35,6 +41,12 @@
             <StaticResource x:Key="ToggleButtonForegroundCheckedPressed" ResourceKey="OnIndigoBrush" />
             <StaticResource x:Key="ToggleButtonBackgroundCheckedPointerOver" ResourceKey="ButtonPrimaryHoverBrush" />
             <StaticResource x:Key="ToggleButtonBackgroundCheckedPressed" ResourceKey="ButtonPrimaryHoverBrush" />
+            <StaticResource x:Key="SplitButtonForegroundChecked" ResourceKey="OnIndigoBrush" />
+            <StaticResource x:Key="SplitButtonForegroundCheckedPointerOver" ResourceKey="OnIndigoBrush" />
+            <StaticResource x:Key="SplitButtonForegroundCheckedPressed" ResourceKey="OnIndigoBrush" />
+            <StaticResource x:Key="SplitButtonBackgroundChecked" ResourceKey="IndigoBrush" />
+            <StaticResource x:Key="SplitButtonBackgroundCheckedPointerOver" ResourceKey="ButtonPrimaryHoverBrush" />
+            <StaticResource x:Key="SplitButtonBackgroundCheckedPressed" ResourceKey="ButtonPrimaryHoverBrush" />
         </ResourceDictionary>
     </ResourceDictionary.ThemeDictionaries>
 </ResourceDictionary>

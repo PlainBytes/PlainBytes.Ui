@@ -1,4 +1,3 @@
-using System.Runtime.InteropServices;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Presenters;
@@ -8,10 +7,8 @@ using Avalonia.Headless.XUnit;
 using Avalonia.Input;
 using Avalonia.Layout;
 using Avalonia.Media;
-using Avalonia.Media.Imaging;
-using Avalonia.Platform;
-using Avalonia.Styling;
 using Avalonia.VisualTree;
+using static PlainBytes.Ui.Tests.TestUi;
 using ShapePath = Avalonia.Controls.Shapes.Path;
 
 namespace PlainBytes.Ui.Tests;
@@ -64,19 +61,19 @@ public class IconButtonTests
             var presenter = button.GetVisualDescendants().OfType<ContentPresenter>().Single();
             var icon = button.GetVisualDescendants().OfType<PathIcon>().Single();
             var small = size == "s";
-            var side = Token<double>(small ? "ControlS" : "ControlM", variant);
-            var iconSide = Token<double>(small ? "IconS" : "IconM", variant);
+            var side = Resource<double>(small ? "ControlS" : "ControlM", variant);
+            var iconSide = Resource<double>(small ? "IconS" : "IconM", variant);
 
             Assert.Equal(new Size(side, side), button.Bounds.Size);
             Assert.Equal(button.Bounds.Size, presenter.Bounds.Size);
-            Assert.Equal(Token<CornerRadius>("RadiusM", variant), presenter.CornerRadius);
+            Assert.Equal(Resource<CornerRadius>("RadiusM", variant), presenter.CornerRadius);
             Assert.Equal(new Size(iconSide, iconSide), icon.Bounds.Size);
             Assert.Equal(button.Bounds.Size.Width / 2, icon.TranslatePoint(icon.Bounds.WithX(0).WithY(0).Center, button)!.Value.X);
             Assert.Equal(button.Bounds.Size.Height / 2, icon.TranslatePoint(icon.Bounds.WithX(0).WithY(0).Center, button)!.Value.Y);
 
             var look = Expected(control, kind, state);
-            Assert.Equal(look.Fill is null ? Colors.Transparent : Token<Color>(look.Fill, variant), ColourOf(presenter.Background));
-            Assert.Equal(Token<Color>(look.Icon, variant), ColourOf(icon.GetVisualDescendants().OfType<ShapePath>().Single().Fill));
+            Assert.Equal(look.Fill is null ? Colors.Transparent : Resource<Color>(look.Fill, variant), ColourOf(presenter.Background));
+            Assert.Equal(Resource<Color>(look.Icon, variant), ColourOf(icon.GetVisualDescendants().OfType<ShapePath>().Single().Fill));
         }
         finally
         {
@@ -102,7 +99,7 @@ public class IconButtonTests
         try
         {
             using var frame = window.CaptureRenderedFrame()!;
-            var colour = Token<Color>("InkMuted", variant);
+            var colour = Resource<Color>("InkMuted", variant);
             var drawn = (from x in Enumerable.Range(0, 200) from y in Enumerable.Range(0, 100) where Pixel(frame, x, y) == colour select (x, y)).ToList();
 
             Assert.Equal(side * side, drawn.Count);
@@ -159,7 +156,7 @@ public class IconButtonTests
             using var frame = window.CaptureRenderedFrame()!;
 
             // 2px of gap, then the 2px ring.
-            var indigo = Token<Color>("Indigo", variant);
+            var indigo = Resource<Color>("Indigo", variant);
             Assert.NotEqual(indigo, Pixel(frame, 100, (int)button.Bounds.Top - 1));
             Assert.Equal(indigo, Pixel(frame, 100, (int)button.Bounds.Top - 3));
             Assert.Equal(indigo, Pixel(frame, 100, (int)button.Bounds.Bottom + 2));
@@ -184,10 +181,10 @@ public class IconButtonTests
             window.UpdateLayout();
             var presenter = toggle.GetVisualDescendants().OfType<ContentPresenter>().Single();
 
-            Assert.Equal(Token<Color>("Indigo", variant), ColourOf(presenter.Background));
-            Assert.Equal(Token<Thickness>("ButtonPadding", variant), presenter.Padding);
-            Assert.Equal(Token<Thickness>("ToggleButtonBorderThemeThickness", variant), presenter.BorderThickness);
-            Assert.Equal(Token<CornerRadius>("ControlCornerRadius", variant), presenter.CornerRadius);
+            Assert.Equal(Resource<Color>("Indigo", variant), ColourOf(presenter.Background));
+            Assert.Equal(Resource<Thickness>("ButtonPadding", variant), presenter.Padding);
+            Assert.Equal(Resource<Thickness>("ToggleButtonBorderThemeThickness", variant), presenter.BorderThickness);
+            Assert.Equal(Resource<CornerRadius>("ControlCornerRadius", variant), presenter.CornerRadius);
         }
         finally
         {
@@ -220,8 +217,8 @@ public class IconButtonTests
             Assert.Equal(state is Pressed, toggle.IsPressed);
 
             var text = toggle.GetVisualDescendants().OfType<TextBlock>().Single().Foreground;
-            var fill = Over(toggle.GetVisualDescendants().OfType<ContentPresenter>().Single().Background, Token<Color>("Surface", variant));
-            if (isChecked == true) Assert.Equal(Token<Color>("OnIndigo", variant), ColourOf(text));
+            var fill = Over(toggle.GetVisualDescendants().OfType<ContentPresenter>().Single().Background, Resource<Color>("Surface", variant));
+            if (isChecked == true) Assert.Equal(Resource<Color>("OnIndigo", variant), ColourOf(text));
             Assert.InRange(Contrast(Over(text, fill), fill), 4.5, 21);
         }
         finally
@@ -230,21 +227,49 @@ public class IconButtonTests
         }
     }
 
-    // Fluent's neutral fills are translucent.
-    private static Color Over(IBrush? brush, Color ground)
+    public static TheoryData<string, bool, string, string> SplitToggles()
     {
-        var colour = ColourOf(brush);
-        var alpha = colour.A / 255d * brush!.Opacity;
-        byte Mix(byte top, byte bottom) => (byte)Math.Round(top * alpha + bottom * (1 - alpha));
-        return Color.FromRgb(Mix(colour.R, ground.R), Mix(colour.G, ground.G), Mix(colour.B, ground.B));
+        var data = new TheoryData<string, bool, string, string>();
+        foreach (var variant in new[] { "Light", "Dark" })
+        foreach (var isChecked in new[] { false, true })
+        foreach (var part in new[] { "PART_PrimaryButton", "PART_SecondaryButton" })
+        foreach (var state in new[] { Rest, Hover, Pressed })
+            data.Add(variant, isChecked, part, state);
+        return data;
     }
 
-    private static double Contrast(Color a, Color b)
+    [AvaloniaTheory]
+    [MemberData(nameof(SplitToggles))]
+    public void A_split_toggle_is_readable_in_every_state(string variant, bool isChecked, string partName, string state)
     {
-        static double Linear(byte channel) => channel / 255d is var c && c <= 0.04045 ? c / 12.92 : Math.Pow((c + 0.055) / 1.055, 2.4);
-        static double Luminance(Color colour) => 0.2126 * Linear(colour.R) + 0.7152 * Linear(colour.G) + 0.0722 * Linear(colour.B);
-        var (light, dark) = (Math.Max(Luminance(a), Luminance(b)), Math.Min(Luminance(a), Luminance(b)));
-        return (light + 0.05) / (dark + 0.05);
+        var toggle = new ToggleSplitButton { Content = "Wrap", IsChecked = isChecked, HorizontalAlignment = HorizontalAlignment.Center };
+        var window = Show(toggle, variant);
+        try
+        {
+            window.UpdateLayout();
+            var part = toggle.GetVisualDescendants().OfType<Button>().Single(button => button.Name == partName);
+            var centre = part.TranslatePoint(new Rect(part.Bounds.Size).Center, window)!.Value;
+            if (state is Hover or Pressed) window.MouseMove(centre);
+            if (state is Pressed) window.MouseDown(centre, MouseButton.Left);
+            window.UpdateLayout();
+            Assert.Equal(state is Hover or Pressed, part.IsPointerOver);
+            Assert.Equal(state is Pressed, part.IsPressed);
+
+            var text = partName == "PART_PrimaryButton"
+                ? part.GetVisualDescendants().OfType<TextBlock>().Single().Foreground
+                : part.GetVisualDescendants().OfType<PathIcon>().Single().Foreground;
+            var fill = Over(part.GetVisualDescendants().OfType<ContentPresenter>().First().Background, Resource<Color>("Surface", variant));
+            if (isChecked)
+            {
+                Assert.Equal(Resource<Color>("OnIndigo", variant), ColourOf(text));
+                Assert.Equal(Resource<Color>(state == Rest ? "Indigo" : "ButtonPrimaryHover", variant), fill);
+            }
+            Assert.InRange(Contrast(Over(text, fill), fill), 4.5, 21);
+        }
+        finally
+        {
+            window.Close();
+        }
     }
 
     private static Button Create(string control, params string[] classes)
@@ -256,31 +281,4 @@ public class IconButtonTests
         button.Classes.AddRange(classes.Where(name => name != ""));
         return button;
     }
-
-    private static Window Show(Control content, string variant)
-    {
-        var window = new Window { Content = content, Width = 200, Height = 100, RequestedThemeVariant = Variant(variant) };
-        window.Show();
-        return window;
-    }
-
-    private static ThemeVariant Variant(string name) => name == "Dark" ? ThemeVariant.Dark : ThemeVariant.Light;
-
-    private static T Token<T>(string key, string variant)
-    {
-        Assert.True(Application.Current!.TryGetResource(key, Variant(variant), out var value), $"{key} is missing");
-        return Assert.IsType<T>(value);
-    }
-
-    private static Color Pixel(WriteableBitmap frame, int x, int y)
-    {
-        using var buffer = frame.Lock();
-        var pixel = new byte[4];
-        Marshal.Copy(buffer.Address + y * buffer.RowBytes + x * pixel.Length, pixel, 0, pixel.Length);
-        return buffer.Format == PixelFormat.Rgba8888
-            ? Color.FromArgb(pixel[3], pixel[0], pixel[1], pixel[2])
-            : Color.FromArgb(pixel[3], pixel[2], pixel[1], pixel[0]);
-    }
-
-    private static Color ColourOf(IBrush? brush) => Assert.IsType<ISolidColorBrush>(brush, exactMatch: false).Color;
 }

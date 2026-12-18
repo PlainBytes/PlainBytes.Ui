@@ -7,3 +7,4 @@ site/.astro/
 site/.test-dist-*/
 avalonia/**/bin/
 avalonia/**/obj/
+avalonia/artifacts/

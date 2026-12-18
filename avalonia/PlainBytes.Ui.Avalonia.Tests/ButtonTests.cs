@@ -1,16 +1,14 @@
-using System.Runtime.InteropServices;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Presenters;
+using Avalonia.Controls.Templates;
 using Avalonia.Headless;
 using Avalonia.Headless.XUnit;
 using Avalonia.Input;
 using Avalonia.Layout;
 using Avalonia.Media;
-using Avalonia.Media.Imaging;
-using Avalonia.Platform;
-using Avalonia.Styling;
 using Avalonia.VisualTree;
+using static PlainBytes.Ui.Tests.TestUi;
 
 namespace PlainBytes.Ui.Tests;
 
@@ -51,19 +49,13 @@ public class ButtonTests
 
     [AvaloniaTheory]
     [MemberData(nameof(Looks))]
-    public void Every_kind_size_and_state_uses_the_tokens(string variantName, string kind, string size, string state)
+    public void Every_kind_size_and_state_uses_the_tokens(string variant, string kind, string size, string state)
     {
-        var variant = variantName == "Dark" ? ThemeVariant.Dark : ThemeVariant.Light;
-        T Token<T>(string key)
-        {
-            Assert.True(Application.Current!.TryGetResource(key, variant, out var value), $"{key} is missing");
-            return Assert.IsType<T>(value);
-        }
+        T Token<T>(string key) => Resource<T>(key, variant);
 
         var button = new Button { Content = "Save", IsEnabled = state != Disabled, HorizontalAlignment = HorizontalAlignment.Center };
         button.Classes.AddRange(new[] { kind, size }.Where(name => name != ""));
-        var window = new Window { Content = button, Width = 200, Height = 100, RequestedThemeVariant = variant };
-        window.Show();
+        var window = Show(button, variant);
         try
         {
             var centre = new Point(100, 50);
@@ -86,8 +78,8 @@ public class ButtonTests
                 (true, _) => "ButtonSidePadding",
             });
             Assert.Equal(padding, fill.Padding);
-            // The edge adds no width, so every kind is as wide as its label and padding.
-            Assert.Equal(label.Bounds.Width + padding.Left + padding.Right, button.Bounds.Width, 0.01);
+            // The edge adds no width, so every kind is as wide as its label and padding, up to the next whole pixel.
+            Assert.InRange(button.Bounds.Width - (label.Bounds.Width + padding.Left + padding.Right), -0.01, 0.99);
 
             Assert.Equal(Token<CornerRadius>("RadiusM"), fill.CornerRadius);
             Assert.Equal(Token<CornerRadius>("RadiusM"), edge.CornerRadius);
@@ -108,9 +100,6 @@ public class ButtonTests
                 Assert.Equal(TextDecorationLocation.Baseline, underline.Location);
                 Assert.Equal(Token<double>("ButtonGhostUnderlineOffset"), underline.StrokeOffset);
                 Assert.Equal(Token<double>("Hairline"), underline.StrokeThickness);
-                // The label clips to its bounds, so the line has to fit under the baseline.
-                var below = label.Bounds.Height - label.TextLayout.TextLines[0].Baseline;
-                Assert.True(below >= underline.StrokeOffset + underline.StrokeThickness / 2, $"Only {below}px under the baseline");
             }
             else
             {
@@ -123,17 +112,209 @@ public class ButtonTests
         }
     }
 
-    [AvaloniaTheory]
-    [InlineData("Light")]
-    [InlineData("Dark")]
-    public void The_focus_ring_is_drawn_outside_the_button(string variantName)
-    {
-        var variant = variantName == "Dark" ? ThemeVariant.Dark : ThemeVariant.Light;
-        Assert.True(Application.Current!.TryGetResource("Indigo", variant, out var indigo));
+    // The row the baseline is on in Chromium, with the same CSS and font: 1px below the last row of a capital.
+    private static int BaselineInCss(string size) => size == "l" ? 24 : 20;
 
-        var button = new Button { Content = "Save", HorizontalAlignment = HorizontalAlignment.Center };
-        var window = new Window { Content = button, Width = 200, Height = 100, RequestedThemeVariant = variant };
-        window.Show();
+    private static TextBlock Text(string text, double? fontSize = null)
+    {
+        var block = new TextBlock { Text = text, VerticalAlignment = VerticalAlignment.Center };
+        if (fontSize is not null) block.FontSize = fontSize.Value;
+        return block;
+    }
+
+    private static StackPanel IconAndLabel() => new()
+    {
+        Orientation = Orientation.Horizontal,
+        Children = { new PathIcon { Width = 16, Height = 16, Data = Geometry.Parse("M0 0M24 24") }, Text("HHH") },
+    };
+
+    /// <summary>How much of each row of the button is drawn on, from 0 to 1, at the row's most drawn pixel.</summary>
+    private static List<double> Ink(Button button, Window window)
+    {
+        // The ghost's underline joins the scene one frame after the hover.
+        window.CaptureRenderedFrame();
+        using var frame = window.CaptureRenderedFrame()!;
+        var area = new Rect(button.TranslatePoint(default, window)!.Value, button.Bounds.Size);
+        var fill = Pixel(frame, (int)area.X + 4, (int)area.Center.Y);
+        var text = ColourOf(button.Foreground);
+        double full = Math.Abs(text.R - fill.R) + Math.Abs(text.G - fill.G) + Math.Abs(text.B - fill.B);
+        return
+        [
+            .. Enumerable.Range(0, (int)area.Height).Select(y => y < 2 || y >= area.Height - 2 ? 0 : Enumerable.Range((int)area.X + 6, (int)area.Width - 12)
+                .Select(x => Pixel(frame, x, (int)area.Y + y))
+                .Max(pixel => (Math.Abs(pixel.R - fill.R) + Math.Abs(pixel.G - fill.G) + Math.Abs(pixel.B - fill.B)) / full)),
+        ];
+    }
+
+    [AvaloniaTheory]
+    [MemberData(nameof(Looks))]
+    public void The_label_sits_where_the_css_puts_it(string variant, string kind, string size, string state)
+    {
+        foreach (var content in new object[] { "HHH", IconAndLabel() })
+        {
+            var button = new Button { Content = content, IsEnabled = state != Disabled, HorizontalAlignment = HorizontalAlignment.Center };
+            button.Classes.AddRange(new[] { kind, size }.Where(name => name != ""));
+            var window = Show(button, variant);
+            try
+            {
+                if (state is Hover or Pressed) window.MouseMove(new Point(100, 50));
+                if (state is Pressed) window.MouseDown(new Point(100, 50), MouseButton.Left);
+                var ink = Ink(button, window);
+                var top = ink.FindIndex(row => row > 0.5);
+                var baseline = ink.FindIndex(top, row => row < 0.5);
+                Assert.Equal(BaselineInCss(size), baseline);
+
+                // Whole, and with its top edge the offset below the baseline, as in the CSS.
+                var underline = ink.Skip(baseline).ToList();
+                if (kind == "ghost" && state is Hover or Pressed)
+                {
+                    Assert.Equal(Resource<double>("Hairline", variant), underline.Sum(), 0.1);
+                    var middle = underline.Select((row, index) => row * (index + 0.5)).Sum() / underline.Sum();
+                    Assert.Equal(Resource<double>("ButtonGhostUnderlineOffset", variant) + 0.5, middle, 0.5);
+                }
+                else
+                {
+                    Assert.Equal(0, underline.Sum(), 0.1);
+                }
+            }
+            finally
+            {
+                window.Close();
+            }
+        }
+    }
+
+    [AvaloniaTheory]
+    [InlineData("")]
+    [InlineData("l")]
+    public void Larger_text_in_a_ghost_button_is_not_cut_off(string size)
+    {
+        int Rows(string kind)
+        {
+            var button = new Button { Content = Text("Hg", 26), HorizontalAlignment = HorizontalAlignment.Center };
+            button.Classes.AddRange(new[] { kind, size }.Where(name => name != ""));
+            var window = Show(button, "Light");
+            try
+            {
+                return Ink(button, window).Count(row => row > 0.1);
+            }
+            finally
+            {
+                window.Close();
+            }
+        }
+
+        Assert.InRange(Rows("ghost"), 20, 40);
+        Assert.Equal(Rows("danger"), Rows("ghost"));
+    }
+
+    public static TheoryData<string, string, double> IconPlaces()
+    {
+        var data = new TheoryData<string, string, double>();
+        foreach (var place in new[] { "beside", "nested", "template" })
+        foreach (var size in new[] { "", "l" })
+        foreach (var scale in new[] { 1d, 2d })
+            data.Add(place, size, scale);
+        return data;
+    }
+
+    [AvaloniaTheory]
+    [MemberData(nameof(IconPlaces))]
+    public void An_icon_beside_a_label_has_crisp_edges(string place, string size, double scale)
+    {
+        // Labels of different widths, because some leave the icon on a whole pixel by chance.
+        foreach (var label in new[] { "Save", "Edit with AI", "Delete", "Run" })
+        {
+            var icon = new PathIcon { Width = 16, Height = 16, Data = Geometry.Parse("M0 0H24V24H0Z") };
+            Control Row(Control first) => new StackPanel { Orientation = Orientation.Horizontal, Spacing = 6, Children = { first, Text(label) } };
+            var button = new Button { HorizontalAlignment = HorizontalAlignment.Center };
+            button.Classes.AddRange(new[] { "primary", size }.Where(name => name != ""));
+            if (place == "template")
+            {
+                button.Content = label;
+                button.ContentTemplate = new FuncDataTemplate<string>((_, _) => Row(icon));
+            }
+            else
+            {
+                button.Content = Row(place == "nested" ? new Border { Child = new Panel { Children = { icon } } } : icon);
+            }
+
+            var window = Show(button, "Light");
+            try
+            {
+                window.SetRenderScaling(scale);
+                window.UpdateLayout();
+                using var frame = window.CaptureRenderedFrame()!;
+                Assert.Equal(200 * scale, frame.PixelSize.Width);
+
+                var ink = Resource<Color>("OnIndigo");
+                var fill = Resource<Color>("Indigo");
+                var at = icon.TranslatePoint(new Point(8, 8), window)!.Value * scale;
+                var reach = (int)(10 * scale);
+                var across = Enumerable.Range((int)at.X - reach, 2 * reach).Select(x => Pixel(frame, x, (int)at.Y)).ToList();
+                var down = Enumerable.Range((int)at.Y - reach, 2 * reach).Select(y => Pixel(frame, (int)at.X, y)).ToList();
+                Assert.All([across, down], line =>
+                {
+                    Assert.Equal(16 * scale, line.Count(pixel => pixel == ink));
+                    Assert.Equal(4 * scale, line.Count(pixel => pixel == fill));
+                });
+            }
+            finally
+            {
+                window.Close();
+            }
+        }
+    }
+
+    [AvaloniaTheory]
+    [InlineData("", Rest)]
+    [InlineData("", Hover)]
+    [InlineData("l", Rest)]
+    [InlineData("l", Hover)]
+    public void A_long_ghost_label_stays_inside_its_button(string size, string state)
+    {
+        var button = new Button { Content = "Restore starter workflows", Width = 80 };
+        button.Classes.AddRange(new[] { "ghost", size }.Where(name => name != ""));
+        Border Beside() => new() { Width = 60, Height = 60 };
+        var (left, right) = (Beside(), Beside());
+        var window = Show(new StackPanel { Orientation = Orientation.Horizontal, Children = { left, button, right } }, "Light");
+        try
+        {
+            if (state is Hover) window.MouseMove(button.TranslatePoint(new Point(40, 16), window)!.Value);
+            Assert.Equal(state is Hover, button.IsPointerOver);
+            window.CaptureRenderedFrame();
+            using var frame = window.CaptureRenderedFrame()!;
+
+            Assert.Contains(Colours(button), colour => colour == Resource<Color>("Indigo"));
+            Assert.Single(Colours(left).Concat(Colours(right)).Distinct());
+
+            List<Color> Colours(Control control)
+            {
+                var area = new Rect(control.TranslatePoint(default, window)!.Value, control.Bounds.Size);
+                return
+                [
+                    .. from y in Enumerable.Range((int)area.Y, (int)area.Height)
+                       from x in Enumerable.Range((int)area.X, (int)area.Width)
+                       select Pixel(frame, x, y),
+                ];
+            }
+        }
+        finally
+        {
+            window.Close();
+        }
+    }
+
+    [AvaloniaTheory]
+    [InlineData("Light", "primary")]
+    [InlineData("Light", "ghost")]
+    [InlineData("Dark", "danger")]
+    [InlineData("Dark", "ghost")]
+    public void The_focus_ring_is_drawn_outside_the_button(string variant, string kind)
+    {
+        var indigo = Resource<Color>("Indigo", variant);
+        var button = new Button { Content = "Save", HorizontalAlignment = HorizontalAlignment.Center, Classes = { kind } };
+        var window = Show(button, variant);
         try
         {
             button.Focus(NavigationMethod.Tab);
@@ -165,18 +346,13 @@ public class ButtonTests
     // Fluent's NavigationPage and CommandBar hold a plain button that has to stay without an edge.
     [AvaloniaTheory]
     [MemberData(nameof(FluentParts))]
-    public async Task Buttons_inside_fluent_controls_have_no_edge(string variantName, string part, string state)
+    public async Task Buttons_inside_fluent_controls_have_no_edge(string variant, string part, string state)
     {
         var navigation = new NavigationPage { PageTransition = null };
         Control host = part == "PART_BackButton"
             ? navigation
             : new CommandBar { OverflowButtonVisibility = CommandBarOverflowButtonVisibility.Visible, VerticalAlignment = VerticalAlignment.Top };
-        var window = new Window
-        {
-            Content = host, Width = 300, Height = 200,
-            RequestedThemeVariant = variantName == "Dark" ? ThemeVariant.Dark : ThemeVariant.Light,
-        };
-        window.Show();
+        var window = Show(host, variant, 300, 200);
         try
         {
             if (host == navigation)
@@ -201,16 +377,4 @@ public class ButtonTests
             window.Close();
         }
     }
-
-    private static Color Pixel(WriteableBitmap frame, int x, int y)
-    {
-        using var buffer = frame.Lock();
-        var pixel = new byte[4];
-        Marshal.Copy(buffer.Address + y * buffer.RowBytes + x * pixel.Length, pixel, 0, pixel.Length);
-        return buffer.Format == PixelFormat.Rgba8888
-            ? Color.FromArgb(pixel[3], pixel[0], pixel[1], pixel[2])
-            : Color.FromArgb(pixel[3], pixel[2], pixel[1], pixel[0]);
-    }
-
-    private static Color ColourOf(IBrush? brush) => Assert.IsType<ISolidColorBrush>(brush, exactMatch: false).Color;
 }

@@ -1,0 +1,17 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="PlainBytes.Ui.Gallery.MainWindow"
+        Title="PlainBytes UI gallery"
+        Width="960" Height="640"
+        Background="{DynamicResource SurfaceBrush}"
+        Foreground="{DynamicResource InkBrush}">
+    <Window.Styles>
+        <Style Selector="TextBlock.heading">
+            <Setter Property="FontSize" Value="{DynamicResource TypeAppHeadingSize}" />
+            <Setter Property="FontWeight" Value="{DynamicResource TypeAppHeadingWeight}" />
+        </Style>
+    </Window.Styles>
+    <ScrollViewer>
+        <StackPanel x:Name="List" Margin="24" Spacing="{DynamicResource Space6}" />
+    </ScrollViewer>
+</Window>
