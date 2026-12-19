@@ -1,0 +1,242 @@
+using Avalonia;
+using Avalonia.Controls;
+using Avalonia.Controls.Documents;
+using Avalonia.Controls.Presenters;
+using Avalonia.Controls.Primitives;
+using Avalonia.Controls.Shapes;
+using Avalonia.Layout;
+using Avalonia.Media;
+using Avalonia.Media.TextFormatting;
+using Avalonia.VisualTree;
+
+namespace PlainBytes.Ui.Parity;
+
+/// <summary>Walks what a window paints, and lists every box, text and icon with its place and colours.</summary>
+internal sealed class ThingReader(Visual root, Func<Visual, int?> itemOf, ISet<string> problems)
+{
+    // What paints in a way that is read below. Anything else with a Render method of its own can't be measured.
+    private static readonly Type[] Readable =
+        [typeof(Visual), typeof(Control), typeof(Border), typeof(ContentPresenter), typeof(Panel), typeof(TextBlock), typeof(TextPresenter), typeof(Shape)];
+
+    private static readonly Edge[] NoEdges = [.. Enumerable.Repeat(new Edge(0, [0, 0, 0, 0]), 4)];
+
+    private int block;
+
+    public List<Thing> Things { get; } = [];
+
+    public void Read(Visual visual)
+    {
+        var (opacity, clip) = (1d, (Rect?)null);
+        foreach (var ancestor in visual.GetVisualAncestors())
+        {
+            opacity *= ancestor.Opacity;
+            clip = ClippedBy(ancestor, clip);
+        }
+        Walk(visual, opacity, clip);
+    }
+
+    private void Walk(Visual visual, double opacity, Rect? clip)
+    {
+        // The web uses the browser's own scroll bars, which headless Chromium hides.
+        if (!visual.IsVisible || visual is ScrollBar) return;
+        opacity *= visual.Opacity;
+        if (opacity == 0) return;
+
+        if (visual.GetVisualParent() is AdornerLayer && AdornerLayer.GetAdornedElement(visual) is { } adorned && AdornerLayer.GetIsClipEnabled(visual))
+        {
+            clip = adorned.GetSelfAndVisualAncestors().Aggregate(clip, (rect, ancestor) => ClippedBy(ancestor, rect));
+        }
+
+        var matrix = visual.TransformToVisual(root) ?? Matrix.Identity;
+        var place = new Place(itemOf(visual), SourceOf(visual), matrix, clip);
+        if (visual.Effect is not null) problems.Add($"{place.Source} has an effect, which can't be measured");
+        if (visual.OpacityMask is not null) problems.Add($"{place.Source} has an opacity mask, which can't be measured");
+
+        if (!Read(visual, place, opacity)) return;
+        clip = ClippedBy(visual, clip);
+        foreach (var child in visual.GetVisualChildren()) Walk(child, opacity, clip);
+    }
+
+    /// <summary>Adds what the visual itself paints. False when its children are part of that.</summary>
+    private bool Read(Visual visual, Place place, double opacity)
+    {
+        var bounds = new Rect(visual.Bounds.Size);
+        switch (visual)
+        {
+            case PathIcon icon:
+                AddIcon(place, bounds, [Colour(icon.Foreground, opacity, place)]);
+                return false;
+            case Rectangle shape:
+                AddBox(place, bounds, shape.Fill, shape.Stroke, new Thickness(shape.StrokeThickness), new CornerRadius(shape.RadiusX), default, opacity);
+                return false;
+            case Ellipse shape:
+                AddBox(place, bounds, shape.Fill, shape.Stroke, new Thickness(shape.StrokeThickness), new CornerRadius(Math.Min(bounds.Width, bounds.Height) / 2), default, opacity);
+                return false;
+            case Shape shape:
+                AddShape(place, shape, opacity);
+                return false;
+        }
+
+        var method = visual.GetType().GetMethod(nameof(Visual.Render), [typeof(DrawingContext)])!.DeclaringType!;
+        if (!Readable.Contains(method))
+        {
+            problems.Add($"{place.Source} draws itself, so its parts can't be measured");
+            return false;
+        }
+
+        switch (visual)
+        {
+            case Border border:
+                AddBox(place, bounds, border.Background, border.BorderBrush, border.BorderThickness, border.CornerRadius, border.BoxShadow, opacity);
+                break;
+            case ContentPresenter presenter:
+                AddBox(place, bounds, presenter.Background, presenter.BorderBrush, presenter.BorderThickness, presenter.CornerRadius, presenter.BoxShadow, opacity);
+                break;
+            case Panel panel:
+                AddBox(place, bounds, panel.Background, null, default, default, default, opacity);
+                // Nothing but shapes: one drawing made of several paths, like an svg element, and as large as its panel.
+                if (panel.Children.Count == 0 || !panel.Children.All(child => child is Shape and not (Rectangle or Ellipse))) break;
+                AddIcon(place, bounds, [.. panel.Children.Cast<Shape>().Where(shape => shape.IsVisible).SelectMany(shape => ColoursOf(shape, opacity * shape.Opacity, place))]);
+                return false;
+            case TextBlock text:
+                AddText(place, text.TextLayout, text.Padding, text.VerticalAlignment, text.Bounds, FamiliesOf(text), opacity);
+                break;
+            case TextPresenter text:
+                AddText(place, text.TextLayout, default, text.VerticalAlignment, text.Bounds, [text.FontFamily.Name], opacity);
+                break;
+        }
+        return true;
+    }
+
+    private void AddBox(Place place, Rect bounds, IBrush? fill, IBrush? edge, Thickness thickness, CornerRadius radius, BoxShadows shadows, double opacity)
+    {
+        if (bounds.Width <= 0 || bounds.Height <= 0 || !place.Shows(bounds)) return;
+        var paint = Colour(fill, opacity, place);
+        var line = thickness == default ? null : Colour(edge, opacity, place);
+        Edge Side(double width) => new(line is null ? 0 : width, line ?? [0, 0, 0, 0]);
+        var rect = place.At(bounds);
+        var painted = new Box(
+            place.Item, place.Source, place.Cuts(bounds), rect.X, rect.Y, rect.Width, rect.Height, paint,
+            line is null ? NoEdges : [Side(thickness.Top), Side(thickness.Right), Side(thickness.Bottom), Side(thickness.Left)],
+            [radius.TopLeft, radius.TopRight, radius.BottomRight, radius.BottomLeft],
+            [.. Enumerable.Range(0, shadows.Count).Select(i => shadows[i]).Select(shadow => new Shadow(
+                shadow.IsInset, shadow.OffsetX, shadow.OffsetY, shadow.Blur, shadow.Spread, Channels(shadow.Color, opacity)))]);
+        if (paint is not null || line is not null || painted.Shadows.Length > 0) Things.Add(painted);
+    }
+
+    private void AddIcon(Place place, Rect bounds, double[]?[] colours)
+    {
+        if (!place.Shows(bounds)) return;
+        var rect = place.At(bounds);
+        double[][] painted = [.. colours.OfType<double[]>().DistinctBy(colour => string.Join(' ', colour))];
+        Things.Add(new Icon(place.Item, place.Source, place.Cuts(bounds), rect.X, rect.Y, rect.Width, rect.Height, painted));
+    }
+
+    /// <summary>A path on its own is as large as what it paints, its stroke included.</summary>
+    private void AddShape(Place place, Shape shape, double opacity)
+    {
+        var pen = new Pen(shape.Stroke, shape.Stroke is null ? 0 : shape.StrokeThickness, null, shape.StrokeLineCap, shape.StrokeJoin, shape.StrokeMiterLimit);
+        if (shape.RenderedGeometry?.GetRenderBounds(pen) is { Width: > 0, Height: > 0 } bounds) AddIcon(place, bounds, ColoursOf(shape, opacity, place));
+    }
+
+    private double[]?[] ColoursOf(Shape shape, double opacity, Place place) =>
+        [Colour(shape.Fill, opacity, place), shape.StrokeThickness > 0 ? Colour(shape.Stroke, opacity, place) : null];
+
+    /// <summary>One piece for each style on each line, without the spaces at its ends.</summary>
+    private void AddText(Place place, TextLayout layout, Thickness padding, VerticalAlignment alignment, Rect bounds, IReadOnlyList<string> families, double opacity)
+    {
+        block++;
+        // Where TextBlock and TextPresenter draw a text that is higher than they are.
+        var top = padding.Top;
+        var free = bounds.Height - padding.Top - padding.Bottom - layout.Height;
+        if (free < 0) top += alignment switch { VerticalAlignment.Center => free / 2, VerticalAlignment.Bottom => free, _ => 0 };
+
+        foreach (var line in layout.TextLines)
+        {
+            foreach (var piece in line.GetTextBounds(line.FirstTextSourceIndex, line.Length).SelectMany(part => part.TextRunBounds))
+            {
+                if (piece.TextRun.Properties is not { } style) continue;
+                var raw = piece.TextRun.Text.ToString();
+                var words = raw.Trim();
+                if (words.Length == 0) continue;
+
+                var start = piece.TextSourceCharacterIndex + raw.Length - raw.TrimStart().Length;
+                var rects = line.GetTextBounds(start, words.Length).Select(part => part.Rectangle).ToList();
+                var area = new Rect(rects.Min(rect => rect.Left), 0, rects.Max(rect => rect.Right) - rects.Min(rect => rect.Left), line.Height).Translate(new Vector(padding.Left, top));
+                if (!place.Shows(area)) continue;
+
+                var (whole, shown) = (place.At(area), place.Clipped(area));
+                Things.Add(new Text(
+                    place.Item, place.Source, whole.Width - shown.Width > 0.5, shown.X, whole.Y, shown.Width, whole.Height, words,
+                    place.At(new Rect(0, top + line.Baseline, 0, 0)).Y, Colour(style.ForegroundBrush, opacity, place) ?? [0, 0, 0, 0], style.FontRenderingEmSize,
+                    (int)style.Typeface.Weight, FamilyOf(style.Typeface.FontFamily.Name, families), style.Typeface.Style != FontStyle.Normal,
+                    style.TextDecorations is { Count: > 0 }, block));
+            }
+            top += line.Height;
+        }
+    }
+
+    /// <summary>The families a text asks for. A character that the font lacks is drawn in another one.</summary>
+    private static List<string> FamiliesOf(TextBlock text)
+    {
+        List<string> names = [text.FontFamily.Name];
+        void Add(InlineCollection? inlines)
+        {
+            foreach (var inline in inlines ?? [])
+            {
+                names.Add(inline.FontFamily.Name);
+                if (inline is Span span) Add(span.Inlines);
+            }
+        }
+        Add(text.Inlines);
+        return names;
+    }
+
+    private static string FamilyOf(string used, IReadOnlyList<string> asked) => asked.Contains(used) ? used : asked[0];
+
+    /// <summary>The brush's colour as channels, or null when it paints nothing.</summary>
+    private double[]? Colour(IBrush? brush, double opacity, Place place)
+    {
+        switch (brush)
+        {
+            case null: return null;
+            case ISolidColorBrush solid:
+                var channels = Channels(solid.Color, solid.Opacity * opacity);
+                return channels[3] > 0 ? channels : null;
+            default:
+                problems.Add($"{place.Source} is painted with a {brush.GetType().Name}, which can't be measured");
+                return null;
+        }
+    }
+
+    private static double[] Channels(Color colour, double opacity) => [colour.R, colour.G, colour.B, colour.A / 255d * opacity];
+
+    private static string SourceOf(Visual visual)
+    {
+        var name = visual is StyledElement { Name: { } own } ? $"#{own}" : "";
+        var owner = visual is StyledElement { TemplatedParent: { } parent } ? $" in {parent.GetType().Name}" : "";
+        return $"{visual.GetType().Name}{name}{owner}";
+    }
+
+    private Rect? ClippedBy(Visual visual, Rect? clip)
+    {
+        if (!visual.ClipToBounds) return clip;
+        var own = new Rect(visual.Bounds.Size).TransformToAABB(visual.TransformToVisual(root) ?? Matrix.Identity);
+        return clip?.Intersect(own) ?? own;
+    }
+
+    private sealed record Place(int? Item, string Source, Matrix Matrix, Rect? Clip)
+    {
+        public Rect At(Rect bounds) => bounds.TransformToAABB(Matrix);
+
+        public Rect Clipped(Rect bounds) => Clip is { } clip ? At(bounds).Intersect(clip) : At(bounds);
+
+        public bool Shows(Rect bounds) => Clipped(bounds) is { Width: > 0, Height: > 0 };
+
+        public bool Cuts(Rect bounds)
+        {
+            var (whole, shown) = (At(bounds), Clipped(bounds));
+            return whole.Width - shown.Width > 0.5 || whole.Height - shown.Height > 0.5;
+        }
+    }
+}

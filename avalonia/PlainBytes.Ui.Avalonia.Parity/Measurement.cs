@@ -1,0 +1,38 @@
+using System.Text.Json.Serialization;
+
+namespace PlainBytes.Ui.Parity;
+
+// The same shape as scripts/parity/measurement.ts, which explains the fields.
+
+/// <summary>What to measure: a gallery sample in a window of this size.</summary>
+internal sealed record Page(string Name, double Width, double Height);
+
+internal sealed record Frame(double X, double Y, double W, double H);
+
+internal sealed record Edge(double Width, double[] Colour);
+
+internal sealed record Shadow(bool Inset, double X, double Y, double Blur, double Spread, double[] Colour);
+
+[JsonPolymorphic(TypeDiscriminatorPropertyName = "kind")]
+[JsonDerivedType(typeof(Box), "box")]
+[JsonDerivedType(typeof(Text), "text")]
+[JsonDerivedType(typeof(Icon), "icon")]
+internal abstract record Thing(int? Item, string Source, bool Cut, double X, double Y, double W, double H);
+
+internal sealed record Box(
+    int? Item, string Source, bool Cut, double X, double Y, double W, double H,
+    double[]? Fill, Edge[] Edges, double[] Radius, Shadow[] Shadows) : Thing(Item, Source, Cut, X, Y, W, H);
+
+internal sealed record Text(
+    int? Item, string Source, bool Cut, double X, double Y, double W, double H,
+    [property: JsonPropertyName("text")] string Words, double Baseline, double[] Colour, double Size, int Weight, string Family,
+    bool Italic, bool Underline, int Block) : Thing(Item, Source, Cut, X, Y, W, H);
+
+internal sealed record Icon(
+    int? Item, string Source, bool Cut, double X, double Y, double W, double H, double[][] Colours) : Thing(Item, Source, Cut, X, Y, W, H);
+
+internal sealed record Item(string Name, int? Parent);
+
+internal sealed record Shot(string State, IReadOnlyList<Frame> Frames, IReadOnlyList<Thing> Things);
+
+internal sealed record Measurement(IReadOnlyList<Item> Items, IReadOnlyList<Shot> Shots, IReadOnlyCollection<string> Problems);
