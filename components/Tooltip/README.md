@@ -3,7 +3,7 @@
 A few words about a control, shown on hover and keyboard focus. `ink` fill, `surface` text in `app-caption`, `radius-s` corners, `shadow-overlay`, no arrow, always one line.
 
 - Put the control and its `pb-tip` in a `pb-tooltip` wrapper. The tip opens below the control, centred, 8px away. `pb-tooltip--top` opens it above, and `pb-tooltip--end` lines it up with the control's right edge, for the last button in a toolbar.
-- It opens 400ms after the pointer arrives and at once on keyboard focus, and stays open while the pointer is on the tip.
+- It opens 400ms after the pointer arrives and at once on keyboard focus, and stays open while the pointer is on the tip. A browser without `@starting-style` opens it at once on hover too.
 - A shortcut goes in a `<kbd>` after the words.
 - `is-open` keeps a tip open and `is-dismissed` keeps it closed.
 

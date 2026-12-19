@@ -25,6 +25,28 @@ test.describe('Tooltip', () => {
     await expect(tip).toBeHidden();
   });
 
+  test('a closed tip adds nothing to scroll to, and still opens after the delay', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 600 });
+    await page.evaluate(() => {
+      const tip = (words: string) => `<span class="pb-tooltip"><button class="pb-iconbtn" aria-label="${words}"></button><span class="pb-tip" aria-hidden="true">${words}</span></span>`;
+      document.body.innerHTML = `<div class="pb-toolbar" style="justify-content:flex-end">${tip('Open in a new window')}</div>
+        <div class="pb-pane__scroll" style="height:118px;overflow:auto"><div style="height:86px"></div><div class="pb-toolbar">${tip('Last row')}</div></div>`;
+    });
+    const sizes = () => page.evaluate(() => [document.documentElement, document.querySelector('.pb-pane__scroll')!].flatMap((el) => [el.scrollWidth - el.clientWidth, el.scrollHeight - el.clientHeight]));
+    expect(await sizes()).toEqual([0, 0, 0, 0]);
+    const tip = page.locator('.pb-tip', { hasText: 'Open in a new window' });
+    await page.getByRole('button', { name: 'Open in a new window' }).hover();
+    expect(await tip.evaluate((el) => {
+      const { display, transitionDelay } = getComputedStyle(el);
+      const [wait] = el.getAnimations();
+      return { display, transitionDelay, waits: wait?.effect?.getTiming().delay };
+    })).toEqual({ display: 'block', transitionDelay: '0.4s', waits: 400 });
+    await expect(tip).toBeVisible();
+    await page.mouse.move(0, 300);
+    await expect(tip).toBeHidden();
+    expect(await sizes()).toEqual([0, 0, 0, 0]);
+  });
+
   test('opens on keyboard focus, Escape closes it, and it opens again after leaving', async ({ page }) => {
     const button = page.getByRole('button', { name: 'Move down' });
     const tip = page.locator('.pb-tip', { hasText: 'Move down' });
