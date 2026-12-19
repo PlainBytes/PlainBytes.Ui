@@ -1,17 +1,21 @@
 using Avalonia;
+using Avalonia.Animation;
+using Avalonia.Automation;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
 using Avalonia.Headless;
+using Avalonia.Input;
 using Avalonia.Layout;
 using Avalonia.LogicalTree;
+using Avalonia.Markup.Xaml;
 using Avalonia.Styling;
 using Avalonia.VisualTree;
 using PlainBytes.Ui.Gallery;
 
-namespace PlainBytes.Ui.Parity;
+namespace PlainBytes.Ui.ParityCheck;
 
-/// <summary>Shows a sample in a window as its preview is shown on a page, and measures it.</summary>
-internal sealed class PageReader
+/// <summary>Shows a sample in a window as its preview is shown on a page, and measures it at rest and in each state.</summary>
+internal sealed class PageReader : IDisposable
 {
     // The padding every preview gives its body.
     private const double Padding = 24;
@@ -22,20 +26,16 @@ internal sealed class PageReader
     private readonly Window window;
     private readonly Control host;
     private readonly List<Control> items;
-    private readonly SortedSet<string> problems = new(StringComparer.Ordinal);
+    private readonly ISet<string> problems;
 
-    private PageReader(Window window, Control host, Control sample)
+    private PageReader(Page page, string theme, ISet<string> problems)
     {
-        this.window = window;
-        this.host = host;
-        items = [.. Samples.Items(sample)];
-    }
-
-    public static Measurement Measure(Page page, string theme)
-    {
-        var sample = Samples.Load(page.Name);
-        var host = new Border { Padding = new Thickness(Padding), VerticalAlignment = VerticalAlignment.Top, Child = sample };
-        var window = new Window
+        this.problems = problems;
+        var sample = page.Fixture is null
+            ? Samples.Load(page.Name)
+            : (Control)AvaloniaXamlLoader.Load(new Uri($"avares://{typeof(PageReader).Assembly.GetName().Name}/Fixtures/{page.Fixture}"));
+        host = new Border { Padding = new Thickness(Padding), VerticalAlignment = VerticalAlignment.Top, Child = sample };
+        window = new Window
         {
             Content = host, Width = page.Width, Height = page.Height + Park,
             RequestedThemeVariant = theme == "dark" ? ThemeVariant.Dark : ThemeVariant.Light,
@@ -44,31 +44,103 @@ internal sealed class PageReader
         window.Bind(TemplatedControl.BackgroundProperty, window.GetResourceObservable("SurfaceBrush"));
         window.Bind(TemplatedControl.ForegroundProperty, window.GetResourceObservable("InkBrush"));
         window.Show();
-        try
-        {
-            if (host.DesiredSize.Height > page.Height) window.Height = host.DesiredSize.Height + Park;
-            return new PageReader(window, host, sample).Read();
-        }
-        finally
-        {
-            window.Close();
-        }
+        if (host.DesiredSize.Height > page.Height) window.Height = host.DesiredSize.Height + Park;
+        items = [.. Samples.Items(sample)];
+        Settle();
     }
 
-    private Measurement Read()
+    public void Dispose() => window.Close();
+
+    public static Measurement Measure(Page page, string theme)
     {
-        List<Shot> shots = [Shoot("at rest")];
-        return new Measurement([.. items.Select(item => new Item(item.Name!, Index(ItemAround(item.GetLogicalParent()))))], shots, problems);
+        var problems = new SortedSet<string>(StringComparer.Ordinal);
+        using var rest = new PageReader(page, theme, problems);
+        List<Shot> shots = [rest.Shoot(null, "at rest")];
+        for (var i = 0; i < rest.items.Count; i++)
+        {
+            if (!rest.items[i].IsEffectivelyEnabled)
+            {
+                using var hovered = new PageReader(page, theme, problems);
+                hovered.window.MouseMove(hovered.CentreOf(hovered.items[i]));
+                shots.Add(hovered.Shoot(i, "hover"));
+            }
+            for (var stop = 0; stop < rest.StopsOf(i).Count; stop++)
+            {
+                // A window of its own for each, because a control may select or open something when it is used.
+                using var used = new PageReader(page, theme, problems);
+                shots.AddRange(used.Use(i, stop));
+            }
+        }
+        return new Measurement([.. rest.items.Select(rest.ItemOf)], shots, rest.LabelsOf(null), problems);
     }
 
-    private Shot Shoot(string state)
+    private Item ItemOf(Control item, int index) => new(
+        item.Name!, Index(ItemAround(item.GetLogicalParent())), item.IsEffectivelyEnabled, StopsOf(index).Count, LabelsOf(index));
+
+    private List<Shot> Use(int item, int index)
+    {
+        var stop = StopsOf(item)[index];
+        var number = index == 0 ? "" : $" {index + 1}";
+        var shots = new List<Shot>();
+
+        window.MouseMove(CentreOf(stop));
+        if (!stop.IsPointerOver) problems.Add($"the pointer can't reach {Name(stop)} in {items[item].Name}");
+        shots.Add(Shoot(item, $"hover{number}"));
+        window.MouseMove(Resting);
+
+        if (!stop.Focus(NavigationMethod.Tab)) problems.Add($"{Name(stop)} in {items[item].Name} does not take the focus");
+        shots.Add(Shoot(item, $"focused{number}"));
+        window.FocusManager?.Focus(null);
+
+        window.MouseMove(CentreOf(stop));
+        window.MouseDown(CentreOf(stop), MouseButton.Left);
+        shots.Add(Shoot(item, $"pressed{number}"));
+        window.MouseMove(Resting);
+        window.MouseUp(Resting, MouseButton.Left);
+        return shots;
+
+        static string Name(Control control) => control.Name ?? control.GetType().Name;
+    }
+
+    private Point Resting => new(window.Width - 1, window.Height - 1);
+
+    private Point CentreOf(Control control) => control.TranslatePoint(new Rect(control.Bounds.Size).Center, window) ?? default;
+
+    /// <summary>What the keyboard stops at in an item, the item itself included, but not in an item inside it.</summary>
+    private List<Control> StopsOf(int item) =>
+        [.. Shown().OfType<Control>().Where(control => control is { Focusable: true, IsEffectivelyEnabled: true, IsEffectivelyVisible: true }
+            && KeyboardNavigation.GetIsTabStop(control) && ItemAround(control) == items[item])];
+
+    private List<string> LabelsOf(int? item) =>
+        [.. Shown().OfType<Control>().Where(control => control.IsEffectivelyVisible && Index(ItemAround(control)) == item)
+            .Select(AutomationProperties.GetName).OfType<string>().Where(name => name.Length > 0)];
+
+    private IEnumerable<Visual> Shown() => Roots().SelectMany(root => root.GetSelfAndVisualDescendants());
+
+    /// <summary>The sample, and the layers over it that hold focus rings and popups.</summary>
+    private IEnumerable<Visual> Roots() =>
+        host.GetVisualAncestors().OfType<VisualLayerManager>().SelectMany(layers => layers.GetVisualChildren())
+            .Where(layer => !layer.IsVisualAncestorOf(host)).Prepend(host);
+
+    private Shot Shoot(int? item, string state)
+    {
+        Settle();
+        var reader = new ThingReader(window, visual => Index(ItemAround(visual)), problems);
+        foreach (var root in Roots()) reader.Read(root);
+        return new Shot(item, state, [.. items.Select(FrameOf)], reader.Things);
+    }
+
+    /// <summary>Finishes the layout, and takes out transitions, so a state shows its end and not its way there.</summary>
+    private void Settle()
     {
         window.CaptureRenderedFrame()?.Dispose();
-        var reader = new ThingReader(window, visual => Index(ItemAround(visual)), problems);
-        reader.Read(host);
-        if (AdornerLayer.GetAdornerLayer(host) is { } adorners) reader.Read(adorners);
-        if (OverlayLayer.GetOverlayLayer(host) is { } overlays) reader.Read(overlays);
-        return new Shot(state, [.. items.Select(FrameOf)], reader.Things);
+        foreach (var visual in Shown())
+        {
+            if (visual is Animatable { Transitions: not null } animated) animated.Transitions = null;
+            // The tooltips a sample opens stay. None opens because the pointer rests on something for a while.
+            if (visual is Control control && ToolTip.GetTip(control) is not null) ToolTip.SetServiceEnabled(control, false);
+        }
+        window.CaptureRenderedFrame()?.Dispose();
     }
 
     private Frame FrameOf(Control item)
@@ -88,7 +160,7 @@ internal sealed class PageReader
             at = at switch
             {
                 Visual visual when visual.GetVisualParent() is AdornerLayer => AdornerLayer.GetAdornedElement(visual),
-                Visual visual when visual.GetVisualParent() is { } parent and not OverlayLayer => parent,
+                Visual visual and not OverlayPopupHost when visual.GetVisualParent() is { } parent => parent,
                 ILogical logical => logical.GetLogicalParent(),
                 _ => null,
             };

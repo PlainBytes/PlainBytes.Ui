@@ -34,25 +34,37 @@ export async function measureWeb(browser: Browser, root: string, page: Page, the
     const content = await tab.evaluate(() => document.documentElement.scrollHeight);
     if (content > page.height + PARK) await tab.setViewportSize({ width: page.width, height: content + PARK });
 
-    const items = await markItems(tab, page.items);
+    const { items, labels } = await markItems(tab, page.items);
     const reader = new Reader(tab, await tab.context().newCDPSession(tab));
-    const shots = [await reader.shot('at rest')];
-    return { items, shots, problems: [...reader.problems] };
+    const shots = [await reader.shot(null, 'at rest')];
+    for (const [i, item] of items.entries()) {
+      if (!item.enabled) shots.push(await reader.hover(i, `[data-parity-item="${i}"]`, 'hover'));
+      for (let stop = 0; stop < item.stops; stop++) shots.push(...(await reader.use(i, stop)));
+    }
+    return { items, shots, labels, problems: [...reader.problems] };
   } finally {
     await tab.close();
   }
 }
 
-/** Numbers the items, so a snapshot can tell them apart. Leaves out those that aren't shown. */
-function markItems(tab: BrowserPage, selector: string): Promise<Item[]> {
+/** Numbers the items and what the keyboard stops at in them, so a snapshot can tell them apart. Leaves out items that aren't shown. */
+function markItems(tab: BrowserPage, selector: string): Promise<{ items: Item[]; labels: string[] }> {
   return tab.evaluate((selector) => {
     const all = [...document.querySelectorAll<HTMLElement>(selector)].filter((e) => e.checkVisibility({ visibilityProperty: true }));
     all.forEach((e, i) => e.setAttribute('data-parity-item', String(i)));
-    return all.map((e) => {
+    const shown = [...document.querySelectorAll<HTMLElement>('body *')].filter((e) => e.checkVisibility({ visibilityProperty: true }));
+    const isOff = (e: Element) => e.matches(':disabled, [aria-disabled="true"]');
+    const inItem = (item: HTMLElement | null) => shown.filter((e) => e.closest('[data-parity-item]') === item);
+    const labelsIn = (item: HTMLElement | null) => inItem(item).flatMap((e) => e.getAttribute('aria-label') || []);
+    const items = all.map((e, i) => {
+      const stops = inItem(e).filter((s) => s.tabIndex >= 0 && !isOff(s));
+      stops.forEach((s, k) => s.setAttribute('data-parity-stop', `${i} ${k}`));
+      const enabled = !isOff(e) && (stops.length > 0 || !inItem(e).some(isOff));
       const parent = e.parentElement?.closest('[data-parity-item]');
       const words = (e.getAttribute('aria-label') ?? e.innerText ?? '').replace(/\s+/g, ' ').trim();
-      return { name: `${e.classList[0] ?? e.localName}${words ? ` "${words.slice(0, 40)}"` : ''}`, parent: parent ? Number(parent.getAttribute('data-parity-item')) : null };
+      return { name: `${e.classList[0] ?? e.localName}${words ? ` "${words.slice(0, 40)}"` : ''}`, parent: parent ? Number(parent.getAttribute('data-parity-item')) : null, enabled, stops: stops.length, labels: labelsIn(e) };
     });
+    return { items, labels: labelsIn(null) };
   }, selector);
 }
 
@@ -116,14 +128,48 @@ class Reader {
     this.cdp = cdp;
   }
 
-  async shot(state: string): Promise<Shot> {
+  async hover(item: number, selector: string, state: string): Promise<Shot> {
+    const box = (await this.tab.locator(selector).boundingBox())!;
+    await this.tab.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+    if (!(await this.tab.locator(selector).evaluate((e) => e.matches(':hover')))) this.problems.add(`the pointer can't reach ${selector}`);
+    return this.shot(item, state);
+  }
+
+  /** The states of one thing the keyboard stops at, with real pointer and focus input. */
+  async use(item: number, stop: number): Promise<Shot[]> {
+    const selector = `[data-parity-stop="${item} ${stop}"]`;
+    const number = stop ? ` ${stop + 1}` : '';
+    const hover = await this.hover(item, selector, `hover${number}`);
+    await this.rest();
+    // The same as arriving with the Tab key, which would stop at everything before it.
+    await this.tab.locator(selector).evaluate((e: HTMLElement) => e.focus({ focusVisible: true } as FocusOptions));
+    const focused = await this.shot(item, `focused${number}`);
+    await this.tab.evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
+
+    await this.hover(item, selector, `hover${number}`);
+    // Pressing a select opens a list that the browser draws, so it is pressed without the pointer's own action.
+    await this.tab.locator(selector).evaluate((e) => e instanceof HTMLSelectElement && e.addEventListener('mousedown', (event) => event.preventDefault(), { once: true }));
+    await this.tab.mouse.down();
+    const pressed = await this.shot(item, `pressed${number}`);
+    await this.rest();
+    await this.tab.mouse.up();
+    await this.tab.evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
+    return [hover, focused, pressed];
+  }
+
+  private async rest(): Promise<void> {
+    const { width, height } = this.tab.viewportSize()!;
+    await this.tab.mouse.move(width - 1, height - 1);
+  }
+
+  async shot(item: number | null, state: string): Promise<Shot> {
     const frames = await this.tab.evaluate(() => [...document.querySelectorAll('[data-parity-item]')]
       .sort((a, b) => Number(a.getAttribute('data-parity-item')) - Number(b.getAttribute('data-parity-item')))
       .map((e) => e.getBoundingClientRect()).map((r) => ({ x: r.x, y: r.y, w: r.width, h: r.height })));
     const fields = await this.tab.evaluate(readFields);
     const snapshot = (await this.cdp.send('DOMSnapshot.captureSnapshot', { computedStyles: [...STYLES] })) as unknown as Snapshot;
     await this.learn(snapshot, fields);
-    return { state, frames, things: this.things(snapshot, fields) };
+    return { item, state, frames, things: this.things(snapshot, fields) };
   }
 
   /** Looks up every colour and font of a snapshot in one go, because only the page can resolve them. */
@@ -252,7 +298,19 @@ class Reader {
       if (style.filter !== 'none') this.problems.add(`${source} has a filter, which can't be measured`);
 
       const fill = this.colour(style['background-color'], opacity);
+      if (style['clip-path'].startsWith('polygon(')) {
+        things.push({ kind: 'icon', ...common, ...rect, cut: isCut(rect), colours: fill[3] ? [fill] : [] });
+        return;
+      }
       const edges = SIDES.map((s): Edge => ({ width: Number.parseFloat(style[`border-${s}-width`]), colour: this.colour(style[`border-${s}-color`], opacity) }));
+      const turn = /^matrix\(([^)]*)\)$/.exec(style.transform)?.[1].split(',').map(Number);
+      if (turn && Math.abs(turn[1]) > 1e-6) {
+        // Not a box any more, so it counts as an icon, as large as what it paints.
+        const painted = turned(rect, { w: Number.parseFloat(style.width), h: Number.parseFloat(style.height) }, turn, fill[3] ? null : edges);
+        const colours = distinct([fill, ...edges.filter((e) => e.width > 0).map((e) => e.colour)].filter((c) => c[3] > 0));
+        if (painted && colours.length) things.push({ kind: 'icon', ...common, ...painted, cut: isCut(painted), colours });
+        return;
+      }
       const radius = CORNERS.map((c) => corner(style[`border-${c}-radius`], rect));
       const shadows = this.shadows(style['box-shadow'], opacity);
       things.push({ kind: 'box', ...common, ...rect, cut: isCut(rect), fill: fill[3] ? fill : null, edges, radius, shadows });
@@ -272,7 +330,7 @@ class Reader {
         const out = ring + Number.parseFloat(style['outline-offset']);
         const ringRect = grow(rect, out);
         const edge = { width: ring, colour: this.colour(style['outline-color'], opacity) };
-        things.push({ kind: 'box', ...common, ...ringRect, source: `${source} outline`, cut: isCut(ringRect), fill: null, edges: [edge, edge, edge, edge], radius: radius.map((r) => (r ? r + out : 0)), shadows: [] });
+        things.push({ kind: 'box', ...common, ...ringRect, source: `${source} outline`, cut: isCut(ringRect), ring: true, fill: null, edges: [edge, edge, edge, edge], radius: radius.map((r) => (r ? r + out : 0)), shadows: [] });
       }
     });
     return things;
@@ -334,6 +392,22 @@ function chainOpacity(from: number, to: number, parents: number[], styles: Map<n
   let opacity = 1;
   for (let m = from; m !== to; m = parents[m]) opacity *= Number(styles.get(m)?.opacity ?? 1);
   return opacity;
+}
+
+/** The rectangle around a rotated box, or around its edges alone. The box turns about the middle of where it was seen. */
+function turned(seen: Rect, box: { w: number; h: number }, [a, b, c, d]: number[], edges: Edge[] | null): Rect | null {
+  const parts: Rect[] = edges
+    ? [
+        { x: 0, y: 0, w: box.w, h: edges[0].width }, { x: box.w - edges[1].width, y: 0, w: edges[1].width, h: box.h },
+        { x: 0, y: box.h - edges[2].width, w: box.w, h: edges[2].width }, { x: 0, y: 0, w: edges[3].width, h: box.h },
+      ].filter((r) => r.w > 0 && r.h > 0)
+    : [{ x: 0, y: 0, ...box }];
+  if (!parts.length) return null;
+  const middle = { x: seen.x + seen.w / 2, y: seen.y + seen.h / 2 };
+  const corners = parts.flatMap((r) => [[r.x, r.y], [r.x + r.w, r.y], [r.x, r.y + r.h], [r.x + r.w, r.y + r.h]]).map(([x, y]) => [x - box.w / 2, y - box.h / 2])
+    .map(([x, y]) => [middle.x + a * x + c * y, middle.y + b * x + d * y]);
+  const [left, top] = [0, 1].map((i) => Math.min(...corners.map((p) => p[i])));
+  return { x: left, y: top, w: Math.max(...corners.map((p) => p[0])) - left, h: Math.max(...corners.map((p) => p[1])) - top };
 }
 
 function corner(css: string, rect: Rect): number {

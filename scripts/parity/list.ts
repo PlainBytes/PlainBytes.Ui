@@ -8,8 +8,8 @@ export type Status = (typeof STATUSES)[number];
 /** A variant or state that one or both sides have, but don't show in the preview or a sample. */
 export type NotShown = { web?: string; avalonia?: string; reason: string };
 
-/** One difference that is allowed, with the values it has. Without a theme or a state it is allowed in all of them. */
-export type Accepted = { item: string; property: string; web: string; avalonia: string; theme?: string; state?: string; reason: string };
+/** One difference that is allowed, with the values it has. Without an item, a theme or a state it is allowed in all of them. */
+export type Accepted = { property: string; web: string; avalonia: string; item?: string; theme?: string; state?: string; reason: string };
 
 export type Entry = {
   status: Status;
@@ -34,7 +34,7 @@ const FIELDS: Record<string, (value: unknown) => boolean> = {
   theme: (v) => filled(v) || (Array.isArray(v) && v.length > 0 && v.every(filled)),
   items: filled,
   notShown: (v) => Array.isArray(v) && v.every((x) => (filled(x.web) || filled(x.avalonia)) && only(x, ['web', 'avalonia', 'reason'])),
-  accepted: (v) => Array.isArray(v) && v.every((x) => ['item', 'property', 'web', 'avalonia'].every((k) => filled(x[k])) && only(x, ['item', 'property', 'web', 'avalonia', 'theme', 'state', 'reason'])),
+  accepted: (v) => Array.isArray(v) && v.every((x) => ['property', 'web', 'avalonia'].every((k) => filled(x[k])) && only(x, ['item', 'property', 'web', 'avalonia', 'theme', 'state', 'reason'])),
 };
 
 function filled(value: unknown): value is string {

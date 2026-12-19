@@ -1,0 +1,35 @@
+<!doctype html>
+<!-- The same look as parts.axaml, made of other parts. The self-check changes it to prove that each change is found. -->
+<html><head><meta charset="utf-8"><title>Parts</title>
+<style>
+.fx { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; }
+.fx-panel { width: 300px; border-bottom: 1px solid var(--line); background: var(--surface-sunken); padding: 8px 12px; display: flex; gap: 8px; align-items: center; }
+.fx .fx-nested { border-radius: 4px; }
+.fx-note::before { content: ""; display: inline-block; width: 8px; height: 8px; border-radius: 2px; background: var(--indigo); margin-right: 6px; vertical-align: middle; }
+.fx-note, .fx-words { font: 400 14px/20px var(--font-sans); }
+.fx-words { width: 260px; margin: 0; }
+.fx-input { width: 200px; height: 32px; padding: 5px 10px; border: 1px solid var(--line-strong); border-radius: 4px; background: var(--surface); color: var(--ink); font: 400 14px/20px var(--font-sans); }
+.fx-input:hover { border-color: var(--ink-muted); }
+.fx .fx-input:focus-visible { outline: none; }
+.fx-input[aria-invalid="true"] { border-color: var(--signal-fail); }
+.fx-tick { display: block; position: relative; width: 16px; height: 16px; border: 1px solid var(--indigo); border-radius: 2px; background: var(--indigo); }
+.fx-tick::after { content: ""; position: absolute; left: 3px; top: 3px; width: 8px; height: 4px; border: 2px solid var(--on-indigo); border-top: 0; border-right: 0; transform: rotate(-45deg); }
+.fx-shape { width: 24px; height: 24px; display: block; }
+.fx-chip { display: flex; align-items: center; height: 32px; padding: 0 12px; border-radius: 6px; background: var(--surface-raised); box-shadow: inset 0 0 0 1px var(--line-strong), var(--shadow-overlay); font: 600 13px/1 var(--font-sans); }
+.fx-anchor { position: relative; height: 80px; }
+.fx-popup { position: absolute; left: 0; top: 0; width: 160px; height: 60px; padding: 4px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface-raised); box-shadow: var(--shadow-overlay); }
+.fx-row { height: 32px; padding: 0 10px; border-radius: 4px; background: var(--surface-hover); font: 400 14px/32px var(--font-sans); }
+</style></head>
+<body class="pb pb-app" style="margin:0;padding:24px">
+<div class="fx" aria-label="Parts">
+  <div class="fx-panel fx-item"><button class="pb-btn pb-btn--m pb-btn--secondary fx-nested fx-item">Nested</button><button class="pb-iconbtn fx-item" aria-label="Disabled" disabled><svg class="pb-icon" viewBox="0 0 24 24"><path d="M4 4h16v16H4z"/></svg></button></div>
+  <span class="fx-note fx-item">With a mark</span>
+  <p class="fx-words fx-item">Delete <strong>one-page checkout</strong> and <span style="color:var(--indigo)">its branch</span>, which can't be undone.</p>
+  <input class="fx-input fx-item" value="OAuth support" aria-invalid="true">
+  <span class="fx-tick fx-item"></span>
+  <svg class="fx-shape fx-item" viewBox="0 0 24 24"><path fill="var(--indigo)" d="M2 2h8v8H2z"/><path fill="none" stroke="var(--magenta)" stroke-width="2" d="M4 18h16"/></svg>
+  <svg class="fx-shape fx-item" viewBox="0 0 24 24" style="color:var(--indigo)"><path fill="currentColor" d="M2 2h20v20H2z"/></svg>
+  <div class="fx-chip fx-item">Chip</div>
+  <div class="fx-anchor"><div class="fx-popup fx-item"><div class="fx-row fx-item">Open</div></div></div>
+</div>
+</body></html>

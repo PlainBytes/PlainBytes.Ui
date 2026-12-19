@@ -1,7 +1,7 @@
 using System.Text.Encodings.Web;
 using System.Text.Json;
 using Avalonia.Headless;
-using PlainBytes.Ui.Parity;
+using PlainBytes.Ui.ParityCheck;
 
 // Called by scripts/parity.ts: reads the pages to measure from one file, and writes the measurements to another.
 if (args is not [var input, var output])

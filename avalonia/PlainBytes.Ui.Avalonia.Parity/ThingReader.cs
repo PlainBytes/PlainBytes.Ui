@@ -8,8 +8,9 @@ using Avalonia.Layout;
 using Avalonia.Media;
 using Avalonia.Media.TextFormatting;
 using Avalonia.VisualTree;
+using PlainBytes.Ui.Gallery;
 
-namespace PlainBytes.Ui.Parity;
+namespace PlainBytes.Ui.ParityCheck;
 
 /// <summary>Walks what a window paints, and lists every box, text and icon with its place and colours.</summary>
 internal sealed class ThingReader(Visual root, Func<Visual, int?> itemOf, ISet<string> problems)
@@ -61,10 +62,16 @@ internal sealed class ThingReader(Visual root, Func<Visual, int?> itemOf, ISet<s
     private bool Read(Visual visual, Place place, double opacity)
     {
         var bounds = new Rect(visual.Bounds.Size);
+        if (visual is Control drawing && Parity.GetIsDrawing(drawing))
+        {
+            AddIcon(place, [bounds], [Colour(TextElement.GetForeground(drawing), opacity, place)], drawing: true);
+            return false;
+        }
+
         switch (visual)
         {
             case PathIcon icon:
-                AddIcon(place, bounds, [Colour(icon.Foreground, opacity, place)]);
+                AddIcon(place, [bounds], [Colour(icon.Foreground, opacity, place)]);
                 return false;
             case Rectangle shape:
                 AddBox(place, bounds, shape.Fill, shape.Stroke, new Thickness(shape.StrokeThickness), new CornerRadius(shape.RadiusX), default, opacity);
@@ -80,7 +87,7 @@ internal sealed class ThingReader(Visual root, Func<Visual, int?> itemOf, ISet<s
         var method = visual.GetType().GetMethod(nameof(Visual.Render), [typeof(DrawingContext)])!.DeclaringType!;
         if (!Readable.Contains(method))
         {
-            problems.Add($"{place.Source} draws itself, so its parts can't be measured");
+            problems.Add($"{place.Source} draws itself, so its parts can't be measured. Set Parity.IsDrawing on it in the sample to compare its size and foreground instead");
             return false;
         }
 
@@ -96,7 +103,7 @@ internal sealed class ThingReader(Visual root, Func<Visual, int?> itemOf, ISet<s
                 AddBox(place, bounds, panel.Background, null, default, default, default, opacity);
                 // Nothing but shapes: one drawing made of several paths, like an svg element, and as large as its panel.
                 if (panel.Children.Count == 0 || !panel.Children.All(child => child is Shape and not (Rectangle or Ellipse))) break;
-                AddIcon(place, bounds, [.. panel.Children.Cast<Shape>().Where(shape => shape.IsVisible).SelectMany(shape => ColoursOf(shape, opacity * shape.Opacity, place))]);
+                AddIcon(place, [bounds], [.. panel.Children.Cast<Shape>().Where(shape => shape.IsVisible).SelectMany(shape => ColoursOf(shape, opacity * shape.Opacity, place))]);
                 return false;
             case TextBlock text:
                 AddText(place, text.TextLayout, text.Padding, text.VerticalAlignment, text.Bounds, FamiliesOf(text), opacity);
@@ -113,30 +120,43 @@ internal sealed class ThingReader(Visual root, Func<Visual, int?> itemOf, ISet<s
         if (bounds.Width <= 0 || bounds.Height <= 0 || !place.Shows(bounds)) return;
         var paint = Colour(fill, opacity, place);
         var line = thickness == default ? null : Colour(edge, opacity, place);
+        if (place.IsRotated)
+        {
+            // Not a box any more, so it counts as an icon, as large as what it paints.
+            Rect[] sides =
+            [
+                new(0, 0, bounds.Width, thickness.Top), new(bounds.Width - thickness.Right, 0, thickness.Right, bounds.Height),
+                new(0, bounds.Height - thickness.Bottom, bounds.Width, thickness.Bottom), new(0, 0, thickness.Left, bounds.Height),
+            ];
+            Rect[] painted = paint is not null ? [bounds] : line is not null ? [.. sides.Where(side => side is { Width: > 0, Height: > 0 })] : [];
+            if (painted.Length > 0) AddIcon(place, painted, [paint, line]);
+            return;
+        }
+
         Edge Side(double width) => new(line is null ? 0 : width, line ?? [0, 0, 0, 0]);
         var rect = place.At(bounds);
-        var painted = new Box(
+        var box = new Box(
             place.Item, place.Source, place.Cuts(bounds), rect.X, rect.Y, rect.Width, rect.Height, paint,
             line is null ? NoEdges : [Side(thickness.Top), Side(thickness.Right), Side(thickness.Bottom), Side(thickness.Left)],
             [radius.TopLeft, radius.TopRight, radius.BottomRight, radius.BottomLeft],
             [.. Enumerable.Range(0, shadows.Count).Select(i => shadows[i]).Select(shadow => new Shadow(
                 shadow.IsInset, shadow.OffsetX, shadow.OffsetY, shadow.Blur, shadow.Spread, Channels(shadow.Color, opacity)))]);
-        if (paint is not null || line is not null || painted.Shadows.Length > 0) Things.Add(painted);
+        if (paint is not null || line is not null || box.Shadows.Length > 0) Things.Add(box);
     }
 
-    private void AddIcon(Place place, Rect bounds, double[]?[] colours)
+    private void AddIcon(Place place, IReadOnlyList<Rect> parts, double[]?[] colours, bool drawing = false)
     {
-        if (!place.Shows(bounds)) return;
-        var rect = place.At(bounds);
+        if (!parts.Any(place.Shows)) return;
+        var rect = parts.Select(place.At).Aggregate((all, part) => all.Union(part));
         double[][] painted = [.. colours.OfType<double[]>().DistinctBy(colour => string.Join(' ', colour))];
-        Things.Add(new Icon(place.Item, place.Source, place.Cuts(bounds), rect.X, rect.Y, rect.Width, rect.Height, painted));
+        Things.Add(new Icon(place.Item, place.Source, parts.Any(place.Cuts), rect.X, rect.Y, rect.Width, rect.Height, painted, drawing));
     }
 
     /// <summary>A path on its own is as large as what it paints, its stroke included.</summary>
     private void AddShape(Place place, Shape shape, double opacity)
     {
         var pen = new Pen(shape.Stroke, shape.Stroke is null ? 0 : shape.StrokeThickness, null, shape.StrokeLineCap, shape.StrokeJoin, shape.StrokeMiterLimit);
-        if (shape.RenderedGeometry?.GetRenderBounds(pen) is { Width: > 0, Height: > 0 } bounds) AddIcon(place, bounds, ColoursOf(shape, opacity, place));
+        if (shape.RenderedGeometry?.GetRenderBounds(pen) is { Width: > 0, Height: > 0 } bounds) AddIcon(place, [bounds], ColoursOf(shape, opacity, place));
     }
 
     private double[]?[] ColoursOf(Shape shape, double opacity, Place place) =>
@@ -227,6 +247,8 @@ internal sealed class ThingReader(Visual root, Func<Visual, int?> itemOf, ISet<s
 
     private sealed record Place(int? Item, string Source, Matrix Matrix, Rect? Clip)
     {
+        public bool IsRotated => Math.Abs(Matrix.M12) > 1e-6 || Math.Abs(Matrix.M21) > 1e-6;
+
         public Rect At(Rect bounds) => bounds.TransformToAABB(Matrix);
 
         public Rect Clipped(Rect bounds) => Clip is { } clip ? At(bounds).Intersect(clip) : At(bounds);

@@ -36,16 +36,39 @@ export function compare(where: Where, web: Measurement, avalonia: Measurement): 
     const other = avalonia.items[i].parent;
     return item.parent === other ? [] : [{ ...where, state: 'at rest', item: names[i], property: 'place', web: `in ${nameOf(item.parent)}`, avalonia: `in ${nameOf(other)}` }];
   });
+  const add = (item: number | null, property: string, web: string, avalonia: string) => differences.push({ ...where, state: 'at rest', item: nameOf(item), property, web, avalonia });
+  web.items.forEach((item, i) => {
+    const other = avalonia.items[i];
+    if (item.enabled !== other.enabled) add(i, 'enabled', item.enabled ? 'yes' : 'no', other.enabled ? 'yes' : 'no');
+    if (item.stops !== other.stops) add(i, 'number of keyboard stops', String(item.stops), String(other.stops));
+  });
+  // Only names the web gives itself. Elsewhere the text is the name, and that is compared as text.
+  for (const [item, labels, others] of [[null, web.labels, avalonia.labels] as const, ...web.items.map((item, i) => [i, item.labels, avalonia.items[i].labels] as const)]) {
+    for (const label of labels) if (!others.includes(label)) add(item, 'accessible name', `"${label}"`, others.map((l) => `"${l}"`).join(', ') || 'none');
+  }
   // A part in another place has nothing to be measured from.
-  if (differences.length) return [...problems, ...differences];
-  web.shots.forEach((shot, i) => differences.push(...new ShotComparison(where, nameOf, web.items.map((item) => item.parent), shot, avalonia.shots[i]).differences()));
+  if (differences.some((d) => d.property === 'place')) return [...problems, ...differences];
+  const parents = web.items.map((item) => item.parent);
+  const atRest = new Set<string>();
+  for (const shot of web.shots) {
+    // A state that one side lacks is an item that can't take focus or isn't enabled there, which is reported above.
+    const other = avalonia.shots.find((s) => s.item === shot.item && s.state === shot.state);
+    if (!other) continue;
+    for (const d of new ShotComparison(where, nameOf, parents, shot, other).differences()) {
+      const key = [d.item, d.property, d.web, d.avalonia].join('\n');
+      if (shot.item === null) atRest.add(key);
+      // Said once, not again for every state.
+      else if (atRest.has(key)) continue;
+      differences.push(d);
+    }
+  }
   return [...problems, ...differences];
 }
 
 /** Takes out the differences that the list accepts, and adds one for each that no longer occurs. */
 export function accept(differences: Difference[], accepted: Accepted[]): { left: Difference[]; unused: Accepted[] } {
-  const isAccepted = (d: Difference, a: Accepted) => d.item === a.item && d.property === a.property && d.web === a.web && d.avalonia === a.avalonia
-    && (!a.theme || a.theme === d.theme) && (!a.state || a.state === d.state);
+  const isAccepted = (d: Difference, a: Accepted) => d.property === a.property && d.web === a.web && d.avalonia === a.avalonia
+    && (!a.item || a.item === d.item) && (!a.theme || a.theme === d.theme) && (!a.state || a.state === d.state);
   return {
     left: differences.filter((d) => !accepted.some((a) => isAccepted(d, a))),
     unused: accepted.filter((a) => !differences.some((d) => isAccepted(d, a))),
@@ -60,8 +83,8 @@ type Part = Pair<Rect> & {
   /** The item it is. */
   frame?: number;
   kind: 'item' | Thing['kind'];
-  /** The font size of a text. */
-  size?: number;
+  /** The font sizes of a text. */
+  size?: Pair<number>;
 };
 
 /** The space on one side of a part, to the part there or else to the edge of what is around it. */
@@ -75,6 +98,8 @@ class ShotComparison {
   private readonly nameOf: (item: number | null) => string;
   private readonly web: Shot;
   private readonly avalonia: Shot;
+  /** The items in the shot: every one at rest, and else the one it is about, with those inside it. */
+  private readonly items: number[];
   private readonly parts: Part[] = [];
   private readonly page: Part;
   private containers = new Map<Part, Part>();
@@ -88,11 +113,13 @@ class ShotComparison {
     this.web = web;
     this.avalonia = avalonia;
     this.page = { kind: 'item', name: 'page', item: null, web: PAGE, avalonia: PAGE };
-    web.frames.forEach((frame, i) => this.parts.push({ kind: 'item', name: '', item: parents[i], frame: i, web: frame, avalonia: avalonia.frames[i] }));
+    const isShown = (i: number | null): boolean => i !== null && (i === web.item || isShown(parents[i]));
+    this.items = web.frames.flatMap((_, i) => (web.item === null || isShown(i) ? [i] : []));
+    for (const i of this.items) this.parts.push({ kind: 'item', name: '', item: i === web.item ? null : parents[i], frame: i, web: web.frames[i], avalonia: avalonia.frames[i] });
   }
 
   differences(): Difference[] {
-    for (const item of [null, ...this.web.frames.keys()]) this.compareThings(item);
+    for (const item of this.web.item === null ? [null, ...this.items] : this.items) this.compareThings(item);
     this.containers = new Map(this.parts.map((part) => [part, this.containerOf(part)]));
     for (const part of this.parts) this.comparePlace(part);
     return this.found;
@@ -110,10 +137,12 @@ class ShotComparison {
       const { pairs, extra } = pair(web.filter((t) => t.kind === kind), avalonia.filter((t) => t.kind === kind), origin);
       for (const t of extra.web) this.add(item, `an extra ${summary(t)}`, t.source, 'missing');
       for (const t of extra.avalonia) this.add(item, `an extra ${summary(t)}`, 'missing', t.source);
-      pairs.forEach((p, i) => {
-        const name = p.web.kind === 'text' ? `text "${p.web.text}"` : pairs.length > 1 ? `${kind} ${i + 1}` : kind;
+      const numbered = pairs.filter((p) => !(p.web.kind === 'box' && p.web.ring));
+      pairs.forEach((p) => {
+        const ring = p.web.kind === 'box' && p.web.ring;
+        const name = ring ? 'focus ring' : p.web.kind === 'text' ? `text "${p.web.text}"` : numbered.length > 1 ? `${kind} ${numbered.indexOf(p) + 1}` : kind;
         this.compareLook(item, name, p);
-        this.parts.push({ kind, name, item, size: p.web.kind === 'text' ? p.web.size : undefined, web: extent(p.web), avalonia: extent(p.avalonia) });
+        this.parts.push({ kind, name, item, size: p.web.kind === 'text' && p.avalonia.kind === 'text' ? { web: p.web.size, avalonia: p.avalonia.size } : undefined, web: extent(p.web), avalonia: extent(p.avalonia) });
       });
     }
   }
@@ -144,7 +173,8 @@ class ShotComparison {
       flag('underline', web.underline, avalonia.underline);
       check('width', Math.abs(web.w - avalonia.w) < SIZE, { web: size(web.w), avalonia: size(avalonia.w) });
     } else if (web.kind === 'icon' && avalonia.kind === 'icon') {
-      const same = web.colours.every((c) => avalonia.colours.some((d) => sameColour(c, d))) && avalonia.colours.every((c) => web.colours.some((d) => sameColour(c, d)));
+      // What a drawing does with its colour is its own business, such as a paler track.
+      const same = avalonia.drawing ? !web.colours.length || avalonia.colours.some((c) => web.colours.some((d) => sameColour(c, d))) : web.colours.every((c) => avalonia.colours.some((d) => sameColour(c, d))) && avalonia.colours.every((c) => web.colours.some((d) => sameColour(c, d)));
       check('colour', same, { web: web.colours.map(colourName).join(' and ') || 'none', avalonia: avalonia.colours.map(colourName).join(' and ') || 'none' });
     }
   }
@@ -164,12 +194,15 @@ class ShotComparison {
       say('height', { web: part.web.h, avalonia: part.avalonia.h });
       say('width', { web: part.web.w, avalonia: part.avalonia.w });
     }
+    // Where an item is on the page is compared at rest.
+    if (this.web.item !== null && part.frame === this.web.item) return;
     for (const space of this.spaces(part, container, 'x', 'w')) say(space.before ? 'space on the left' : 'space on the right', space);
     const vertical = this.spaces(part, container, 'y', 'h');
-    if (part.kind !== 'text') for (const space of vertical) say(space.before ? 'space above' : 'space below', space);
-    else {
+    if (part.kind !== 'text') {
+      for (const space of vertical) say(space.before ? 'space above' : 'space below', space);
+    } else {
       const above = this.side(part, container, 'y', 'h', true);
-      say('baseline', { web: above.web + ABOVE * part.size!, avalonia: above.avalonia + ABOVE * part.size! });
+      say('baseline', { web: above.web + ABOVE * part.size!.web, avalonia: above.avalonia + ABOVE * part.size!.avalonia });
     }
   }
 
@@ -243,7 +276,7 @@ function joinBoxes(boxes: Box[]): Box[] {
     if (i < 0) joined.push(box);
     else joined[i] = { ...joined[i], fill: over(box.fill, joined[i].fill), edges: hasEdge(box) ? box.edges : joined[i].edges, shadows: [...joined[i].shadows, ...box.shadows], cut: joined[i].cut || box.cut };
   }
-  return joined.filter((b) => b.fill || hasEdge(b) || b.shadows.length);
+  return joined.map(withoutHiddenEdge).filter((b) => b.fill || hasEdge(b) || b.shadows.length);
 }
 
 const hasEdge = (box: Box) => box.edges.some(isDrawn);
@@ -261,6 +294,11 @@ function withInsetEdge(box: Box): Box {
   if (!ring || hasEdge(box)) return box;
   const edge = { width: ring.spread, colour: ring.colour };
   return { ...box, edges: [edge, edge, edge, edge], shadows: box.shadows.filter((s) => s !== ring) };
+}
+
+/** An edge in the colour of the fill under it can't be seen. */
+function withoutHiddenEdge(box: Box): Box {
+  return { ...box, edges: box.edges.map((e) => (box.fill?.[3] === 1 && sameColour(e.colour, box.fill) ? { ...e, width: 0 } : e)) };
 }
 
 /** Turns an edge that isn't the same all around into lines, because the other side may draw a line of its own. A box has one edge, or none, after this. */

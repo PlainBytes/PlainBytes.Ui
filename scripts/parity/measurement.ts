@@ -21,7 +21,11 @@ type Common = Rect & {
 };
 
 /** A filled or outlined rectangle. Edges and corners go clockwise, edges from the top and corners from the top left. */
-export type Box = Common & { kind: 'box'; fill: Rgba | null; edges: Edge[]; radius: number[]; shadows: Shadow[] };
+export type Box = Common & { 
+  kind: 'box'; fill: Rgba | null; edges: Edge[]; radius: number[]; shadows: Shadow[];
+  /** The outline that the CSS draws around what has the focus. Only for messages. */
+  ring?: boolean;
+};
 
 /** Text of one style on one line, without the spaces around it. Its y and h are not comparable, so use the baseline. */
 export type Text = Common & {
@@ -31,21 +35,35 @@ export type Text = Common & {
 };
 
 /** An icon: its box and the colours in it, never its shape. */
-export type Icon = Common & { kind: 'icon'; colours: Rgba[] };
+export type Icon = Common & {
+  kind: 'icon'; colours: Rgba[];
+  /** A control that draws itself, so only the colour it was given is known. */
+  drawing?: boolean;
+};
 
 export type Thing = Box | Text | Icon;
 
-export type Item = { name: string; parent: number | null };
+export type Item = {
+  name: string;
+  parent: number | null;
+  enabled: boolean;
+  /** How many things in it the keyboard stops at, itself included. */
+  stops: number;
+  /** The accessible names set on it and in it. */
+  labels: string[];
+};
 
-/** Everything that is painted in one state, with where each item is. */
-export type Shot = { state: string; frames: Rect[]; things: Thing[] };
+/** Everything that is painted in one state, with where each item is. At rest it is about the page, and else about one item. */
+export type Shot = { item: number | null; state: string; frames: Rect[]; things: Thing[] };
 
 export type Measurement = {
   items: Item[];
   shots: Shot[];
+  /** The accessible names outside the items. */
+  labels: string[];
   /** What the side paints in a way that can't be measured. */
   problems: string[];
 };
 
-/** What to measure: a preview or a fixture, on a page of this size. */
-export type Page = { name: string; html: string; items: string; width: number; height: number };
+/** What to measure: a preview and its sample, or a pair of fixtures, on a page of this size. */
+export type Page = { fixture?: string; name: string; html: string; items: string; width: number; height: number };

@@ -1,11 +1,11 @@
 using System.Text.Json.Serialization;
 
-namespace PlainBytes.Ui.Parity;
+namespace PlainBytes.Ui.ParityCheck;
 
 // The same shape as scripts/parity/measurement.ts, which explains the fields.
 
-/// <summary>What to measure: a gallery sample in a window of this size.</summary>
-internal sealed record Page(string Name, double Width, double Height);
+/// <summary>What to measure in a window of this size: a gallery sample, or one of the fixtures of the self-check.</summary>
+internal sealed record Page(string Name, double Width, double Height, string? Fixture);
 
 internal sealed record Frame(double X, double Y, double W, double H);
 
@@ -29,10 +29,10 @@ internal sealed record Text(
     bool Italic, bool Underline, int Block) : Thing(Item, Source, Cut, X, Y, W, H);
 
 internal sealed record Icon(
-    int? Item, string Source, bool Cut, double X, double Y, double W, double H, double[][] Colours) : Thing(Item, Source, Cut, X, Y, W, H);
+    int? Item, string Source, bool Cut, double X, double Y, double W, double H, double[][] Colours, bool Drawing) : Thing(Item, Source, Cut, X, Y, W, H);
 
-internal sealed record Item(string Name, int? Parent);
+internal sealed record Item(string Name, int? Parent, bool Enabled, int Stops, IReadOnlyList<string> Labels);
 
-internal sealed record Shot(string State, IReadOnlyList<Frame> Frames, IReadOnlyList<Thing> Things);
+internal sealed record Shot(int? Item, string State, IReadOnlyList<Frame> Frames, IReadOnlyList<Thing> Things);
 
-internal sealed record Measurement(IReadOnlyList<Item> Items, IReadOnlyList<Shot> Shots, IReadOnlyCollection<string> Problems);
+internal sealed record Measurement(IReadOnlyList<Item> Items, IReadOnlyList<Shot> Shots, IReadOnlyList<string> Labels, IReadOnlyCollection<string> Problems);

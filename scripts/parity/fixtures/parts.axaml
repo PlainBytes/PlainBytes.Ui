@@ -1,0 +1,63 @@
+<!-- The same look as parts.html, made of other parts. -->
+<StackPanel xmlns="https://github.com/avaloniaui"
+            xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+            xmlns:gallery="using:PlainBytes.Ui.Gallery"
+            Spacing="12"
+            AutomationProperties.Name="Parts">
+    <!-- The line is a part of its own instead of an edge. -->
+    <DockPanel x:Name="Panel" Width="300" HorizontalAlignment="Left" Background="{DynamicResource SurfaceSunkenBrush}">
+        <Border DockPanel.Dock="Bottom" Height="1" Background="{DynamicResource LineBrush}" />
+        <StackPanel Orientation="Horizontal" Spacing="8" Margin="12,8">
+            <Button x:Name="Nested" CornerRadius="4">Nested</Button>
+            <Button x:Name="Disabled" Classes="icon" IsEnabled="False" AutomationProperties.Name="Disabled">
+                <PathIcon Data="M0 0M24 24M4 4H20V20H4Z" />
+            </Button>
+        </StackPanel>
+    </DockPanel>
+    <StackPanel x:Name="Note" Orientation="Horizontal" Spacing="6" HorizontalAlignment="Left">
+        <Border Width="8" Height="8" CornerRadius="2" Background="{DynamicResource IndigoBrush}" />
+        <TextBlock FontSize="14" LineHeight="20">With a mark</TextBlock>
+    </StackPanel>
+    <TextBlock x:Name="Words" Width="260" HorizontalAlignment="Left" FontSize="14" LineHeight="20" TextWrapping="Wrap"><Run Text="Delete " /><Bold>one-page checkout</Bold><Run Text=" and " /><Run Foreground="{DynamicResource IndigoBrush}" Text="its branch" /><Run Text=", which can't be undone." /></TextBlock>
+    <TextBox x:Name="Input" Width="200" Height="32" HorizontalAlignment="Left" FontSize="14" LineHeight="20" ClipToBounds="False" Foreground="{DynamicResource InkBrush}" Text="OAuth support">
+        <TextBox.Template>
+            <ControlTemplate TargetType="TextBox">
+                <Border x:Name="Edge" Padding="10,5" CornerRadius="4" BorderThickness="1"
+                        Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource SignalFailBrush}">
+                    <TextPresenter x:Name="PART_TextPresenter" Text="{TemplateBinding Text, Mode=TwoWay}" LineHeight="{TemplateBinding LineHeight}" VerticalAlignment="Center" />
+                </Border>
+            </ControlTemplate>
+        </TextBox.Template>
+    </TextBox>
+    <!-- A path with a stroke instead of two turned edges. -->
+    <Panel x:Name="Tick" Width="16" Height="16" HorizontalAlignment="Left">
+        <Border CornerRadius="2" Background="{DynamicResource IndigoBrush}" />
+        <Path Stroke="{DynamicResource OnIndigoBrush}" StrokeThickness="2" Data="M4.46 6.71L6.59 8.83L11.54 3.88" HorizontalAlignment="Left" VerticalAlignment="Top" />
+    </Panel>
+    <Viewbox x:Name="Shape" Width="24" Height="24" HorizontalAlignment="Left">
+        <Canvas Width="48" Height="48">
+            <Path Fill="{DynamicResource IndigoBrush}" Data="M4 4H20V20H4Z" />
+            <Path Stroke="{DynamicResource MagentaBrush}" StrokeThickness="4" Data="M8 36H40" />
+        </Canvas>
+    </Viewbox>
+    <!-- Draws itself. -->
+    <TickBar x:Name="Drawing" Width="24" Height="24" HorizontalAlignment="Left"
+             gallery:Parity.IsDrawing="True" TextElement.Foreground="{DynamicResource IndigoBrush}" />
+    <Border x:Name="Chip" Height="32" Padding="12,0" HorizontalAlignment="Left" CornerRadius="6" BoxShadow="{DynamicResource ShadowOverlay}"
+            Background="{DynamicResource SurfaceRaisedBrush}">
+        <Border BorderThickness="1" CornerRadius="6" Margin="-12,0" BorderBrush="{DynamicResource LineStrongBrush}">
+            <TextBlock Margin="11,0" VerticalAlignment="Center" FontSize="13" FontWeight="SemiBold">Chip</TextBlock>
+        </Border>
+    </Border>
+    <Panel Height="80">
+        <Popup IsOpen="True" ShouldUseOverlayLayer="True" Placement="AnchorAndGravity" PlacementAnchor="TopLeft" PlacementGravity="BottomRight">
+            <Border x:Name="Popup" Width="160" Height="60" Padding="4" CornerRadius="8" BorderThickness="1" BoxShadow="{DynamicResource ShadowOverlay}"
+                    Background="{DynamicResource SurfaceRaisedBrush}" BorderBrush="{DynamicResource LineBrush}">
+                <Border x:Name="Row" Height="32" Padding="10,0" VerticalAlignment="Top" CornerRadius="4" Background="{DynamicResource SurfaceHoverBrush}">
+                    <!-- A popup doesn't inherit the window's colour. -->
+                    <TextBlock VerticalAlignment="Center" FontSize="14" Foreground="{DynamicResource InkBrush}">Open</TextBlock>
+                </Border>
+            </Border>
+        </Popup>
+    </Panel>
+</StackPanel>

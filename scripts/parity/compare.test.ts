@@ -1,10 +1,11 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { accept, compare, describe } from './compare.ts';
-import type { Box, Edge, Icon, Measurement, Rgba, Shadow, Text, Thing } from './measurement.ts';
+import type { Box, Edge, Icon, Item, Measurement, Rgba, Shadow, Text, Thing } from './measurement.ts';
 
 const INK: Rgba = [24, 24, 27, 1];
 const INDIGO: Rgba = [79, 70, 216, 1];
+const MAGENTA: Rgba = [176, 39, 159, 1];
 const shadow: Shadow = { inset: false, x: 0, y: 8, blur: 24, spread: -4, colour: [0, 0, 0, 0.12] };
 const edge = (width: number, colour = INK): Edge => ({ width, colour });
 const all = (e: Edge): Edge[] => [e, e, e, e];
@@ -16,9 +17,11 @@ const text = (words: string, x: number, w: number, baseline: number, more: Parti
   ({ kind: 'text', item: 0, source: 'text', cut: false, text: words, x, w, y: baseline - 11, h: 15, baseline, colour: INK, size: 13, weight: 600, family: 'Archivo', italic: false, underline: false, block: 1, ...more });
 const icon = (x: number, y: number, size: number, colours: Rgba[] = [INK]): Icon => ({ kind: 'icon', item: 0, source: 'icon', cut: false, x, y, w: size, h: size, colours });
 
+const item = (name: string, more: Partial<Item> = {}): Item => ({ name, parent: null, enabled: true, stops: 0, labels: [], ...more });
+
 /** A page with one item of 100 by 32 at 24, 24. */
 const page = (things: Thing[], frame = { x: 24, y: 24, w: 100, h: 32 }): Measurement =>
-  ({ items: [{ name: 'Save', parent: null }], shots: [{ state: 'at rest', frames: [frame], things }], problems: [] });
+  ({ items: [item('Save')], shots: [{ item: null, state: 'at rest', frames: [frame], things }], labels: [], problems: [] });
 
 const found = (web: Measurement, avalonia: Measurement) => compare({ component: 'Button', theme: 'light' }, web, avalonia).map((d) => `${d.property}: ${d.web} / ${d.avalonia}`);
 
@@ -57,7 +60,9 @@ test('the look of a box is compared', () => {
   assert.deepEqual(differs({ fill: null, edges: all(edge(1)) }, { edges: all(edge(1)) }), ['box fill: #4f46d8 / none']);
   assert.deepEqual(differs({ radius: [4, 6, 6, 6] }), ['box radius: 6px / 4px 6px 6px 6px']);
   assert.deepEqual(differs({ edges: all(edge(1)) }), ['box border width: 0px / 1px']);
-  assert.deepEqual(differs({ edges: all(edge(1, INDIGO)) }, { edges: all(edge(1)) }), ['box border colour: #18181b / #4f46d8']);
+  assert.deepEqual(differs({ edges: all(edge(1, MAGENTA)) }, { edges: all(edge(1)) }), ['box border colour: #18181b / #b0279f']);
+  // An edge in the colour of the fill can't be seen.
+  assert.deepEqual(differs({ edges: all(edge(1, INDIGO)) }), []);
   assert.deepEqual(differs({ shadows: [shadow] }), ['box shadow: none / 0px 8px 24px -4px #0000001f']);
   assert.deepEqual(differs({ shadows: [{ ...shadow, y: 9 }] }, { shadows: [shadow] }).length, 1);
   assert.deepEqual(differs({ cut: true }), ['box cut off: no / yes']);
@@ -91,13 +96,40 @@ test('something that only one side paints is found, in and outside the items', (
 });
 
 test('another number of items, or an item inside another, is found', () => {
-  const two: Measurement = { items: [{ name: 'a', parent: null }, { name: 'b', parent: null }], shots: [{ state: 'at rest', frames: [{ x: 0, y: 0, w: 9, h: 9 }, { x: 1, y: 1, w: 3, h: 3 }], things: [] }], problems: [] };
+  const two: Measurement = { ...page([]), items: [item('a'), item('b')], shots: [{ item: null, state: 'at rest', frames: [{ x: 0, y: 0, w: 9, h: 9 }, { x: 1, y: 1, w: 3, h: 3 }], things: [] }] };
   assert.deepEqual(found(page([]), two), ['number of items: 1 (Save) / 2 (a, b)']);
-  assert.deepEqual(found(two, { ...two, items: [two.items[0], { name: 'b', parent: 0 }] }), ['place: in outside the items / in a']);
+  assert.deepEqual(found(two, { ...two, items: [two.items[0], item('b', { parent: 0 })] }), ['place: in outside the items / in a']);
 });
 
 test('what a side could not measure is a difference', () => {
   assert.deepEqual(found(page([]), { ...page([]), problems: ['Chart draws itself'] }), ['measurement: measured / Chart draws itself']);
+});
+
+test('the states of an item are compared, without repeating what differs at rest', () => {
+  const used = (look: Partial<Box>, hover: Partial<Box>): Measurement => {
+    const rest = page(button(look));
+    return { ...rest, shots: [...rest.shots, { ...rest.shots[0], item: 0, state: 'hover', things: button({ ...look, ...hover }) }] };
+  };
+  const states = (a: Measurement, b: Measurement) => compare({ component: 'Button', theme: 'light' }, a, b).map((d) => `${d.state}, ${d.property}`);
+  assert.deepEqual(states(used({}, { fill: INK }), used({}, { fill: INK })), []);
+  assert.deepEqual(states(used({}, { fill: INK }), used({}, {})), ['hover, box fill']);
+  assert.deepEqual(states(used({}, {}), used({ fill: INK }, {})), ['at rest, box fill']);
+});
+
+test('an item that is enabled, named or can take focus on one side only is found', () => {
+  const as = (more: Partial<Item>): Measurement => ({ ...page(button()), items: [item('Save', more)] });
+  assert.deepEqual(found(as({ enabled: false }), as({})), ['enabled: no / yes']);
+  assert.deepEqual(found(as({ stops: 1 }), as({})), ['number of keyboard stops: 1 / 0']);
+  assert.deepEqual(found(as({}), as({ stops: 1 })), ['number of keyboard stops: 0 / 1']);
+  assert.deepEqual(found(as({ labels: ['Close'] }), as({ labels: ['Shut'] })), ['accessible name: "Close" / "Shut"']);
+  assert.deepEqual(found(as({}), as({ labels: ['Shut'] })), []);
+  assert.deepEqual(found({ ...as({}), labels: ['Tools'] }, as({})), ['accessible name: "Tools" / none']);
+});
+
+test('a drawing has one of the colours of the icon', () => {
+  const [web, drawing] = [icon(36, 32, 16, [INK, INDIGO]), { ...icon(36, 32, 16, [INDIGO]), drawing: true }];
+  assert.deepEqual(found(page([web]), page([drawing])), []);
+  assert.deepEqual(found(page([icon(36, 32, 16)]), page([drawing])), ['icon colour: #18181b / #4f46d8']);
 });
 
 test('a fill and an edge drawn apart are one box', () => {
