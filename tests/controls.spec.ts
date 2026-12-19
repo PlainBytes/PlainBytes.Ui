@@ -58,3 +58,127 @@ test.describe('Tooltip', () => {
     await expect(page.getByRole('button', { name: 'Run again', exact: true })).toHaveAccessibleDescription('');
   });
 });
+
+test.describe('Radio', () => {
+  test.beforeEach(async ({ page }) => {
+    await page.goto('previews/Radio/light/');
+  });
+
+  test('Tab reaches the checked option, and the arrows move past the disabled one and select', async ({ page }) => {
+    const keep = page.getByRole('radio', { name: 'Keep the worktree' });
+    const merge = page.getByRole('radio', { name: 'Merge into main' });
+    await page.keyboard.press('Tab');
+    await expect(keep).toBeFocused();
+    await page.keyboard.press('ArrowDown');
+    await expect(merge).toBeFocused();
+    await expect(merge).toBeChecked();
+    await expect(keep).not.toBeChecked();
+    await page.keyboard.press('ArrowDown');
+    await expect(keep).toBeChecked();
+    await page.keyboard.press('ArrowUp');
+    await expect(merge).toBeChecked();
+  });
+
+  test('Space selects in a group without a choice', async ({ page }) => {
+    const first = page.getByRole('radio', { name: 'Same model' });
+    await page.keyboard.press('Tab');
+    await page.keyboard.press('Tab');
+    await expect(first).toBeFocused();
+    await expect(first).not.toBeChecked();
+    await page.keyboard.press('Space');
+    await expect(first).toBeChecked();
+  });
+
+  test('a click on the label selects, and disabled options do not change', async ({ page }) => {
+    await page.getByText('Merge into main').click();
+    await expect(page.getByRole('radio', { name: 'Merge into main' })).toBeChecked();
+    await page.getByText('Open a pull request').click({ force: true });
+    await expect(page.getByRole('radio', { name: 'Open a pull request' })).not.toBeChecked();
+    await expect(page.getByRole('radio', { name: 'Merge into main' })).toBeChecked();
+    await page.getByText('Working folder').click({ force: true });
+    await expect(page.getByRole('radio', { name: 'Working folder' })).not.toBeChecked();
+    await expect(page.getByRole('radio', { name: 'New worktree' })).toBeChecked();
+  });
+
+  test('the invalid group has its name and its error', async ({ page }) => {
+    const group = page.getByRole('radiogroup', { name: 'Reviewer' });
+    await expect(group).toHaveAttribute('aria-invalid', 'true');
+    await expect(group).toHaveAccessibleDescription('Pick a reviewer');
+  });
+});
+
+test.describe('NumberInput', () => {
+  test.beforeEach(async ({ page }) => {
+    await page.goto('previews/NumberInput/light/');
+  });
+
+  test('the arrow keys add and remove one step, up to the limit', async ({ page }) => {
+    const input = page.getByRole('spinbutton', { name: 'Parallel runs' });
+    await page.keyboard.press('Tab');
+    await expect(input).toBeFocused();
+    await page.keyboard.press('ArrowUp');
+    await expect(input).toHaveValue('4');
+    await page.keyboard.press('ArrowDown');
+    await page.keyboard.press('ArrowDown');
+    await expect(input).toHaveValue('2');
+    await input.fill('8');
+    await page.keyboard.press('ArrowUp');
+    await expect(input).toHaveValue('8');
+  });
+
+  test('a click on the top half adds a step and on the bottom half removes one', async ({ page }) => {
+    const input = page.getByRole('spinbutton', { name: 'Parallel runs' });
+    const box = (await input.boundingBox())!;
+    expect(box.height).toBe(32);
+    expect((await page.locator('.pb-number').first().boundingBox())!.height).toBe(32);
+    const right = box.x + box.width;
+    // The edges of the 32px wide button, just inside and just outside.
+    for (const x of [right - 3, right - 16, right - 30]) {
+      await page.mouse.click(x, box.y + 4);
+      await expect(input).toHaveValue('4');
+      await page.mouse.click(x, box.y + 28);
+      await expect(input).toHaveValue('3');
+    }
+    await page.mouse.click(right - 40, box.y + 4);
+    await expect(input).toHaveValue('3');
+  });
+
+  test('a disabled number does not change', async ({ page }) => {
+    const input = page.getByRole('spinbutton', { name: 'Timeout in minutes' });
+    const box = (await input.boundingBox())!;
+    await page.mouse.click(box.x + box.width - 16, box.y + 8);
+    await page.keyboard.press('ArrowUp');
+    await expect(input).toBeDisabled();
+    await expect(input).toHaveValue('30');
+  });
+});
+
+test.describe('Slider', () => {
+  test.beforeEach(async ({ page }) => {
+    await page.goto('previews/Slider/light/');
+  });
+
+  test('the arrows, Home and End move the slider and its filled part', async ({ page }) => {
+    const slider = page.getByRole('slider', { name: 'Context to keep' });
+    const filled = () => slider.evaluate((el) => el.style.getPropertyValue('--value'));
+    await page.keyboard.press('Tab');
+    await expect(slider).toBeFocused();
+    for (const [key, value, part] of [['ArrowRight', '41', '0.41'], ['ArrowLeft', '40', '0.4'], ['End', '100', '1'], ['Home', '0', '0']]) {
+      await page.keyboard.press(key);
+      await expect(slider).toHaveValue(value);
+      expect(await filled()).toBe(part);
+      await expect(page.getByRole('status')).toHaveText(`${value}%`);
+    }
+    await page.keyboard.press('PageUp');
+    expect(Number(await slider.inputValue())).toBeGreaterThan(1);
+  });
+
+  test('a disabled slider does not change', async ({ page }) => {
+    const slider = page.getByRole('slider', { name: 'Log detail' });
+    const box = (await slider.boundingBox())!;
+    await page.mouse.click(box.x + box.width - 10, box.y + box.height / 2);
+    await page.keyboard.press('ArrowRight');
+    await expect(slider).toBeDisabled();
+    await expect(slider).toHaveValue('1');
+  });
+});

@@ -1,0 +1,25 @@
+<!-- @dsCard group="App forms" height=150 subtitle="One of a few, invalid, and a disabled group" summary="A short list of options where exactly one is chosen." -->
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Radio</title></head>
+<body class="pb pb-app" style="margin:0;padding:24px">
+<div style="display:flex;flex-wrap:wrap;gap:24px 48px;align-items:flex-start">
+  <fieldset class="pb-radios">
+    <legend class="pb-field__label">After the run</legend>
+    <label class="pb-radio"><input type="radio" name="after" checked> Keep the worktree</label>
+    <label class="pb-radio"><input type="radio" name="after"> Merge into main</label>
+    <label class="pb-radio"><input type="radio" name="after" disabled> Open a pull request</label>
+  </fieldset>
+  <fieldset class="pb-radios" role="radiogroup" aria-invalid="true" aria-describedby="reviewer-error">
+    <legend class="pb-field__label">Reviewer</legend>
+    <label class="pb-radio"><input type="radio" name="reviewer"> Same model</label>
+    <label class="pb-radio"><input type="radio" name="reviewer"> Second model</label>
+    <span class="pb-field__error" id="reviewer-error">Pick a reviewer</span>
+  </fieldset>
+  <fieldset class="pb-radios" disabled>
+    <legend class="pb-field__label">Run in</legend>
+    <label class="pb-radio"><input type="radio" name="place" checked> New worktree</label>
+    <label class="pb-radio"><input type="radio" name="place"> Working folder</label>
+  </fieldset>
+</div>
+<script>/* static */</script>
+</body></html>

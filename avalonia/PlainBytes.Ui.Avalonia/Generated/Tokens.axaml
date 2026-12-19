@@ -153,6 +153,8 @@
         <SolidColorBrush x:Key="ButtonPrimaryHoverBrush" Color="{DynamicResource ButtonPrimaryHover}" />
         <Color x:Key="AppButtonDangerFillHover">#A6372B</Color>
         <SolidColorBrush x:Key="AppButtonDangerFillHoverBrush" Color="{DynamicResource AppButtonDangerFillHover}" />
+        <Color x:Key="SliderThumbHover">#4641BB</Color>
+        <SolidColorBrush x:Key="SliderThumbHoverBrush" Color="{DynamicResource SliderThumbHover}" />
         <BoxShadows x:Key="ShadowOverlay">0 8 24 -4 #1F18181B</BoxShadows>
       </ResourceDictionary>
       <ResourceDictionary x:Key="Dark">
@@ -306,6 +308,8 @@
         <SolidColorBrush x:Key="ButtonPrimaryHoverBrush" Color="{DynamicResource ButtonPrimaryHover}" />
         <Color x:Key="AppButtonDangerFillHover">#F39281</Color>
         <SolidColorBrush x:Key="AppButtonDangerFillHoverBrush" Color="{DynamicResource AppButtonDangerFillHover}" />
+        <Color x:Key="SliderThumbHover">#A6A2F7</Color>
+        <SolidColorBrush x:Key="SliderThumbHoverBrush" Color="{DynamicResource SliderThumbHover}" />
         <BoxShadows x:Key="ShadowOverlay">0 8 24 -4 #80000000</BoxShadows>
       </ResourceDictionary>
   </ResourceDictionary.ThemeDictionaries>
@@ -352,6 +356,8 @@
   <x:Double x:Key="ControlL">40</x:Double>
   <x:Double x:Key="IconS">16</x:Double>
   <x:Double x:Key="IconM">20</x:Double>
+  <x:Double x:Key="IconStroke">1.5</x:Double>
+  <x:Double x:Key="Chevron">6</x:Double>
   <x:Double x:Key="StatusMark">8</x:Double>
   <x:Double x:Key="SidebarW">240</x:Double>
   <FontFamily x:Key="FontSans">avares://PlainBytes.Ui.Avalonia/Assets/Fonts#Archivo, Helvetica Neue, Arial</FontFamily>
@@ -440,4 +446,7 @@
   <x:Double x:Key="TooltipKeyGap">6</x:Double>
   <x:Double x:Key="TooltipKeyOpacity">0.8</x:Double>
   <x:Double x:Key="ScrollBarWidth">8</x:Double>
+  <x:Double x:Key="SliderTrackThickness">4</x:Double>
+  <x:Double x:Key="SliderThumbWidth">12</x:Double>
+  <x:Double x:Key="SliderThumbHeight">20</x:Double>
 </ResourceDictionary>

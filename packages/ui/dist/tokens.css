@@ -30,6 +30,8 @@
   --control-l: 40px;
   --icon-s: 16px;
   --icon-m: 20px;
+  --icon-stroke: 1.5px;
+  --chevron: 6px;
   --status-mark: 8px;
   --sidebar-w: 240px;
   --font-sans: "Archivo", "Helvetica Neue", Arial, sans-serif;
@@ -109,6 +111,10 @@
   --tooltip-key-gap: 6px;
   --tooltip-key-opacity: 0.8;
   --scroll-bar-width: 8px;
+  --slider-track-thickness: 4px;
+  --slider-thumb-width: 12px;
+  --slider-thumb-height: 20px;
+  --slider-thumb-hover: color-mix(in oklab, var(--indigo) 86%, var(--ink));
 }
 
 :root, :root[data-theme="light"] {

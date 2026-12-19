@@ -323,6 +323,8 @@ export const tokens = {
     "control-l": "40px",
     "icon-s": "16px",
     "icon-m": "20px",
+    "icon-stroke": "1.5px",
+    "chevron": "6px",
     "status-mark": "8px",
     "sidebar-w": "240px"
   },
