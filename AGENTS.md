@@ -54,7 +54,16 @@ The check pairs the items by order. It compares sizes, spacing, colours, borders
 - It allows less than 1px in sizes, spacing and text baselines, and 2 of 255 in a colour channel. Font sizes, corners, border widths and shadows must be equal. Weight 650 on the web may be 700 on Avalonia.
 - When the sides differ for a real reason, add the difference to the entry's `accepted` list with both values and an approved reason. Never loosen a tolerance. The check fails when an accepted difference no longer occurs.
 - A variant or state that the preview has but one side can't show goes in `notShown`, with a reason.
-- A control that draws itself can't be measured. Set `gallery:Parity.IsDrawing="True"` on it in the sample, and it is compared by its bounds and colour.
+- A control that draws itself, or a gradient, can't be measured on Avalonia. Set `gallery:Parity.IsDrawing="True"` on it in the sample, and it is compared by its bounds and colour: its `Foreground` has to be one of the colours on the web.
+
+How to match parts that only the CSS draws:
+
+- **Chevron or tick made of borders:** a turned `Border` with the same edges, or a `Path`. Both are compared by the bounds of what they paint, so don't use a `PathIcon`, which counts as its whole box.
+- **SVG:** a `PathIcon` for one colour, or a `Panel` or `Viewbox` of `Path` controls for several. They are compared by the bounds of the whole icon and its colours.
+- **Slider:** the whole track is one box and the filled part is a second box over it, which ends at the middle of the thumb. The check presses the thumb, so nothing moves.
+- **Progress bar:** the track and the filled part are two boxes.
+- **Spinner:** the web shows its still look for reduced motion. Mark the Avalonia control as a drawing, so its moment doesn't matter.
+- **Open tooltip:** put a `ToolTip` in a `Popup` with `IsOpen="True"`. `ToolTip.IsOpen` in a sample does nothing, because the window isn't shown yet. A tooltip that waits before it opens stays closed while the check hovers.
 
 ## Releasing
 

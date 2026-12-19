@@ -5,7 +5,7 @@ import { previewDocument } from '../../site/src/lib/preview.ts';
 import type { Edge, Item, Measurement, Page, Rect, Rgba, Shadow, Shot, Theme, Thing } from './measurement.ts';
 
 const STYLES = [
-  'appearance', 'background-color', 'background-image', 'border-top-width', 'border-right-width', 'border-bottom-width', 'border-left-width',
+  'appearance', 'background-color', 'background-image', 'background-position-x', 'background-position-y', 'background-repeat', 'background-size', 'border-top-width', 'border-right-width', 'border-bottom-width', 'border-left-width',
   'border-top-color', 'border-right-color', 'border-bottom-color', 'border-left-color', 'border-top-left-radius', 'border-top-right-radius',
   'border-bottom-right-radius', 'border-bottom-left-radius', 'box-shadow', 'box-sizing', 'clip-path', 'color', 'display', 'fill', 'filter', 'font-family',
   'font-size', 'font-style', 'font-weight', 'height', 'letter-spacing', 'mask-image', 'opacity', 'outline-color', 'outline-offset', 'outline-style', 'outline-width',
@@ -17,6 +17,8 @@ const SIDES = ['top', 'right', 'bottom', 'left'] as const;
 const CORNERS = ['top-left', 'top-right', 'bottom-right', 'bottom-left'] as const;
 /** Drawn by the browser itself unless the CSS sets appearance to none. */
 const NATIVE = /^(checkbox|radio|range|color|file)$/;
+/** Built by the browser from elements that a snapshot leaves out, such as the thumb of a slider. */
+const BUILT = 'input, progress, meter';
 
 /** Room under the page for the pointer to rest on nothing. */
 export const PARK = 40;
@@ -37,7 +39,7 @@ export async function measureWeb(browser: Browser, root: string, page: Page, the
     if (image) await tab.screenshot({ path: image });
 
     const { items, labels } = await markItems(tab, page.items);
-    const reader = new Reader(tab, await tab.context().newCDPSession(tab));
+    const reader = new Reader(tab, await tab.context().newCDPSession(tab), page.items);
     const shots = [await reader.shot(null, 'at rest')];
     for (const [i, item] of items.entries()) {
       if (!item.enabled) shots.push(await reader.hover(i, `[data-parity-item="${i}"]`, 'hover'));
@@ -70,14 +72,44 @@ function markItems(tab: BrowserPage, selector: string): Promise<{ items: Item[];
   }, selector);
 }
 
-type Field = { lines: (Rect & { text: string; baseline: number })[]; colour: string; wraps: boolean };
+type Field = { lines: (Rect & { text: string; baseline: number })[]; colour: string };
 
 /**
  * The text in inputs, text areas and selects, which a snapshot leaves out. Runs in the page. The browser centres the
- * lines in the content box, and only a text area starts at its top.
+ * lines in the content box, and only a text area starts at its top and wraps its lines.
  */
 function readFields(): Field[] {
   const context = document.createElement('canvas').getContext('2d')!;
+  /** The lines of a text area, from a copy of its text in a block as wide. */
+  const wrap = (text: string, style: CSSStyleDeclaration, width: number): string[] => {
+    const copy = document.createElement('div');
+    for (const name of ['font', 'letter-spacing', 'line-height', 'white-space', 'overflow-wrap', 'word-break', 'tab-size', 'text-indent']) copy.style.setProperty(name, style.getPropertyValue(name));
+    Object.assign(copy.style, { position: 'fixed', top: '0', left: '0', width: `${width}px`, visibility: 'hidden' });
+    copy.textContent = text;
+    document.body.append(copy);
+    const range = document.createRange();
+    const lines: string[] = [];
+    let last = Number.NEGATIVE_INFINITY;
+    for (let i = 0; i < text.length; i++) {
+      if (text[i] === '\n') {
+        // The next line starts here, also when it is empty.
+        if (last === Number.NEGATIVE_INFINITY) lines.push('');
+        last = Number.NEGATIVE_INFINITY;
+        continue;
+      }
+      range.setStart(copy.firstChild!, i);
+      range.setEnd(copy.firstChild!, i + 1);
+      const { top, width: shown } = range.getBoundingClientRect();
+      // A space that hangs over the end of a line stays on it.
+      if (top > last + 1 && (shown || last === Number.NEGATIVE_INFINITY)) {
+        lines.push('');
+        last = top;
+      }
+      lines[lines.length - 1] += text[i];
+    }
+    copy.remove();
+    return lines;
+  };
   const all = [...document.querySelectorAll<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>('input, textarea, select')];
   return all.map((e, i) => {
     e.setAttribute('data-parity-field', String(i));
@@ -85,29 +117,34 @@ function readFields(): Field[] {
     const typed = e instanceof HTMLSelectElement ? (e.selectedOptions[0]?.text ?? '') : /^(checkbox|radio|range|color|file|image|hidden)$/.test(e.type) ? '' : e.value;
     const hint = typed === '' && !(e instanceof HTMLSelectElement) ? e.placeholder : '';
     const colour = hint ? getComputedStyle(e, '::placeholder').color : style.color;
-    if (!typed && !hint) return { lines: [], colour, wraps: false };
+    if (!typed && !hint) return { lines: [], colour };
     context.font = `${style.fontStyle} ${style.fontWeight} ${style.fontSize} ${style.fontFamily}`;
     context.letterSpacing = style.letterSpacing === 'normal' ? '0px' : style.letterSpacing;
     const box = e.getBoundingClientRect();
     const px = (name: string) => Number.parseFloat(style.getPropertyValue(name)) || 0;
     const left = box.x + px('border-left-width') + px('padding-left');
-    const width = box.right - px('border-right-width') - px('padding-right') - left;
+    const width = e.clientWidth - px('padding-left') - px('padding-right');
     const top = box.y + px('border-top-width') + px('padding-top');
     const height = box.bottom - px('border-bottom-width') - px('padding-bottom') - top;
-    const texts = (typed || hint).split('\n');
-    const metrics = texts.map((t) => context.measureText(t));
+    const texts = e instanceof HTMLTextAreaElement ? wrap(typed || hint, style, width) : [typed || hint];
+    // The space where a line wraps isn't part of it.
+    const metrics = texts.map((t) => context.measureText(t.trimEnd()));
     const { fontBoundingBoxAscent: ascent, fontBoundingBoxDescent: descent } = metrics[0];
     const step = px('line-height') || ascent + descent;
-    const start = e instanceof HTMLTextAreaElement ? top : top + (height - step) / 2;
+    const start = e instanceof HTMLTextAreaElement ? top - e.scrollTop : top + (height - step) / 2;
     const lines = texts.map((text, k) => {
       const free = width - metrics[k].width;
       const x = left + (style.textAlign === 'center' ? free / 2 : /^(right|end)$/.test(style.textAlign) ? free : 0);
       const y = start + k * step + (step - ascent - descent) / 2;
       return { text: text.trim().replace(/\s+/g, ' '), x, y, w: metrics[k].width, h: ascent + descent, baseline: y + ascent };
     });
-    return { lines: lines.filter((l) => l.text), colour, wraps: e instanceof HTMLTextAreaElement && metrics.some((m) => m.width > width) };
+    return { lines: lines.filter((l) => l.text), colour };
   });
 }
+
+/** A part of something that the browser builds, with the opacity and the clips inside its host. */
+type Built = { source: string; style: Styles; rect: Rect; opacity: number; clips: Rect[] };
+type Node = { nodeId: number; nodeType: number; localName: string; attributes?: string[]; children?: Node[]; shadowRoots?: Node[] };
 
 type Snapshot = {
   documents: {
@@ -124,10 +161,12 @@ class Reader {
   private readonly fonts = new Map<string, { ascent: number; space: number }>();
   private readonly tab: BrowserPage;
   private readonly cdp: CDPSession;
+  private readonly selector: string;
 
-  constructor(tab: BrowserPage, cdp: CDPSession) {
+  constructor(tab: BrowserPage, cdp: CDPSession, selector: string) {
     this.tab = tab;
     this.cdp = cdp;
+    this.selector = selector;
   }
 
   async hover(item: number, selector: string, state: string): Promise<Shot> {
@@ -149,13 +188,16 @@ class Reader {
     await this.tab.evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
 
     await this.hover(item, selector, `hover${number}`);
-    // Pressing a select opens a list that the browser draws, so it is pressed without the pointer's own action.
-    await this.tab.locator(selector).evaluate((e) => e instanceof HTMLSelectElement && e.addEventListener('mousedown', (event) => event.preventDefault(), { once: true }));
+    // Pressing a select opens a list that the browser draws, and pressing a slider moves it, so they are pressed without the pointer's own action.
+    await this.tab.locator(selector).evaluate((e) => e.matches('select, input[type=range]') && e.addEventListener('mousedown', (event) => event.preventDefault(), { once: true }));
     await this.tab.mouse.down();
     const pressed = await this.shot(item, `pressed${number}`);
+    // Away from it, so nothing is clicked. A divider follows the pointer, so what comes next gets a fresh page.
     await this.rest();
     await this.tab.mouse.up();
-    await this.tab.evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
+    await this.tab.reload();
+    await this.tab.evaluate(() => document.fonts.ready);
+    await markItems(this.tab, this.selector);
     return [hover, focused, pressed];
   }
 
@@ -168,21 +210,68 @@ class Reader {
     const frames = await this.tab.evaluate(() => [...document.querySelectorAll('[data-parity-item]')]
       .sort((a, b) => Number(a.getAttribute('data-parity-item')) - Number(b.getAttribute('data-parity-item')))
       .map((e) => e.getBoundingClientRect()).map((r) => ({ x: r.x, y: r.y, w: r.width, h: r.height })));
+    // A tip that opens after a while stays closed, as it does on Avalonia. Everything else is shown at its end.
+    await this.tab.evaluate(() => document.getAnimations().forEach((a) => {
+      if (!(a instanceof CSSTransition)) return;
+      if (Number(a.effect?.getTiming().delay) > 0) { a.pause(); a.currentTime = 0; } else a.finish();
+    }));
     const fields = await this.tab.evaluate(readFields);
+    const built = await this.readBuilt();
     const snapshot = (await this.cdp.send('DOMSnapshot.captureSnapshot', { computedStyles: [...STYLES] })) as unknown as Snapshot;
-    await this.learn(snapshot, fields);
-    return { item, state, frames, things: this.things(snapshot, fields) };
+    await this.learn(snapshot, fields, built);
+    return { item, state, frames, things: this.things(snapshot, fields, built) };
+  }
+
+  /** The elements that the browser builds an input or a progress bar from, in the order they are painted, by the number that marks their host. */
+  private async readBuilt(): Promise<Map<string, Built[]>> {
+    const found = new Map<string, Built[]>();
+    const hosts = await this.tab.evaluate((selector) => document.querySelectorAll(selector).length && [...document.querySelectorAll(selector)].map((e, i) => e.setAttribute('data-parity-built', String(i))).length, BUILT);
+    if (!hosts) return found;
+    await this.cdp.send('DOM.enable');
+    await this.cdp.send('CSS.enable');
+    const { root } = await this.cdp.send('DOM.getDocument', { depth: -1, pierce: true });
+    const attribute = (node: Node, name: string) => {
+      const i = (node.attributes ?? []).findIndex((a, k) => k % 2 === 0 && a === name);
+      return i < 0 ? undefined : node.attributes![i + 1];
+    };
+    const read = async (node: Node, into: Built[], above: { opacity: number; clips: Rect[] }): Promise<void> => {
+      let inside = above;
+      if (node.nodeType === 1) {
+        const { computedStyle } = await this.cdp.send('CSS.getComputedStyleForNode', { nodeId: node.nodeId });
+        const all = new Map(computedStyle.map(({ name, value }) => [name, value]));
+        const style = Object.fromEntries(STYLES.map((name) => [name, all.get(name) ?? ''])) as Styles;
+        // Without a box there is nothing in it either.
+        const model = await this.cdp.send('DOM.getBoxModel', { nodeId: node.nodeId }).catch(() => null);
+        if (!model || style.display === 'none') return;
+        const [x, y, , , right, bottom] = model.model.border;
+        const rect = { x, y, w: right - x, h: bottom - y };
+        const opacity = above.opacity * Number(style.opacity);
+        if (style.visibility !== 'hidden' && opacity > 0) into.push({ source: `::${attribute(node, 'pseudo') ?? attribute(node, 'id') ?? node.localName}`, style, rect, opacity, clips: above.clips });
+        inside = { opacity, clips: style['overflow-x'] === 'visible' ? above.clips : [...above.clips, rect] };
+      }
+      for (const child of node.children ?? []) await read(child, into, inside);
+    };
+    const walk = async (node: Node): Promise<void> => {
+      const mark = attribute(node, 'data-parity-built');
+      const parts: Built[] = [];
+      if (mark !== undefined) {
+        for (const shadow of node.shadowRoots ?? []) await read(shadow, parts, { opacity: 1, clips: [] });
+        found.set(mark, parts);
+      }
+      for (const child of node.children ?? []) await walk(child);
+    };
+    await walk(root);
+    return found;
   }
 
   /** Looks up every colour and font of a snapshot in one go, because only the page can resolve them. */
-  private async learn(snapshot: Snapshot, fields: Field[]): Promise<void> {
+  private async learn(snapshot: Snapshot, fields: Field[], built: Map<string, Built[]>): Promise<void> {
     const colours = new Set<string>(fields.map((f) => f.colour));
     const fonts = new Set<string>();
-    for (const styles of snapshot.documents[0].layout.styles) {
-      if (!styles.length) continue;
-      const style = stylesOf(snapshot, styles);
+    const used = [...snapshot.documents[0].layout.styles.filter((styles) => styles.length).map((styles) => stylesOf(snapshot, styles)), ...[...built.values()].flat().map((b) => b.style)];
+    for (const style of used) {
       for (const k of STYLES) if (k === 'color' || k === 'fill' || k === 'stroke' || k.endsWith('-color')) colours.add(style[k]);
-      for (const [, c] of style['box-shadow'].matchAll(COLOUR)) colours.add(c);
+      for (const css of [style['box-shadow'], style['background-image']]) for (const [, c] of css.matchAll(COLOUR)) colours.add(c);
       fonts.add(fontOf(style));
     }
     const newColours = [...colours].filter((c) => !this.colours.has(c));
@@ -218,7 +307,7 @@ class Reader {
     return [r, g, b, a * opacity];
   }
 
-  private things(snapshot: Snapshot, fields: Field[]): Thing[] {
+  private things(snapshot: Snapshot, fields: Field[], built: Map<string, Built[]>): Thing[] {
     const { nodes, layout, textBoxes } = snapshot.documents[0];
     const string = (i: number) => (i < 0 ? '' : snapshot.strings[i]);
     const tag = (n: number) => string(nodes.nodeName[n]).toLowerCase();
@@ -265,10 +354,7 @@ class Reader {
       const owner = chain.find((m) => nodes.nodeType[m] === 1 && !pseudo.has(m))!;
       const source = sourceOf(owner) + (pseudo.has(n) ? `::${pseudo.get(n)}` : '');
       const common = { item, source };
-      const isCut = (r: Rect) => {
-        const shown = clip(r, clips);
-        return r.w - shown.w > 0.5 || r.h - shown.h > 0.5;
-      };
+      const isCut = (r: Rect) => isClipped(r, clips);
 
       if (layout.text[i] >= 0) {
         const boxes = textBoxes.layoutIndex.flatMap((l, k) => (l === i ? [{ rect: textBoxes.bounds[k], start: textBoxes.start[k], length: textBoxes.length[k] }] : []));
@@ -296,30 +382,19 @@ class Reader {
       if (style.appearance !== 'none' && (tag(n) === 'progress' || tag(n) === 'meter' || (tag(n) === 'input' && NATIVE.test(attribute(n, 'type') ?? '')))) {
         this.problems.add(`${source} is drawn by the browser, so it can't be measured. Set appearance to none and style it`);
       }
-      if (style['background-image'] !== 'none') this.problems.add(`${source} has a background image, which can't be measured`);
-      if (style.filter !== 'none') this.problems.add(`${source} has a filter, which can't be measured`);
-      if (style['mask-image'] !== 'none') this.problems.add(`${source} has a mask, which can't be measured`);
-
-      const fill = this.colour(style['background-color'], opacity);
-      if (style['clip-path'].startsWith('polygon(')) {
-        things.push({ kind: 'icon', ...common, ...rect, cut: isCut(rect), colours: fill[3] ? [fill] : [] });
-        return;
+      const hasBox = this.paint(things, common, style, rect, opacity, clips);
+      if (!hasBox) return;
+      const within = style['overflow-x'] === 'visible' ? clips : [...clips, rect];
+      for (const part of built.get(attribute(n, 'data-parity-built') ?? '') ?? []) {
+        const at = { item, source: source + part.source };
+        const partClips = [...within, ...part.clips];
+        const visible = clip(part.rect, partClips);
+        if (!visible.w || !visible.h) continue;
+        if (part.style.appearance !== 'none') this.problems.add(`${at.source} is drawn by the browser, so it can't be measured. Set appearance to none and style it`);
+        this.paint(things, at, part.style, part.rect, opacity * part.opacity, partClips);
       }
-      const edges = SIDES.map((s): Edge => ({ width: Number.parseFloat(style[`border-${s}-width`]), colour: this.colour(style[`border-${s}-color`], opacity) }));
-      const turn = /^matrix\(([^)]*)\)$/.exec(style.transform)?.[1].split(',').map(Number);
-      if (turn && Math.abs(turn[1]) > 1e-6) {
-        // Not a box any more, so it counts as an icon, as large as what it paints.
-        const painted = turned(rect, { w: Number.parseFloat(style.width), h: Number.parseFloat(style.height) }, turn, fill[3] ? null : edges);
-        const colours = distinct([fill, ...edges.filter((e) => e.width > 0).map((e) => e.colour)].filter((c) => c[3] > 0));
-        if (painted && colours.length) things.push({ kind: 'icon', ...common, ...painted, cut: isCut(painted), colours });
-        return;
-      }
-      const radius = CORNERS.map((c) => corner(style[`border-${c}-radius`], rect));
-      const shadows = this.shadows(style['box-shadow'], opacity);
-      things.push({ kind: 'box', ...common, ...rect, cut: isCut(rect), fill: fill[3] ? fill : null, edges, radius, shadows });
 
       const field = fields[Number(attribute(n, 'data-parity-field') ?? -1)];
-      if (field?.wraps) this.problems.add(`${source} wraps its text, which can't be measured`);
       for (const [k, line] of (field?.lines ?? []).entries()) {
         const shownLine = clip({ x: line.x, y: line.y, w: line.w, h: line.h }, [...clips, rect]);
         things.push({
@@ -328,6 +403,7 @@ class Reader {
         });
       }
 
+      const radius = CORNERS.map((c) => corner(style[`border-${c}-radius`], rect));
       const ring = Number.parseFloat(style['outline-width']);
       if (style['outline-style'] !== 'none' && ring > 0) {
         const out = ring + Number.parseFloat(style['outline-offset']);
@@ -337,6 +413,62 @@ class Reader {
       }
     });
     return things;
+  }
+
+  /** Adds what one element paints itself: a box, or an icon when it has another shape. False when it has no shape to draw in. */
+  private paint(things: Thing[], common: { item: number | null; source: string }, style: Styles, rect: Rect, opacity: number, clips: Rect[]): boolean {
+    const isCut = (r: Rect) => isClipped(r, clips);
+    if (style.filter !== 'none') this.problems.add(`${common.source} has a filter, which can't be measured`);
+    if (style['mask-image'] !== 'none') this.problems.add(`${common.source} has a mask, which can't be measured`);
+
+    const fill = this.colour(style['background-color'], opacity);
+    if (style['clip-path'].startsWith('polygon(')) {
+      things.push({ kind: 'icon', ...common, ...rect, cut: isCut(rect), colours: fill[3] ? [fill] : [] });
+      return true;
+    }
+    const edges = SIDES.map((s): Edge => ({ width: Number.parseFloat(style[`border-${s}-width`]), colour: this.colour(style[`border-${s}-color`], opacity) }));
+    const turn = /^matrix\(([^)]*)\)$/.exec(style.transform)?.[1].split(',').map(Number);
+    if (turn && Math.abs(turn[1]) > 1e-6) {
+      // Not a box any more, so it counts as an icon, as large as what it paints.
+      const painted = turned(rect, { w: Number.parseFloat(style.width), h: Number.parseFloat(style.height) }, turn, fill[3] ? null : edges);
+      const colours = distinct([fill, ...edges.filter((e) => e.width > 0).map((e) => e.colour)].filter((c) => c[3] > 0));
+      if (painted && colours.length) things.push({ kind: 'icon', ...common, ...painted, cut: isCut(painted), colours });
+      return true;
+    }
+    const radius = CORNERS.map((c) => corner(style[`border-${c}-radius`], rect));
+    const shadows = this.shadows(style['box-shadow'], opacity);
+    things.push({ kind: 'box', ...common, ...rect, cut: isCut(rect), fill: fill[3] ? fill : null, edges, radius, shadows });
+    things.push(...this.gradients(style, rect, opacity, common, clips));
+    return true;
+  }
+
+  /** A gradient of one colour is how the CSS fills part of a box. Any other counts as an icon with the colours in it. */
+  private gradients(style: Styles, rect: Rect, opacity: number, common: { item: number | null; source: string }, clips: Rect[]): Thing[] {
+    const css = style['background-image'];
+    if (css === 'none') return [];
+    const layers = css.split(/,\s*(?=[a-z-]+gradient\(|url\()/);
+    if (layers.some((l) => !/^[a-z-]+gradient\(/.test(l))) {
+      this.problems.add(`${common.source} has a background image, which can't be measured`);
+      return [];
+    }
+    if (layers.length > 1) {
+      this.problems.add(`${common.source} has several backgrounds, which can't be measured`);
+      return [];
+    }
+    const [w, h = 'auto'] = style['background-size'].split(/ (?![^(]*\))/);
+    const size = { w: w === 'auto' ? rect.w : lengthOf(w, rect.w), h: h === 'auto' ? rect.h : lengthOf(h, rect.h) };
+    if (Number.isNaN(size.w + size.h) || (style['background-repeat'] !== 'no-repeat' && (size.w < rect.w || size.h < rect.h))) {
+      this.problems.add(`${common.source} repeats its background or sizes it in a way that can't be measured`);
+      return [];
+    }
+    const area = { x: rect.x + lengthOf(style['background-position-x'], rect.w - size.w), y: rect.y + lengthOf(style['background-position-y'], rect.h - size.h), ...size };
+    const seen = clip(area, [...clips, rect]);
+    const stops = distinct([...css.matchAll(COLOUR)].map(([, c]) => this.colour(c, opacity)));
+    const colours = stops.filter((c) => c[3] > 0);
+    if (!seen.w || !seen.h || !colours.length) return [];
+    if (stops.length > 1) return [{ kind: 'icon', ...common, ...seen, cut: isClipped(area, clips), colours }];
+    const none = { width: 0, colour: [0, 0, 0, 0] as Rgba };
+    return [{ kind: 'box', ...common, ...seen, cut: isClipped(area, clips), fill: colours[0], edges: [none, none, none, none], radius: [0, 0, 0, 0], shadows: [] }];
   }
 
   /** One piece for each line of a text node, without the spaces at its ends. Cut text is as wide as what shows. */
@@ -367,7 +499,7 @@ class Reader {
   }
 }
 
-const COLOUR = /((?:[a-z]+\([^)]*\)|#[0-9a-f]+))/g;
+const COLOUR = /((?:rgba?|hsla?|hwb|color|oklab|oklch|lab|lch)\([^)]*\)|#[0-9a-f]+)/g;
 
 const stylesOf = (snapshot: Snapshot, indexes: number[]) => Object.fromEntries(STYLES.map((name, k) => [name, snapshot.strings[indexes[k]] ?? ''])) as Styles;
 
@@ -411,6 +543,17 @@ function turned(seen: Rect, box: { w: number; h: number }, [a, b, c, d]: number[
     .map(([x, y]) => [middle.x + a * x + c * y, middle.y + b * x + d * y]);
   const [left, top] = [0, 1].map((i) => Math.min(...corners.map((p) => p[i])));
   return { x: left, y: top, w: Math.max(...corners.map((p) => p[0])) - left, h: Math.max(...corners.map((p) => p[1])) - top };
+}
+
+const isClipped = (r: Rect, clips: Rect[]) => {
+  const shown = clip(r, clips);
+  return r.w - shown.w > 0.5 || r.h - shown.h > 0.5;
+};
+
+/** A length such as 12px, 40% or calc(40% + 1.2px). NaN for anything else. */
+function lengthOf(css: string, whole: number): number {
+  const sum = css.replace(/^calc\((.*)\)$/, '$1').replace(/ - /g, ' + -').split(' + ');
+  return sum.reduce((total, part) => total + (/^-?[\d.]+(px|%)$/.test(part) ? Number.parseFloat(part) * (part.endsWith('%') ? whole / 100 : 1) : Number.NaN), 0);
 }
 
 function corner(css: string, rect: Rect): number {

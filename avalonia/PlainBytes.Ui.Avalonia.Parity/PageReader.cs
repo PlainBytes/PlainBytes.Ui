@@ -99,8 +99,10 @@ internal sealed class PageReader : IDisposable
         shots.Add(Shoot(item, $"focused{number}"));
         window.FocusManager?.Focus(null);
 
-        window.MouseMove(CentreOf(stop));
-        window.MouseDown(CentreOf(stop), MouseButton.Left);
+        // On its track, a slider would move.
+        var target = stop is RangeBase ? stop.GetVisualDescendants().OfType<Thumb>().FirstOrDefault() ?? stop : stop;
+        window.MouseMove(CentreOf(target));
+        window.MouseDown(CentreOf(target), MouseButton.Left);
         shots.Add(Shoot(item, $"pressed{number}"));
         window.MouseMove(Resting);
         window.MouseUp(Resting, MouseButton.Left);

@@ -11,5 +11,15 @@
   { "name": "an extra item on Avalonia", "files": "parts", "css": ".fx-chip { display: none }", "expect": ["number of items"] },
   { "name": "Fluent's blue on a checked control, and a circle", "files": "fluent", "expect": ["box fill", "box radius"] },
   { "name": "a control that draws itself", "files": "drawing", "expect": ["measurement", "an extra icon of 24px by 24px"] },
-  { "name": "a mask", "files": "parts", "css": ".fx-chip { mask-image: linear-gradient(black, black) }", "expect": ["measurement"] }
+  { "name": "a mask", "files": "parts", "css": ".fx-chip { mask-image: linear-gradient(black, black) }", "expect": ["measurement"] },
+  { "name": "a slider, a progress bar and other parts the browser builds", "files": "forms", "expect": [] },
+  { "name": "the value of a slider", "files": "forms", "css": ".fx-slider { --value: .5 }", "expect": ["box 2 width"] },
+  { "name": "the thumb of a slider", "files": "forms", "css": ".fx-slider::-webkit-slider-thumb { height: 16px; margin-top: -6px }", "expect": ["box 3 height", "box 3 space above"] },
+  { "name": "a hovered slider", "files": "forms", "css": ".fx-slider:hover::-webkit-slider-thumb { background: var(--magenta) }", "expect": ["box 3 fill"] },
+  { "name": "a slider that the browser draws", "files": "forms", "css": ".fx-slider::-webkit-slider-thumb { appearance: auto }", "expect": ["measurement", "box 3 height", "box 3 width", "box 3 space on the left"] },
+  { "name": "the value of a progress bar", "files": "forms", "css": ".fx-progress::-webkit-progress-value { background: var(--magenta) }", "expect": ["box 2 fill"] },
+  { "name": "lines that wrap elsewhere", "files": "forms", "css": ".fx-area { padding-right: 50px }", "expect": ["text \"Keep the worktree\" words", "text \"Keep the worktree\" width", "text \"after the run, so the\" words", "text \"after the run, so the\" width", "text \"changes can be read.\" words", "text \"changes can be read.\" width"] },
+  { "name": "a chevron", "files": "forms", "css": ".fx-chevron::before { width: 8px; height: 8px }", "expect": ["icon height", "icon width", "icon space on the right", "icon space below"] },
+  { "name": "a gradient in other colours", "files": "forms", "css": ".fx-turning { background: conic-gradient(var(--magenta) 70%, var(--line) 0) }", "expect": ["icon colour"] },
+  { "name": "an open tooltip", "files": "forms", "css": ".fx-tip { border-radius: 2px }", "expect": ["box 2 radius"] }
 ]

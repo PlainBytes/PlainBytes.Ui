@@ -224,7 +224,7 @@ internal sealed class ThingReader(Visual root, Func<Visual, int?> itemOf, ISet<s
                 var channels = Channels(solid.Color, solid.Opacity * opacity);
                 return channels[3] > 0 ? channels : null;
             default:
-                problems.Add($"{place.Source} is painted with a {brush.GetType().Name}, which can't be measured");
+                problems.Add($"{place.Source} is painted with a {brush.GetType().Name}, which can't be measured. Set Parity.IsDrawing on it in the sample to compare its size and foreground instead");
                 return null;
         }
     }

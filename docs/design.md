@@ -146,7 +146,9 @@ The parity check has limits:
 
 - Letter shapes and icon outlines aren't compared, only their bounds, text style and colours. The images are there to look at.
 - The order in which things overlap, text carets, scroll bars and motion aren't compared.
-- Effects, opacity masks, gradients and background images can't be measured, so they fail.
+- Effects, masks, background images and several backgrounds on one element can't be measured, so they fail. So does a control that the browser draws itself. One that our CSS styles is measured, with the parts that the browser builds it from, such as the thumb of a slider.
+- A gradient on the web counts as an icon with its colours, and a gradient of one colour as a box. A drawing or gradient on Avalonia is compared by its bounds and one colour.
+- The web is measured with reduced motion. A tooltip that waits before it opens is compared only where the preview shows it open. The list that a `<select>` opens is drawn by the browser and isn't compared.
 - Only what the preview shows is compared. An item that can't take focus is measured at rest only, unless it is disabled, which is also hovered.
 - Accessible names are compared where the web sets an `aria-label`. Roles aren't compared.
 

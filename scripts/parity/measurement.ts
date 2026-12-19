@@ -21,7 +21,7 @@ type Common = Rect & {
 };
 
 /** A filled or outlined rectangle. Edges and corners go clockwise, edges from the top and corners from the top left. */
-export type Box = Common & { 
+export type Box = Common & {
   kind: 'box'; fill: Rgba | null; edges: Edge[]; radius: number[]; shadows: Shadow[];
   /** The outline that the CSS draws around what has the focus. Only for messages. */
   ring?: boolean;

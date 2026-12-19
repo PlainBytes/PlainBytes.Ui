@@ -1,0 +1,81 @@
+<!-- The same look as forms.html, from Avalonia's own controls. -->
+<StackPanel xmlns="https://github.com/avaloniaui"
+            xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+            xmlns:gallery="using:PlainBytes.Ui.Gallery"
+            Spacing="12">
+    <Slider x:Name="Slider" Width="300" Height="24" HorizontalAlignment="Left" CornerRadius="4" Value="40" Maximum="100" ClipToBounds="False"
+            AutomationProperties.Name="Context to keep">
+        <Slider.Template>
+            <ControlTemplate TargetType="Slider">
+                <Panel Background="Transparent">
+                    <Border Height="4" Background="{DynamicResource LineStrongBrush}" />
+                    <Track x:Name="PART_Track" Orientation="Horizontal" Minimum="{TemplateBinding Minimum}" Maximum="{TemplateBinding Maximum}" Value="{TemplateBinding Value, Mode=TwoWay}">
+                        <Track.DecreaseButton>
+                            <RepeatButton x:Name="PART_DecreaseButton" HorizontalAlignment="Stretch" Focusable="False" ClipToBounds="False">
+                                <RepeatButton.Template>
+                                    <ControlTemplate TargetType="RepeatButton">
+                                        <!-- To the middle of the thumb. -->
+                                        <Border Height="4" Margin="0,0,-6,0" Background="{DynamicResource IndigoBrush}" />
+                                    </ControlTemplate>
+                                </RepeatButton.Template>
+                            </RepeatButton>
+                        </Track.DecreaseButton>
+                        <Track.IncreaseButton>
+                            <RepeatButton x:Name="PART_IncreaseButton" Focusable="False">
+                                <RepeatButton.Template>
+                                    <ControlTemplate TargetType="RepeatButton"><Panel Background="Transparent" /></ControlTemplate>
+                                </RepeatButton.Template>
+                            </RepeatButton>
+                        </Track.IncreaseButton>
+                        <Thumb Width="12" Height="20">
+                            <Thumb.Template>
+                                <ControlTemplate TargetType="Thumb"><Border CornerRadius="2" Background="{DynamicResource IndigoBrush}" /></ControlTemplate>
+                            </Thumb.Template>
+                        </Thumb>
+                    </Track>
+                </Panel>
+            </ControlTemplate>
+        </Slider.Template>
+    </Slider>
+    <ProgressBar x:Name="Progress" Width="300" Height="8" HorizontalAlignment="Left" Value="62" Maximum="100">
+        <ProgressBar.Template>
+            <ControlTemplate TargetType="ProgressBar">
+                <Border CornerRadius="2" ClipToBounds="True" Background="{DynamicResource LineBrush}">
+                    <Border x:Name="PART_Indicator" HorizontalAlignment="Left" Background="{DynamicResource IndigoBrush}" />
+                </Border>
+            </ControlTemplate>
+        </ProgressBar.Template>
+    </ProgressBar>
+    <TextBox x:Name="Area" Width="200" Height="120" HorizontalAlignment="Left" FontSize="14" LineHeight="20" TextWrapping="Wrap" AcceptsReturn="True"
+             ClipToBounds="False" Foreground="{DynamicResource InkBrush}" Text="Keep the worktree after the run, so the changes can be read.&#10;&#10;Then merge.">
+        <TextBox.Template>
+            <ControlTemplate TargetType="TextBox">
+                <Border Padding="10,5" CornerRadius="4" BorderThickness="1" Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource LineStrongBrush}">
+                    <TextPresenter x:Name="PART_TextPresenter" Text="{TemplateBinding Text, Mode=TwoWay}" LineHeight="{TemplateBinding LineHeight}" TextWrapping="{TemplateBinding TextWrapping}" />
+                </Border>
+            </ControlTemplate>
+        </TextBox.Template>
+    </TextBox>
+    <Panel x:Name="Chevron" Width="16" Height="16" HorizontalAlignment="Left">
+        <Border Width="6" Height="6" BorderThickness="0,0,1.5,1.5" BorderBrush="{DynamicResource InkMutedBrush}" RenderTransform="rotate(45deg)" />
+    </Panel>
+    <!-- Draws itself, so only its size and colour are compared. -->
+    <TickBar x:Name="Turning" Width="16" Height="16" HorizontalAlignment="Left"
+             gallery:Parity.IsDrawing="True" TextElement.Foreground="{DynamicResource IndigoBrush}" />
+    <Panel x:Name="Tipped" Width="100" Height="60" HorizontalAlignment="Left">
+        <Border Width="32" Height="24" HorizontalAlignment="Left" VerticalAlignment="Top" Background="{DynamicResource SurfaceSelectedBrush}" />
+        <!-- ToolTip.IsOpen does nothing until the window is shown, so a popup holds the open one. -->
+        <Popup IsOpen="True" ShouldUseOverlayLayer="True" Placement="AnchorAndGravity" PlacementAnchor="TopLeft" PlacementGravity="BottomRight" VerticalOffset="32">
+            <!-- Fluent hides a tooltip that it didn't open itself. -->
+            <ToolTip Opacity="1">
+                <ToolTip.Template>
+                    <ControlTemplate TargetType="ToolTip">
+                        <Border Padding="8,4" CornerRadius="4" Background="{DynamicResource InkBrush}" BoxShadow="{DynamicResource ShadowOverlay}">
+                            <TextBlock FontSize="12" LineHeight="16" Foreground="{DynamicResource SurfaceBrush}">Run again</TextBlock>
+                        </Border>
+                    </ControlTemplate>
+                </ToolTip.Template>
+            </ToolTip>
+        </Popup>
+    </Panel>
+</StackPanel>
