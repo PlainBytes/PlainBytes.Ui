@@ -1,0 +1,6 @@
+/* Progress bar */
+.pb-progress { appearance: none; display: block; width: 100%; height: var(--progress-bar-height); border: 0; border-radius: var(--radius-xs); background: var(--line); overflow: hidden; }
+.pb-progress::-webkit-progress-bar { background: none; }
+.pb-progress::-webkit-progress-value { background: var(--indigo); }
+.pb-progress::-moz-progress-bar { background: var(--indigo); }
+.pb-progress:indeterminate::-moz-progress-bar { background: none; }

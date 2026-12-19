@@ -182,3 +182,45 @@ test.describe('Slider', () => {
     await expect(slider).toHaveValue('1');
   });
 });
+
+test.describe('ProgressBar', () => {
+  test('a bar has its name and value, and cannot be focused', async ({ page }) => {
+    await page.goto('previews/ProgressBar/light/');
+    const bar = page.getByRole('progressbar', { name: 'Indexing files' });
+    await expect(bar).toHaveJSProperty('value', 62);
+    await page.keyboard.press('Tab');
+    await expect(page.locator('.pb-progress:focus')).toHaveCount(0);
+  });
+
+  test('a bar without a value is empty and still', async ({ page }) => {
+    await page.goto('previews/ProgressBar/light/');
+    const bar = page.getByRole('progressbar', { name: 'Queued' });
+    const empty = await bar.screenshot({ animations: 'allow' });
+    await bar.evaluate((el) => el.removeAttribute('value'));
+    await expect(bar).toHaveJSProperty('position', -1);
+    expect((await bar.screenshot({ animations: 'allow' })).equals(empty)).toBe(true);
+    expect(await bar.evaluate((el) => el.getAnimations({ subtree: true }).length)).toBe(0);
+  });
+});
+
+test.describe('Expander', () => {
+  test('Enter and Space open and close it', async ({ page }) => {
+    await page.goto('previews/Expander/light/');
+    const head = page.locator('summary', { hasText: 'Environment' });
+    const body = page.getByText('No variables set.');
+    await expect(body).toBeHidden();
+    await page.keyboard.press('Tab');
+    await page.keyboard.press('Tab');
+    await expect(head).toBeFocused();
+    await page.keyboard.press('Enter');
+    await expect(body).toBeVisible();
+    await page.keyboard.press('Enter');
+    await expect(body).toBeHidden();
+    await page.keyboard.press('Space');
+    await expect(body).toBeVisible();
+    await page.keyboard.press('Space');
+    await expect(body).toBeHidden();
+    await head.click();
+    await expect(body).toBeVisible();
+  });
+});
