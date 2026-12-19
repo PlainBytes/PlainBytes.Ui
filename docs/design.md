@@ -68,10 +68,11 @@ PlainBytes.Ui/
       Base/                        # accent, corner radii, focus ring
       Components/                  # control themes, written by hand
     PlainBytes.Ui.Avalonia.Gallery/ # sample app, one sample per component
+    PlainBytes.Ui.Avalonia.Parity/ # measures the samples for the parity check
     PlainBytes.Ui.Avalonia.Tests/  # headless tests of the themes, samples and package
     consumer/                      # app that installs the packed package
   site/                            # catalogue site (Astro), consumes @plainbytes/ui via the workspace
-  scripts/                         # build, contrast check, artifact export (Node 24, TS run directly)
+  scripts/                         # build, contrast check, parity check, artifact export (Node 24, TS run directly)
   tests/                           # element behaviour, visual and a11y checks
   .github/workflows/               # ci.yml, release.yml, security.yml
 ```
@@ -137,8 +138,17 @@ Spinners, status marks, tags, pane headers, steppers and the rest stay plain mar
 - Vitest with jsdom for element behaviour: keyboard paths, events, ARIA attributes, size clamping and storage.
 - Playwright with headless Chromium against the built catalogue site: every component's preview in light and dark at 1280px and 390px, compared with committed screenshots, and axe on every catalogue page.
 - A consumer smoke test: a tiny Astro page and a tiny React and Fluent page install the packed tarballs (`npm pack`) and build.
-- xUnit with Avalonia's headless platform, in its own CI job: every button kind, size and state against the tokens in both themes, label positions against the browser's, scroll bars, and the package contents. One test fails when a theme hard-codes a value. Another compares the labels, kinds and states in each gallery sample with the component's `preview.html`.
+- xUnit with Avalonia's headless platform, in its own CI job: every button kind, size and state against the tokens in both themes, label positions against the browser's, scroll bars, and the package contents. One test fails when a theme hard-codes a value. Others choose every component in the gallery in both themes.
 - An Avalonia consumer: `avalonia/consumer` installs the packed NuGet package and checks the rendered buttons in both themes.
+- The parity check, `scripts/parity.ts`, in its own CI job. It measures each matched `preview.html` in Chromium and its gallery sample on Avalonia's headless platform, at 100% scale, and compares what is painted: boxes, text and icons with their places, sizes and colours. It does so in light and dark, at rest and, for items that can take focus, at hover, pressed and keyboard focus. `components/parity.json` lists every component as matched, pending, skipped or on one side only, with reasons and accepted differences. A missing or undeclared component, variant or sample fails. Each run saves side-by-side images, and `--self-check` runs broken fixtures to prove that the check finds what it should.
+
+The parity check has limits:
+
+- Letter shapes and icon outlines aren't compared, only their bounds, text style and colours. The images are there to look at.
+- The order in which things overlap, text carets, scroll bars and motion aren't compared.
+- Effects, opacity masks, gradients and background images can't be measured, so they fail.
+- Only what the preview shows is compared. An item that can't take focus is measured at rest only, unless it is disabled, which is also hovered.
+- Accessible names are compared where the web sets an `aria-label`. Roles aren't compared.
 
 ## Versioning and release
 
@@ -221,7 +231,7 @@ After each release, `scripts/export-artifact.ts` writes the `project/` folder, a
 
 - **Skills need network and npm on first use** in a project without the package installed. The cache covers later uses without a network, and the skill reports the cause plainly.
 - **The latest release can change what a skill reads.** A project without the package gets the newest guide on each run. A project that installs the package keeps its own version until it updates.
-- **Avalonia and the web drift apart.** Shared values come from `tokens.json`, and the tests compare the gallery samples with the web previews.
+- **Avalonia and the web drift apart.** Shared values come from `tokens.json`, and the parity check compares the gallery samples with the web previews in CI.
 - **Fluent overrides drift when Fluent renames tokens.** A test in `ui-fluent` checks that every overridden key still exists in the installed Fluent version.
 - **Light-DOM elements and React.** If React re-renders and replaces a handle element, listeners are lost. Elements delegate events from the host element, never bind to children, so this can't happen.
 - **Visual regressions in Whiphand during adoption.** Each pull request carries before-and-after screenshots in both themes.
