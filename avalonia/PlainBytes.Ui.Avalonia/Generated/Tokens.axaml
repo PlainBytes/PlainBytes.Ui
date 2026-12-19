@@ -435,9 +435,9 @@
   <x:Double x:Key="ButtonLabelSize">14</x:Double>
   <x:Double x:Key="ButtonGhostUnderlineOffset">3</x:Double>
   <x:Double x:Key="AppButtonIconGap">6</x:Double>
-  <x:Double x:Key="IconButtonTipKeySize">11</x:Double>
-  <FontWeight x:Key="IconButtonTipKeyWeight">500</FontWeight>
-  <x:Double x:Key="IconButtonTipKeyGap">6</x:Double>
-  <x:Double x:Key="IconButtonTipKeyOpacity">0.8</x:Double>
+  <x:Double x:Key="TooltipKeySize">11</x:Double>
+  <FontWeight x:Key="TooltipKeyWeight">500</FontWeight>
+  <x:Double x:Key="TooltipKeyGap">6</x:Double>
+  <x:Double x:Key="TooltipKeyOpacity">0.8</x:Double>
   <x:Double x:Key="ScrollBarWidth">8</x:Double>
 </ResourceDictionary>

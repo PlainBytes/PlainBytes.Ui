@@ -95,7 +95,7 @@ public class ThemeTests
     {
         Assert.Equal(new Thickness(18, 0), Resource<Thickness>("ButtonSidePadding", variant));
         Assert.Equal(new Thickness(12, 0), Resource<Thickness>("Space3Inset", variant));
-        Assert.Equal(FontWeight.Medium, Resource<FontWeight>("IconButtonTipKeyWeight", variant));
+        Assert.Equal(FontWeight.Medium, Resource<FontWeight>("TooltipKeyWeight", variant));
         Assert.Equal(6d, Resource<double>("AppButtonIconGap", variant));
         Assert.Equal(Resource<Color>("ButtonPrimaryHover", variant), Resource<ISolidColorBrush>("ButtonPrimaryHoverBrush", variant).Color);
     }

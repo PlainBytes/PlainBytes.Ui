@@ -125,7 +125,7 @@
 .pb .pb-btn--danger-fill { color: var(--surface); }
 .pb-btn:disabled, .pb-btn[aria-disabled="true"] { background: var(--surface-sunken); color: var(--ink-muted); box-shadow: inset 0 0 0 var(--hairline) var(--line); cursor: not-allowed; }
 
-/* Icon button + tooltip */
+/* Icon button */
 .pb-iconbtn { display: inline-grid; place-items: center; width: var(--control-m); height: var(--control-m); padding: 0; border: 0; border-radius: var(--radius-m); background: transparent; color: var(--ink-muted); cursor: pointer; }
 .pb-iconbtn:hover { background: var(--surface-hover); color: var(--ink); }
 .pb-iconbtn[aria-pressed="true"] { background: var(--indigo-tint); color: var(--indigo); }
@@ -135,8 +135,20 @@
 .pb-iconbtn--s { width: var(--control-s); height: var(--control-s); }
 .pb-toolbar { display: flex; align-items: center; gap: var(--space-1); }
 .pb-toolbar__sep { width: var(--hairline); align-self: stretch; margin: var(--space-1) var(--space-1); background: var(--line); }
+
+/* Tooltip */
 .pb-tip { display: inline-block; padding: var(--space-1) var(--space-2); border-radius: var(--radius-s); box-shadow: var(--shadow-overlay); background: var(--ink); color: var(--surface); font: var(--type-app-caption-weight) var(--type-app-caption-size)/var(--type-app-caption-line-height) var(--font-sans); white-space: nowrap; }
-.pb-tip kbd { font: var(--icon-button-tip-key-weight) var(--icon-button-tip-key-size)/1 var(--font-mono); margin-left: var(--icon-button-tip-key-gap); opacity: var(--icon-button-tip-key-opacity); }
+.pb-tip kbd { font: var(--tooltip-key-weight) var(--tooltip-key-size)/1 var(--font-mono); margin-left: var(--tooltip-key-gap); opacity: var(--tooltip-key-opacity); }
+/* Wrapper: opens the tip below its control, 400ms after the pointer arrives or at once on keyboard focus. */
+.pb-tooltip { position: relative; display: inline-flex; }
+.pb-tooltip > .pb-tip { position: absolute; z-index: 10; top: calc(100% + var(--space-2)); left: 50%; transform: translateX(-50%); visibility: hidden; }
+/* Covers the gap, so the tip stays open while the pointer moves onto it. */
+.pb-tooltip > .pb-tip::before { content: ""; position: absolute; inset: calc(var(--space-2) * -1) 0; z-index: -1; }
+.pb-tooltip--top > .pb-tip { top: auto; bottom: calc(100% + var(--space-2)); }
+.pb-tooltip--end > .pb-tip { left: auto; right: 0; transform: none; }
+.pb-tooltip:hover > .pb-tip { visibility: visible; transition: visibility 0s 400ms; }
+.pb-tooltip:has(:focus-visible) > .pb-tip, .pb-tooltip.is-open > .pb-tip { visibility: visible; transition: none; }
+.pb-tooltip.is-dismissed > .pb-tip { visibility: hidden; transition: none; }
 
 /* Spinners: two shapes from the logo. Indigo by default; inherit currentColor. */
 .pb-spin { display: inline-block; flex: none; width: var(--icon-s); height: var(--icon-s); color: var(--indigo); overflow: visible; }

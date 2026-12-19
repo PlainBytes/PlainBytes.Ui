@@ -147,7 +147,7 @@ test('component values become custom properties', () => {
 
 test('component values become typed resources', () => {
   assert.match(axaml, /<Thickness x:Key="ButtonSidePadding">18,0<\/Thickness>/);
-  assert.match(axaml, /<FontWeight x:Key="IconButtonTipKeyWeight">500<\/FontWeight>/);
+  assert.match(axaml, /<FontWeight x:Key="TooltipKeyWeight">500<\/FontWeight>/);
   assert.match(axaml, /<x:Double x:Key="AppButtonIconGap">6<\/x:Double>/);
   assert.match(axaml, /<x:Double x:Key="ScrollBarWidth">8<\/x:Double>/);
 });
