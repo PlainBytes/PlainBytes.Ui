@@ -2,54 +2,54 @@
 // Usage: node scripts/parity.ts [--self-check], after npm run build. It needs the .NET 10 SDK and Playwright's Chromium.
 import { spawn } from 'node:child_process';
 import { once } from 'node:events';
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { parseArgs } from 'node:util';
-import { chromium } from '@playwright/test';
+import { chromium, type Browser } from '@playwright/test';
 import { parseCard } from '../site/src/lib/cards.ts';
 import { accept, compare, describe } from './parity/compare.ts';
 import { readList } from './parity/list.ts';
 import { THEMES, type Measurement, type Page, type Theme } from './parity/measurement.ts';
+import { imageName, writeReport, type Result } from './parity/report.ts';
 import { measureWeb } from './parity/web.ts';
 
 const root = new URL('../', import.meta.url).pathname;
+const REPORT = 'avalonia/artifacts/parity';
 const PROJECT = 'avalonia/PlainBytes.Ui.Avalonia.Parity';
 /** The width of a preview whose card gives none. The catalogue tests use the same. */
 const WIDTH = 1280;
 
 type Measured = Record<string, Record<Theme, Measurement>>;
 
-async function web(pages: Page[]): Promise<Measured> {
-  // Without hinting, so a text is as wide as its font says. Hinted letters are whole pixels wide, and Avalonia's are not.
-  const browser = await chromium.launch({ args: ['--font-render-hinting=none'] });
-  try {
-    const results = await Promise.all(pages.map(async (page) => {
-      const [light, dark] = await Promise.all(THEMES.map((theme) => measureWeb(browser, root, page, theme)));
-      return [page.name, { light, dark }] as const;
-    }));
-    return Object.fromEntries(results);
-  } finally {
-    await browser.close();
-  }
+/** Measures the pages on both sides at once, and saves what they look like when there are folders for it. */
+async function measure(browser: Browser, work: string, pages: Page[], images?: { web: string; avalonia: string }): Promise<{ web: Measured; avalonia: Measured }> {
+  // The web side can have several versions of one fixture. Avalonia has the file as it is.
+  const files = [...new Map(pages.map((p) => [p.fixture ?? p.name, { ...p, name: p.fixture ?? p.name }])).values()];
+  const [web, avalonia] = await Promise.all([measureAllWeb(browser, pages, images?.web), measureAvalonia(work, files, images?.avalonia)]);
+  return { web, avalonia };
 }
 
-async function avalonia(pages: Page[]): Promise<Measured> {
-  const folder = mkdtempSync(join(tmpdir(), 'pb-parity-'));
-  try {
-    const [input, output] = [join(folder, 'pages.json'), join(folder, 'measurements.json')];
-    writeFileSync(input, JSON.stringify(pages.map(({ name, width, height, fixture }) => ({ name, width, height, fixture }))));
-    const run = spawn('dotnet', ['run', '--project', PROJECT, '-c', 'Release', '--', input, output], { cwd: root, stdio: ['ignore', 2, 2] });
-    const [code] = await once(run, 'exit');
-    if (code !== 0) throw new Error(`${PROJECT} ended with ${code}`);
-    return JSON.parse(readFileSync(output, 'utf8'));
-  } finally {
-    rmSync(folder, { recursive: true });
+async function measureAllWeb(browser: Browser, pages: Page[], images?: string): Promise<Measured> {
+  const measured: Measured = {};
+  for (const page of pages) {
+    const [light, dark] = await Promise.all(THEMES.map((theme) => measureWeb(browser, root, page, theme, images && join(images, imageName(page.name, theme)))));
+    measured[page.name] = { light, dark };
   }
+  return measured;
 }
 
-/** Compares the matched components, and returns what differs. */
-async function checkComponents(): Promise<string[]> {
+async function measureAvalonia(work: string, pages: Page[], images?: string): Promise<Measured> {
+  const [input, output] = [join(work, 'pages.json'), join(work, 'measurements.json')];
+  writeFileSync(input, JSON.stringify(pages.map(({ name, width, height, fixture }) => ({ name, width, height, fixture }))));
+  const run = spawn('dotnet', ['run', '--project', PROJECT, '-c', 'Release', '--', input, output, ...(images ? [images] : [])], { cwd: root, stdio: ['ignore', 2, 2] });
+  const [code] = await once(run, 'exit');
+  if (code !== 0) throw new Error(`${PROJECT} ended with ${code}`);
+  return JSON.parse(readFileSync(output, 'utf8'));
+}
+
+/** Compares the matched components, writes the report and returns what differs. */
+async function checkComponents(browser: Browser, work: string): Promise<string[]> {
   const list = readList(root);
   const pages = Object.entries(list).flatMap(([name, entry]): Page[] => {
     if (entry.status !== 'matched') return [];
@@ -57,12 +57,18 @@ async function checkComponents(): Promise<string[]> {
     const card = parseCard(html);
     return [{ name, html, items: entry.items!, width: card.width ?? WIDTH, height: card.height }];
   });
-  const [onWeb, onAvalonia] = await Promise.all([web(pages), avalonia(pages)]);
-  const problems = pages.flatMap(({ name }) => {
-    const differences = THEMES.flatMap((theme) => compare({ component: name, theme }, onWeb[name][theme], onAvalonia[name][theme]));
+  const images = { web: join(work, 'web'), avalonia: join(work, 'avalonia') };
+  for (const folder of Object.values(images)) mkdirSync(folder);
+  const { web, avalonia } = await measure(browser, work, pages, images);
+  const results = pages.map(({ name }): Result => {
+    const differences = THEMES.flatMap((theme) => compare({ component: name, theme }, web[name][theme], avalonia[name][theme]));
     const { left, unused } = accept(differences, list[name].accepted ?? []);
-    return [...left.map(describe), ...unused.map((a) => `${name}: the accepted difference in ${a.item ? `${a.item}, ` : ''}${a.property} no longer occurs. Remove it from components/parity.json`)];
+    const problems = [...left.map(describe), ...unused.map((a) => `${name}: the accepted difference in ${a.item ? `${a.item}, ` : ''}${a.property} no longer occurs. Remove it from components/parity.json`)];
+    return { name, problems };
   });
+  await writeReport(browser, join(root, REPORT), images, results);
+  console.log(`The images are in ${REPORT}/index.html.`);
+  const problems = results.flatMap((r) => r.problems);
   if (!problems.length) console.log(`${pages.length} components look the same on the web and Avalonia.`);
   return problems;
 }
@@ -71,17 +77,16 @@ async function checkComponents(): Promise<string[]> {
 type Fixture = { name: string; files: string; css?: string; html?: string; expect: string[] };
 
 /** Proves that the check finds what it is for, by running broken fixtures through both sides. */
-async function checkItself(): Promise<string[]> {
+async function checkItself(browser: Browser, work: string): Promise<string[]> {
   const folder = join(root, 'scripts/parity/fixtures');
   const fixtures: Fixture[] = JSON.parse(readFileSync(join(folder, 'fixtures.json'), 'utf8'));
   const pages = fixtures.map(({ name, files, css = '', html = '' }): Page => ({
     name, items: '.fx-item', width: 600, height: 560, fixture: `${files}.axaml`,
     html: readFileSync(join(folder, `${files}.html`), 'utf8').replace('</head>', `<style>${css}</style></head>`).replace('</body>', `${html}</body>`),
   }));
-  const files = new Map(pages.map((p) => [p.fixture!, { ...p, name: p.fixture! }]));
-  const [onWeb, onAvalonia] = await Promise.all([web(pages), avalonia([...files.values()])]);
+  const { web, avalonia } = await measure(browser, work, pages);
   const problems = fixtures.flatMap(({ name, expect }, i) => THEMES.flatMap((theme) => {
-    const differences = compare({ component: name, theme }, onWeb[name][theme], onAvalonia[pages[i].fixture!][theme]);
+    const differences = compare({ component: name, theme }, web[name][theme], avalonia[pages[i].fixture!][theme]);
     const missing = expect.filter((property) => !differences.some((d) => d.property === property));
     return [
       ...differences.filter((d) => !expect.includes(d.property)).map((d) => `Not expected: ${describe(d)}`),
@@ -93,7 +98,16 @@ async function checkItself(): Promise<string[]> {
 }
 
 const { values } = parseArgs({ options: { 'self-check': { type: 'boolean', default: false } } });
-const problems = await (values['self-check'] ? checkItself() : checkComponents());
+// Without hinting, so a text is as wide as its font says. Hinted letters are whole pixels wide, and Avalonia's are not.
+const browser = await chromium.launch({ args: ['--font-render-hinting=none'] });
+const work = mkdtempSync(join(tmpdir(), 'pb-parity-'));
+let problems: string[];
+try {
+  problems = await (values['self-check'] ? checkItself(browser, work) : checkComponents(browser, work));
+} finally {
+  rmSync(work, { recursive: true });
+  await browser.close();
+}
 for (const problem of problems) console.error(problem);
 if (problems.length) {
   console.error(`${problems.length} problems.`);

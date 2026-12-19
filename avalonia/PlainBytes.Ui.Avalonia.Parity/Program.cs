@@ -3,10 +3,10 @@ using System.Text.Json;
 using Avalonia.Headless;
 using PlainBytes.Ui.ParityCheck;
 
-// Called by scripts/parity.ts: reads the pages to measure from one file, and writes the measurements to another.
-if (args is not [var input, var output])
+// Called by scripts/parity.ts: reads the pages to measure from one file, and writes the measurements to another and the images to a folder.
+if (args is not [var input, var output, .. var rest] || rest.Length > 1)
 {
-    Console.Error.WriteLine("Usage: PlainBytes.Ui.Avalonia.Parity <pages.json> <measurements.json>");
+    Console.Error.WriteLine("Usage: PlainBytes.Ui.Avalonia.Parity <pages.json> <measurements.json> [<folder for images>]");
     return 2;
 }
 
@@ -18,7 +18,7 @@ using var session = HeadlessUnitTestSession.StartNew(typeof(HeadlessApp));
 var measured = session.Dispatch(
     () => pages.ToDictionary(
         page => page.Name,
-        page => new[] { "light", "dark" }.ToDictionary(theme => theme, theme => PageReader.Measure(page, theme))),
+        page => new[] { "light", "dark" }.ToDictionary(theme => theme, theme => PageReader.Measure(page, theme, rest is [var images] ? Path.Combine(images, $"{page.Name}-{theme}.png") : null))),
     CancellationToken.None).GetAwaiter().GetResult();
 
 File.WriteAllText(output, JsonSerializer.Serialize(measured, options));

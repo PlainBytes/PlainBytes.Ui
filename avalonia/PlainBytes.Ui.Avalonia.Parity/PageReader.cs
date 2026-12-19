@@ -8,6 +8,7 @@ using Avalonia.Input;
 using Avalonia.Layout;
 using Avalonia.LogicalTree;
 using Avalonia.Markup.Xaml;
+using Avalonia.Media.Imaging;
 using Avalonia.Styling;
 using Avalonia.VisualTree;
 using PlainBytes.Ui.Gallery;
@@ -51,10 +52,16 @@ internal sealed class PageReader : IDisposable
 
     public void Dispose() => window.Close();
 
-    public static Measurement Measure(Page page, string theme)
+    public static Measurement Measure(Page page, string theme, string? image)
     {
         var problems = new SortedSet<string>(StringComparer.Ordinal);
         using var rest = new PageReader(page, theme, problems);
+        if (image is not null)
+        {
+            using var frame = rest.window.CaptureRenderedFrame()!;
+            frame.Save(image, new PngBitmapEncoderOptions());
+        }
+
         List<Shot> shots = [rest.Shoot(null, "at rest")];
         for (var i = 0; i < rest.items.Count; i++)
         {

@@ -21,7 +21,7 @@ const NATIVE = /^(checkbox|radio|range|color|file)$/;
 /** Room under the page for the pointer to rest on nothing. */
 export const PARK = 40;
 
-export async function measureWeb(browser: Browser, root: string, page: Page, theme: Theme): Promise<Measurement> {
+export async function measureWeb(browser: Browser, root: string, page: Page, theme: Theme, image?: string): Promise<Measurement> {
   const tab = await browser.newPage({ viewport: { width: page.width, height: page.height + PARK }, reducedMotion: 'reduce', deviceScaleFactor: 1 });
   try {
     await tab.route('http://ui.test/**', (route) => {
@@ -33,6 +33,8 @@ export async function measureWeb(browser: Browser, root: string, page: Page, the
     await tab.evaluate(() => document.fonts.ready);
     const content = await tab.evaluate(() => document.documentElement.scrollHeight);
     if (content > page.height + PARK) await tab.setViewportSize({ width: page.width, height: content + PARK });
+
+    if (image) await tab.screenshot({ path: image });
 
     const { items, labels } = await markItems(tab, page.items);
     const reader = new Reader(tab, await tab.context().newCDPSession(tab));
