@@ -10,5 +10,6 @@
   { "name": "an extra item on the web", "files": "parts", "html": "<span class=\"fx-item\">Extra</span>", "expect": ["number of items"] },
   { "name": "an extra item on Avalonia", "files": "parts", "css": ".fx-chip { display: none }", "expect": ["number of items"] },
   { "name": "Fluent's blue on a checked control, and a circle", "files": "fluent", "expect": ["box fill", "box radius"] },
-  { "name": "a control that draws itself", "files": "drawing", "expect": ["measurement", "an extra icon of 24px by 24px"] }
+  { "name": "a control that draws itself", "files": "drawing", "expect": ["measurement", "an extra icon of 24px by 24px"] },
+  { "name": "a mask", "files": "parts", "css": ".fx-chip { mask-image: linear-gradient(black, black) }", "expect": ["measurement"] }
 ]

@@ -8,7 +8,7 @@ const STYLES = [
   'appearance', 'background-color', 'background-image', 'border-top-width', 'border-right-width', 'border-bottom-width', 'border-left-width',
   'border-top-color', 'border-right-color', 'border-bottom-color', 'border-left-color', 'border-top-left-radius', 'border-top-right-radius',
   'border-bottom-right-radius', 'border-bottom-left-radius', 'box-shadow', 'box-sizing', 'clip-path', 'color', 'display', 'fill', 'filter', 'font-family',
-  'font-size', 'font-style', 'font-weight', 'height', 'letter-spacing', 'opacity', 'outline-color', 'outline-offset', 'outline-style', 'outline-width',
+  'font-size', 'font-style', 'font-weight', 'height', 'letter-spacing', 'mask-image', 'opacity', 'outline-color', 'outline-offset', 'outline-style', 'outline-width',
   'overflow-x', 'overflow-y', 'stroke', 'text-decoration-line', 'text-transform', 'transform', 'visibility', 'width',
 ] as const;
 type Styles = Record<(typeof STYLES)[number], string>;
@@ -298,6 +298,7 @@ class Reader {
       }
       if (style['background-image'] !== 'none') this.problems.add(`${source} has a background image, which can't be measured`);
       if (style.filter !== 'none') this.problems.add(`${source} has a filter, which can't be measured`);
+      if (style['mask-image'] !== 'none') this.problems.add(`${source} has a mask, which can't be measured`);
 
       const fill = this.colour(style['background-color'], opacity);
       if (style['clip-path'].startsWith('polygon(')) {
