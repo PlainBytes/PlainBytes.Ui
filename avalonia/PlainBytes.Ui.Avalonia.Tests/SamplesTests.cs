@@ -5,9 +5,11 @@ using Avalonia.Controls;
 using Avalonia.Data;
 using Avalonia.Headless;
 using Avalonia.Headless.XUnit;
+using Avalonia.Input;
 using Avalonia.Logging;
 using Avalonia.LogicalTree;
 using Avalonia.Media;
+using Avalonia.Styling;
 using PlainBytes.Ui.Gallery;
 using static PlainBytes.Ui.Tests.TestUi;
 
@@ -107,22 +109,21 @@ public partial class SamplesTests
         }));
 
     [AvaloniaFact]
-    public void The_gallery_shows_every_sample_and_follows_the_theme()
+    public void The_gallery_starts_by_following_the_system()
     {
+        Assert.Equal(ThemeVariant.Default, new App().RequestedThemeVariant ?? ThemeVariant.Default);
         var application = Application.Current!;
         var before = application.RequestedThemeVariant;
         var window = new MainWindow();
         window.Show();
         try
         {
-            var text = window.GetLogicalDescendants().OfType<TextBlock>().Select(block => block.Text).ToList();
-            Assert.All(Samples.Components, component => Assert.Contains(component, text));
-
-            foreach (var variant in new[] { "Light", "Dark" })
+            Assert.Equal("System", Assert.IsType<ListBoxItem>(List(window, "Themes").SelectedItem).Content);
+            // The app has the system's theme unless it is given one, and the window follows the app.
+            foreach (var variant in new[] { "Dark", "Light" })
             {
                 application.RequestedThemeVariant = Variant(variant);
-                using var frame = window.CaptureRenderedFrame()!;
-                Assert.Equal(Resource<Color>("Surface", variant), Pixel(frame, 2, 2));
+                AssertTheme(window, variant);
             }
         }
         finally
@@ -132,12 +133,96 @@ public partial class SamplesTests
         }
     }
 
-    // Only a fixed variant, on the app or the window, would stop it following the system.
-    [Fact]
-    public void The_gallery_does_not_fix_a_theme() =>
-        Assert.All(
-            Directory.EnumerateFiles(Path.GetDirectoryName(Folder)!, "*.axaml*"),
-            file => Assert.DoesNotContain("RequestedThemeVariant", File.ReadAllText(file)));
+    [AvaloniaFact]
+    public void The_gallery_shows_the_chosen_component_in_the_chosen_theme()
+    {
+        var errors = ErrorsIn(() =>
+        {
+            var window = new MainWindow();
+            window.Show();
+            try
+            {
+                var (components, themes) = (List(window, "Components"), List(window, "Themes"));
+                Assert.Equal(Samples.Components, components.Items);
+                foreach (var (variant, index) in new[] { ("Light", 1), ("Dark", 2) })
+                {
+                    themes.SelectedIndex = index;
+                    foreach (var component in Samples.Components)
+                    {
+                        components.SelectedItem = component;
+                        AssertTheme(window, variant);
+                        Assert.Equal(component, window.FindControl<TextBlock>("Heading")!.Text);
+                        var sample = Assert.IsType<Control>(window.FindControl<ContentControl>("Sample")!.Content, exactMatch: false);
+                        Assert.Equal(Samples.Items(Samples.Load(component)).Select(item => item.Name), Samples.Items(sample).Select(item => item.Name));
+                        Assert.All(Samples.Items(sample), item => Assert.Equal(Variant(variant), item.ActualThemeVariant));
+                    }
+                }
+            }
+            finally
+            {
+                window.Close();
+            }
+        });
+
+        Assert.Empty(errors);
+    }
+
+    [AvaloniaFact]
+    public void The_keyboard_reaches_the_lists_of_the_gallery()
+    {
+        var window = new MainWindow();
+        window.Show();
+        try
+        {
+            var (components, themes) = (List(window, "Components"), List(window, "Themes"));
+            TabTo(components);
+            window.KeyPressQwerty(PhysicalKey.ArrowDown, RawInputModifiers.None);
+            Assert.Equal(1, components.SelectedIndex);
+            TabTo(themes);
+            window.KeyPressQwerty(PhysicalKey.ArrowRight, RawInputModifiers.None);
+            AssertTheme(window, "Light");
+        }
+        finally
+        {
+            window.Close();
+        }
+
+        void TabTo(ListBox list)
+        {
+            for (var i = 0; i < 50 && !list.IsKeyboardFocusWithin; i++) window.KeyPressQwerty(PhysicalKey.Tab, RawInputModifiers.None);
+            Assert.True(list.IsKeyboardFocusWithin, $"Tab doesn't reach {list.Name}");
+        }
+    }
+
+    [AvaloniaFact]
+    public void A_sample_larger_than_the_window_scrolls()
+    {
+        var window = new MainWindow { Width = 400, Height = 100 };
+        window.Show();
+        try
+        {
+            var scroller = window.FindControl<ScrollViewer>("Scroller")!;
+            Assert.True(scroller.Extent.Width > scroller.Viewport.Width && scroller.Extent.Height > scroller.Viewport.Height);
+            scroller.Offset = new Vector(10, 10);
+            Assert.Equal(new Vector(10, 10), scroller.Offset);
+            List(window, "Components").SelectedIndex = 1;
+            Assert.Equal(default, scroller.Offset);
+        }
+        finally
+        {
+            window.Close();
+        }
+    }
+
+    private static ListBox List(MainWindow window, string name) => window.FindControl<ListBox>(name)!;
+
+    /// <summary>Looks at a pixel of the list's pane and one of the sample's.</summary>
+    private static void AssertTheme(Window window, string variant)
+    {
+        using var frame = window.CaptureRenderedFrame()!;
+        Assert.Equal(Resource<Color>("SurfaceSunken", variant), Pixel(frame, 2, 2));
+        Assert.Equal(Resource<Color>("Surface", variant), Pixel(frame, (int)window.Width - 20, 2));
+    }
 
     private static List<string> MissingResources(string xaml, string variant) =>
     [

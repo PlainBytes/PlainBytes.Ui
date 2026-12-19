@@ -2,7 +2,7 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         x:Class="PlainBytes.Ui.Gallery.MainWindow"
         Title="PlainBytes UI gallery"
-        Width="960" Height="640"
+        Width="1120" Height="640"
         Background="{DynamicResource SurfaceBrush}"
         Foreground="{DynamicResource InkBrush}">
     <Window.Styles>
@@ -10,8 +10,53 @@
             <Setter Property="FontSize" Value="{DynamicResource TypeAppHeadingSize}" />
             <Setter Property="FontWeight" Value="{DynamicResource TypeAppHeadingWeight}" />
         </Style>
+        <!-- Only for the window's own lists, so a sample keeps the look of the theme. -->
+        <Style Selector="ListBox.choice">
+            <Setter Property="Background" Value="Transparent" />
+            <Style Selector="^ > ListBoxItem">
+                <Setter Property="Padding" Value="{DynamicResource Space2Inset}" />
+                <Setter Property="MinHeight" Value="{DynamicResource ControlM}" />
+                <Setter Property="VerticalContentAlignment" Value="Center" />
+                <Setter Property="CornerRadius" Value="{DynamicResource RadiusM}" />
+                <Setter Property="FontSize" Value="{DynamicResource TypeAppLabelSize}" />
+                <Setter Property="FontWeight" Value="{DynamicResource TypeAppLabelWeight}" />
+                <Style Selector="^ /template/ ContentPresenter#PART_ContentPresenter">
+                    <Setter Property="Foreground" Value="{DynamicResource InkBrush}" />
+                </Style>
+                <Style Selector="^:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+                    <Setter Property="Background" Value="{DynamicResource SurfaceHoverBrush}" />
+                </Style>
+                <Style Selector="^:selected /template/ ContentPresenter#PART_ContentPresenter">
+                    <Setter Property="Background" Value="{DynamicResource SurfaceSelectedBrush}" />
+                </Style>
+            </Style>
+        </Style>
     </Window.Styles>
-    <ScrollViewer>
-        <StackPanel x:Name="List" Margin="24" Spacing="{DynamicResource Space6}" />
-    </ScrollViewer>
+    <DockPanel>
+        <Border DockPanel.Dock="Left" Width="{DynamicResource SidebarW}"
+                Background="{DynamicResource SurfaceSunkenBrush}"
+                BorderBrush="{DynamicResource LineBrush}" BorderThickness="0,0,1,0">
+            <DockPanel Margin="12">
+                <ListBox x:Name="Themes" Classes="choice" DockPanel.Dock="Bottom"
+                         AutomationProperties.Name="Theme" SelectionChanged="ChangeTheme">
+                    <ListBox.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <StackPanel Orientation="Horizontal" />
+                        </ItemsPanelTemplate>
+                    </ListBox.ItemsPanel>
+                    <ListBoxItem Tag="{x:Static ThemeVariant.Default}">System</ListBoxItem>
+                    <ListBoxItem Tag="{x:Static ThemeVariant.Light}">Light</ListBoxItem>
+                    <ListBoxItem Tag="{x:Static ThemeVariant.Dark}">Dark</ListBoxItem>
+                </ListBox>
+                <ListBox x:Name="Components" Classes="choice"
+                         AutomationProperties.Name="Components" SelectionChanged="ShowSample" />
+            </DockPanel>
+        </Border>
+        <ScrollViewer x:Name="Scroller" HorizontalScrollBarVisibility="Auto">
+            <StackPanel Margin="24" Spacing="{DynamicResource Space6}">
+                <TextBlock x:Name="Heading" Classes="heading" />
+                <ContentControl x:Name="Sample" />
+            </StackPanel>
+        </ScrollViewer>
+    </DockPanel>
 </Window>
