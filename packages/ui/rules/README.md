@@ -25,7 +25,7 @@
 - `signal-ok`, `signal-fail` and `signal-wait` only for state, and always with the word: "passing", "failed", "waiting on you". `signal-wait` (amber) means a person must act; unlike `magenta` it may repeat down a list. Each has a `-tint` ground for bars and chips.
 - Code, diffs and terminals use their own `code-*`, `diff-*` and `ansi-*` tokens; identity marks (workspaces, chart series) use `cat-1` to `cat-8`. None of them is for UI chrome.
 - `brand-10` to `brand-160` exist only to theme Fluent UI. App code names `indigo`, never a ramp step.
-- `surface-sunken` holds code, install lines and version chips. `line` draws hairlines and the edges of containers (cards, step tiles, menus, dialogs); `line-strong` is only for controls: inputs, checkboxes and secondary buttons.
+- `surface-sunken` holds code, install lines and version chips. `line` draws hairlines and the edges of containers (cards, step tiles, menus, dialogs), and fills the progress bar's track; `line-strong` is only for controls: the edges of inputs, checkboxes, radios and secondary buttons, and the slider's track.
 - Dark theme is the same design at night. `indigo` and `magenta` lighten (`#9b95f7`, `#e27ad6`) and their `on-` text turns dark. `surface-raised` is lighter than `surface`, so layers lift without a glow. Every text pair in both themes clears 4.5:1; control borders clear 3:1.
 
 ## Type
@@ -36,7 +36,7 @@
 
 ## Shape
 
-- Corners come from one scale: `radius-xs` (2px) for status marks, swatches, checkboxes and inline code; `radius-s` (4px) for inputs, tags, chips and tooltips; `radius-m` (6px) for buttons, menu items, message bars, cards, code blocks and install lines; `radius-l` (8px) for dialogs, menus, popovers and frames. Edges that meet the window or another pane (app chrome, the sidebar, pane bodies, table cells) stay `radius-0`.
+- Corners come from one scale: `radius-xs` (2px) for status marks, swatches, checkboxes, the radio mark, the slider thumb, progress bars and inline code; `radius-s` (4px) for inputs, radio boxes, tags, chips and tooltips; `radius-m` (6px) for buttons, menu items, message bars, cards, code blocks and install lines; `radius-l` (8px) for dialogs, menus, popovers and frames. Edges that meet the window or another pane (app chrome, the sidebar, pane bodies, table cells) stay `radius-0`.
 - Never a pill or a circle: a radius is at most a quarter of the shorter side.
 
 ### The 30° rule
