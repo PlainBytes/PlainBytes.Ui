@@ -1,33 +1,8 @@
 {
-  "AppButton": {
-    "status": "matched",
-    "theme": "Button",
-    "items": ".pb-btn",
-    "accepted": [
-      {
-        "property": "focus ring radius",
-        "state": "focused",
-        "web": "10px",
-        "avalonia": "8px",
-        "reason": "Avalonia has one focus ring for every control, and it fits a radius of 4px. On the web the ring follows the radius of the button."
-      }
-    ]
-  },
+  "AppButton": { "status": "matched", "theme": "Button", "items": ".pb-btn" },
   "AppExample": { "status": "skipped", "reason": "An example screen, not a component." },
   "AppShell": { "status": "pending", "issue": 30, "reason": "Not on Avalonia yet." },
-  "Button": {
-    "status": "matched",
-    "items": ".pb-btn",
-    "accepted": [
-      {
-        "property": "focus ring radius",
-        "state": "focused",
-        "web": "10px",
-        "avalonia": "8px",
-        "reason": "Avalonia has one focus ring for every control, and it fits a radius of 4px. On the web the ring follows the radius of the button."
-      }
-    ]
-  },
+  "Button": { "status": "matched", "items": ".pb-btn" },
   "CodeView": { "status": "skipped", "reason": "Needs a code editor package, which the Avalonia package doesn't depend on." },
   "Cover": { "status": "skipped", "reason": "An example screen, not a component." },
   "DataTable": { "status": "skipped", "reason": "Needs the DataGrid package, which the Avalonia package doesn't depend on." },
@@ -44,15 +19,6 @@
         "web": "pb-iconbtn--s",
         "avalonia": "s",
         "reason": "The small icon button appears in other components, such as the file tree, which are not matched yet."
-      }
-    ],
-    "accepted": [
-      {
-        "property": "focus ring radius",
-        "state": "focused",
-        "web": "10px",
-        "avalonia": "8px",
-        "reason": "Avalonia has one focus ring for every control, and it fits a radius of 4px. On the web the ring follows the radius of the button."
       }
     ]
   },
