@@ -1,0 +1,42 @@
+{
+  "AppButton": { "status": "matched", "theme": "Button", "items": ".pb-btn" },
+  "AppExample": { "status": "skipped", "reason": "An example screen, not a component." },
+  "AppShell": { "status": "pending", "issue": 30, "reason": "Not on Avalonia yet." },
+  "Button": { "status": "matched", "items": ".pb-btn" },
+  "CodeView": { "status": "skipped", "reason": "Needs a code editor package, which the Avalonia package doesn't depend on." },
+  "Cover": { "status": "skipped", "reason": "An example screen, not a component." },
+  "DataTable": { "status": "skipped", "reason": "Needs the DataGrid package, which the Avalonia package doesn't depend on." },
+  "Dialog": { "status": "pending", "issue": 29, "reason": "Not on Avalonia yet." },
+  "DiffView": { "status": "skipped", "reason": "Needs a code editor package, which the Avalonia package doesn't depend on." },
+  "EmptyState": { "status": "pending", "issue": 28, "reason": "Not on Avalonia yet." },
+  "Field": { "status": "pending", "issue": 27, "reason": "Not on Avalonia yet." },
+  "FileTree": { "status": "pending", "issue": 31, "reason": "Not on Avalonia yet." },
+  "IconButton": {
+    "status": "matched",
+    "items": ".pb-iconbtn, .pb-tip",
+    "notShown": [
+      {
+        "web": "pb-iconbtn--s",
+        "avalonia": "s",
+        "reason": "The small icon button appears in other components, such as the file tree, which are not matched yet."
+      }
+    ]
+  },
+  "InstallLine": { "status": "pending", "issue": 31, "reason": "Not on Avalonia yet." },
+  "Menu": { "status": "pending", "issue": 29, "reason": "Not on Avalonia yet." },
+  "MessageBar": { "status": "pending", "issue": 28, "reason": "Not on Avalonia yet." },
+  "PaneHeader": { "status": "pending", "issue": 30, "reason": "Not on Avalonia yet." },
+  "ProjectCard": { "status": "web only", "reason": "Part of the PlainBytes site, which is a web page." },
+  "ReleaseEntry": { "status": "web only", "reason": "Part of the PlainBytes site, which is a web page." },
+  "ScrollBar": { "status": "avalonia only", "reason": "The web uses the browser's own scroll bars." },
+  "Search": { "status": "web only", "reason": "Part of the PlainBytes site, which is a web page." },
+  "SiteHeader": { "status": "web only", "reason": "Part of the PlainBytes site, which is a web page." },
+  "Spinner": { "status": "pending", "issue": 28, "reason": "Not on Avalonia yet." },
+  "SplitView": { "status": "pending", "issue": 30, "reason": "Not on Avalonia yet." },
+  "StatusBadge": { "status": "pending", "issue": 28, "reason": "Not on Avalonia yet." },
+  "Stepper": { "status": "pending", "issue": 31, "reason": "Not on Avalonia yet." },
+  "Tabs": { "status": "pending", "issue": 30, "reason": "Not on Avalonia yet." },
+  "Tag": { "status": "pending", "issue": 28, "reason": "Not on Avalonia yet." },
+  "Terminal": { "status": "pending", "issue": 31, "reason": "Not on Avalonia yet." },
+  "VersionChip": { "status": "pending", "issue": 28, "reason": "Not on Avalonia yet." }
+}
