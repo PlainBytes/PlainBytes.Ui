@@ -176,6 +176,11 @@
 .pb-progress::-webkit-progress-value { background: var(--indigo); }
 .pb-progress::-moz-progress-bar { background: var(--indigo); }
 .pb-progress:indeterminate::-moz-progress-bar { background: none; }
+@media (forced-colors: active) {
+  .pb-progress { forced-color-adjust: none; border: var(--hairline) solid CanvasText; background: Canvas; }
+  .pb-progress::-webkit-progress-value { background: Highlight; }
+  .pb-progress::-moz-progress-bar { background: Highlight; }
+}
 
 /* Status: square mark + word. Never colour alone. */
 .pb-status { display: inline-flex; align-items: center; gap: 6px; font: 600 13px/1.3 var(--font-sans); color: var(--ink); white-space: nowrap; }
@@ -319,6 +324,10 @@ select.pb-input { appearance: none; padding-right: 32px; }
 .pb-radio:has(input:disabled) { color: var(--ink-muted); cursor: not-allowed; }
 .pb-radio input:disabled { background: var(--surface-sunken); border-color: var(--line); cursor: not-allowed; }
 .pb-radio input:disabled:checked::before { background: var(--ink-muted); }
+@media (forced-colors: active) {
+  .pb-radio input:checked::before { background: Highlight; }
+  .pb-radio input:disabled:checked::before { background: GrayText; }
+}
 
 /* Number input */
 .pb-number { position: relative; display: block; }
@@ -347,6 +356,11 @@ select.pb-input { appearance: none; padding-right: 32px; }
 .pb-slider:disabled { --slider-fill: var(--line-strong); --slider-track: var(--line); cursor: not-allowed; }
 .pb-slider:disabled::-webkit-slider-thumb { background: var(--slider-fill); }
 .pb-slider:disabled::-moz-range-thumb { background: var(--slider-fill); }
+@media (forced-colors: active) {
+  .pb-slider { forced-color-adjust: none; --slider-fill: Highlight; --slider-track: CanvasText; --slider-thumb-hover: Highlight; }
+  .pb-slider:focus-visible { outline-color: Highlight; }
+  .pb-slider:disabled { --slider-fill: GrayText; --slider-track: GrayText; }
+}
 
 /* Message bar */
 .pb-msg { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); padding: var(--space-2) var(--space-3); border-radius: var(--radius-m); background: var(--indigo-tint); color: var(--ink); font-size: 14px; }

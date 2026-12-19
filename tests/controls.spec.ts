@@ -1,5 +1,5 @@
 // How the controls behave with the keyboard and the pointer, in their light previews. tests/previews.spec.ts checks the look.
-import { expect, test } from '@playwright/test';
+import { expect, test, type Locator, type Page } from '@playwright/test';
 
 test.describe('Tooltip', () => {
   test.beforeEach(async ({ page }) => {
@@ -245,4 +245,63 @@ test.describe('Expander', () => {
     await head.click();
     await expect(body).toBeVisible();
   });
+});
+
+test.describe('Forced colours', () => {
+  /** The colours a locator shows at the given points, as fractions of its size. */
+  async function colours(page: Page, locator: Locator, points: [number, number][]): Promise<string[]> {
+    const png = (await locator.screenshot()).toString('base64');
+    return page.evaluate(async ({ png, points }) => {
+      const image = await createImageBitmap(await (await fetch(`data:image/png;base64,${png}`)).blob());
+      const canvas = new OffscreenCanvas(image.width, image.height);
+      const context = canvas.getContext('2d')!;
+      context.drawImage(image, 0, 0);
+      return points.map(([x, y]) => context.getImageData(Math.floor(x * image.width), Math.floor(y * image.height), 1, 1).data.join());
+    }, { png, points });
+  }
+
+  for (const colorScheme of ['light', 'dark'] as const) {
+    test.describe(colorScheme, () => {
+      test.beforeEach(async ({ page }) => {
+        await page.emulateMedia({ forcedColors: 'active', colorScheme });
+      });
+
+      test('the chosen radio has a mark', async ({ page }) => {
+        await page.goto(`previews/Radio/${colorScheme}/`);
+        for (const [name, marked] of [['Keep the worktree', true], ['Merge into main', false], ['New worktree', true], ['Working folder', false]] as const) {
+          const [mark, box] = await colours(page, page.getByRole('radio', { name }), [[0.5, 0.5], [0.16, 0.5]]);
+          expect(mark !== box, name).toBe(marked);
+        }
+      });
+
+      test('the slider has a track, a filled part, a thumb and a focus ring', async ({ page }) => {
+        await page.goto(`previews/Slider/${colorScheme}/`);
+        for (const [name, at] of [['Context to keep', 0.4], ['Log detail', 0.25]] as const) {
+          const [filled, track, thumb, ground] = await colours(page, page.getByRole('slider', { name }), [[0.1, 0.5], [0.9, 0.5], [at, 0.2], [0.9, 0.2]]);
+          expect(filled, name).not.toBe(ground);
+          expect(track, name).not.toBe(ground);
+          expect(thumb, name).not.toBe(ground);
+        }
+        const slider = page.getByRole('slider', { name: 'Context to keep' });
+        await page.keyboard.press('Tab');
+        const highlight = await page.evaluate(() => {
+          document.body.insertAdjacentHTML('beforeend', '<i id="h" style="color:Highlight"></i>');
+          return getComputedStyle(document.getElementById('h')!).color;
+        });
+        await expect(slider).toHaveCSS('outline-color', highlight);
+      });
+
+      test('the progress bar has an edge and a filled part', async ({ page }) => {
+        await page.goto(`previews/ProgressBar/${colorScheme}/`);
+        // A bar at a fractional height starts on the screenshot's second row.
+        const points: [number, number][] = [[0.3, 0.5], [0.9, 0.5], [0.9, 0], [0.9, 0.15]];
+        const [filled, rest, ...edge] = await colours(page, page.getByRole('progressbar', { name: 'Indexing files' }), points);
+        expect(filled).not.toBe(rest);
+        expect(edge.some((c) => c !== rest)).toBe(true);
+        const [none, empty, ...emptyEdge] = await colours(page, page.getByRole('progressbar', { name: 'Queued' }), points);
+        expect(none).toBe(empty);
+        expect(emptyEdge.some((c) => c !== empty)).toBe(true);
+      });
+    });
+  }
 });

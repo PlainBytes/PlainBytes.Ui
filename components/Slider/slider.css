@@ -10,3 +10,8 @@
 .pb-slider:disabled { --slider-fill: var(--line-strong); --slider-track: var(--line); cursor: not-allowed; }
 .pb-slider:disabled::-webkit-slider-thumb { background: var(--slider-fill); }
 .pb-slider:disabled::-moz-range-thumb { background: var(--slider-fill); }
+@media (forced-colors: active) {
+  .pb-slider { forced-color-adjust: none; --slider-fill: Highlight; --slider-track: CanvasText; --slider-thumb-hover: Highlight; }
+  .pb-slider:focus-visible { outline-color: Highlight; }
+  .pb-slider:disabled { --slider-fill: GrayText; --slider-track: GrayText; }
+}

@@ -4,3 +4,8 @@
 .pb-progress::-webkit-progress-value { background: var(--indigo); }
 .pb-progress::-moz-progress-bar { background: var(--indigo); }
 .pb-progress:indeterminate::-moz-progress-bar { background: none; }
+@media (forced-colors: active) {
+  .pb-progress { forced-color-adjust: none; border: var(--hairline) solid CanvasText; background: Canvas; }
+  .pb-progress::-webkit-progress-value { background: Highlight; }
+  .pb-progress::-moz-progress-bar { background: Highlight; }
+}

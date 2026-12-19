@@ -11,3 +11,7 @@
 .pb-radio:has(input:disabled) { color: var(--ink-muted); cursor: not-allowed; }
 .pb-radio input:disabled { background: var(--surface-sunken); border-color: var(--line); cursor: not-allowed; }
 .pb-radio input:disabled:checked::before { background: var(--ink-muted); }
+@media (forced-colors: active) {
+  .pb-radio input:checked::before { background: Highlight; }
+  .pb-radio input:disabled:checked::before { background: GrayText; }
+}
