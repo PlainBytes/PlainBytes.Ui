@@ -8,13 +8,14 @@
   <span class="pb-tooltip"><button class="pb-iconbtn" aria-label="Move down"><svg class="pb-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14 M6 13l6 6 6-6"/></svg></button><span class="pb-tip" aria-hidden="true">Move down</span></span>
 </div>
 <script>
-// Escape closes the open tip until the pointer or the focus leaves its control.
+// Escape closes the open tip until both the pointer and the focus have left its control.
 document.addEventListener('keydown', (e) => {
-  if (e.key === 'Escape') for (const t of document.querySelectorAll('.pb-tooltip:is(:hover, :focus-within)')) t.classList.add('is-dismissed');
+  if (e.key === 'Escape') for (const t of document.querySelectorAll('.pb-tooltip:is(:hover, :has(:focus-visible))')) t.classList.add('is-dismissed');
 });
-for (const type of ['pointerout', 'focusout']) document.addEventListener(type, (e) => {
+// When one of the two leaves, the other may still hold the tip.
+for (const [type, other] of [['pointerout', ':has(:focus-visible)'], ['focusout', ':hover']]) document.addEventListener(type, (e) => {
   const t = e.target.closest('.pb-tooltip');
-  if (t && !t.contains(e.relatedTarget)) t.classList.remove('is-dismissed');
+  if (t && !t.contains(e.relatedTarget) && !t.matches(other)) t.classList.remove('is-dismissed');
 });
 </script>
 </body></html>

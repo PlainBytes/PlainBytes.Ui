@@ -8,6 +8,6 @@
 </div>
 <script>
 document.addEventListener('input', ({ target: s }) => { if (s.matches('.pb-slider')) s.style.setProperty('--value', (s.value - (s.min || 0)) / ((s.max || 100) - (s.min || 0))); });
-document.getElementById('s1').addEventListener('input', (e) => { document.querySelector('output').value = `${e.target.value}%`; });
+document.addEventListener('input', ({ target: s }) => { for (const o of document.querySelectorAll(`output[for="${s.id}"]`)) o.value = `${s.value}%`; });
 </script>
 </body></html>

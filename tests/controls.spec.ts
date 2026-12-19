@@ -75,6 +75,48 @@ test.describe('Tooltip', () => {
     await expect(tip).toBeVisible();
   });
 
+  test('after Escape a tip with focus and hover stays closed until both have left', async ({ page }) => {
+    const button = page.getByRole('button', { name: 'Move down' });
+    const tip = page.locator('.pb-tip', { hasText: 'Move down' });
+    const wrapper = page.locator('.pb-tooltip').nth(2);
+    const both = async () => {
+      for (let i = 0; i < 3; i++) await page.keyboard.press('Tab');
+      await button.hover();
+      await expect(tip).toBeVisible();
+      await page.keyboard.press('Escape');
+      await expect(tip).toBeHidden();
+    };
+    await both();
+    await page.mouse.move(0, 0);
+    await expect(wrapper).toHaveClass(/is-dismissed/);
+    await expect(tip).toBeHidden();
+    await page.keyboard.press('Shift+Tab');
+    await expect(wrapper).not.toHaveClass(/is-dismissed/);
+    await page.reload();
+    await both();
+    await page.keyboard.press('Shift+Tab');
+    await expect(wrapper).toHaveClass(/is-dismissed/);
+    await page.mouse.move(0, 0);
+    await expect(wrapper).not.toHaveClass(/is-dismissed/);
+  });
+
+  // Chromium turns :focus-visible on with the key press itself, so without the mark Escape would open the tip.
+  test('Escape does not open the tip of a clicked button, and marks no other', async ({ page }) => {
+    const button = page.getByRole('button', { name: 'Move down' });
+    const tip = page.locator('.pb-tip', { hasText: 'Move down' });
+    await button.click();
+    await page.mouse.move(0, 0);
+    await expect(button).toBeFocused();
+    await expect(tip).toBeHidden();
+    await page.keyboard.press('Escape');
+    await expect(tip).toBeHidden();
+    for (const i of [0, 1]) await expect(page.locator('.pb-tooltip').nth(i)).not.toHaveClass(/is-dismissed/);
+    await page.keyboard.press('Shift+Tab');
+    await expect(page.locator('.is-dismissed')).toHaveCount(0);
+    await page.keyboard.press('Tab');
+    await expect(tip).toBeVisible();
+  });
+
   test('a tip that adds something describes its control', async ({ page }) => {
     await expect(page.getByRole('button', { name: 'Sign off' })).toHaveAccessibleDescription('Merges the worktree');
     await expect(page.getByRole('button', { name: 'Run again', exact: true })).toHaveAccessibleDescription('');
@@ -193,6 +235,13 @@ test.describe('Slider', () => {
     }
     await page.keyboard.press('PageUp');
     expect(Number(await slider.inputValue())).toBeGreaterThan(1);
+  });
+
+  test('each slider updates its own value', async ({ page }) => {
+    await page.evaluate(() => document.querySelector('.pb-field')!.insertAdjacentHTML('beforebegin', '<output for="other">untouched</output>'));
+    await page.getByRole('slider', { name: 'Context to keep' }).press('ArrowRight');
+    await expect(page.locator('output[for="s1"]')).toHaveText('41%');
+    await expect(page.locator('output[for="other"]')).toHaveText('untouched');
   });
 
   test('a disabled slider does not change', async ({ page }) => {

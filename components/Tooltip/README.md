@@ -4,7 +4,9 @@ A few words about a control, shown on hover and keyboard focus. `ink` fill, `sur
 
 - Put the control and its `pb-tip` in a `pb-tooltip` wrapper. The tip opens below the control, centred, 8px away. `pb-tooltip--top` opens it above, and `pb-tooltip--end` lines it up with the control's right edge, for the last button in a toolbar.
 - It opens 400ms after the pointer arrives and at once on keyboard focus, and stays open while the pointer is on the tip. A browser without `@starting-style` opens it at once on hover too.
-- A shortcut goes in a `<kbd>` after the words.
+- A shortcut goes in a `<kbd>` after the words, and only in a tip with `aria-hidden="true"`. Screen readers would read the words and the shortcut as one word.
+- A container that scrolls or clips cuts an open tip off. Use `pb-tooltip--top` on its last row.
+- No variant lines the tip up with the control's left edge, so leave room for a long tip on a control near the left edge.
 - `is-open` keeps a tip open and `is-dismissed` keeps it closed.
 
 ## Labels
@@ -25,15 +27,16 @@ Every `IconButton` has a tooltip with the words of its `aria-label`. Hide that t
 
 ## Escape
 
-Escape must close an open tip, and CSS can't do that. Add this script once per page. The tip stays closed until the pointer or the focus leaves the control.
+Escape must close an open tip, and CSS can't do that. Add this script once per page. The tip stays closed until both the pointer and the focus have left the control.
 
 ```js
 document.addEventListener('keydown', (e) => {
-  if (e.key === 'Escape') for (const t of document.querySelectorAll('.pb-tooltip:is(:hover, :focus-within)')) t.classList.add('is-dismissed');
+  if (e.key === 'Escape') for (const t of document.querySelectorAll('.pb-tooltip:is(:hover, :has(:focus-visible))')) t.classList.add('is-dismissed');
 });
-for (const type of ['pointerout', 'focusout']) document.addEventListener(type, (e) => {
+// When one of the two leaves, the other may still hold the tip.
+for (const [type, other] of [['pointerout', ':has(:focus-visible)'], ['focusout', ':hover']]) document.addEventListener(type, (e) => {
   const t = e.target.closest('.pb-tooltip');
-  if (t && !t.contains(e.relatedTarget)) t.classList.remove('is-dismissed');
+  if (t && !t.contains(e.relatedTarget) && !t.matches(other)) t.classList.remove('is-dismissed');
 });
 ```
 
