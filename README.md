@@ -1,6 +1,6 @@
 # PlainBytes.Ui
 
-The PlainBytes design tokens and CSS components, published as `@plainbytes/ui`. Plain CSS, light and dark, for any framework. The rules are in [rules/](rules/); each component's guidelines sit beside its styles in [components/](components/).
+The PlainBytes design tokens and CSS components, published as `@plainbytes/ui`. Plain CSS, light and dark, for any framework. `PlainBytes.Ui.Avalonia` is the theme for Avalonia. The rules are in [rules/](rules/); each component's guidelines sit beside its styles in [components/](components/).
 
 ## Install
 
@@ -32,6 +32,25 @@ Put `pb` on the root element, or `pb pb-app` in an app, and use the classes:
 ```
 
 The theme follows the system. To force one, set `data-theme="light"` or `data-theme="dark"` on `<html>`.
+
+## Avalonia
+
+`PlainBytes.Ui.Avalonia` has the tokens, the fonts and the first control themes for Avalonia 12. It isn't on NuGet yet; it will be released together with the npm package. Then add it to the app:
+
+```sh
+dotnet add package PlainBytes.Ui.Avalonia
+```
+
+Add the theme after `FluentTheme` in `App.axaml`, with `xmlns:pb="using:PlainBytes.Ui"` on the root element:
+
+```xml
+<Application.Styles>
+    <FluentTheme />
+    <pb:PlainBytesTheme />
+</Application.Styles>
+```
+
+The classes and resources are in its [README](avalonia/PlainBytes.Ui.Avalonia/README.md).
 
 ## Catalogue
 

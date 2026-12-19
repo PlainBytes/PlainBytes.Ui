@@ -1,0 +1,66 @@
+<!--
+    The icons are the web preview's strokes as outlines, because a PathIcon fills its data: 1.5 wide with square caps.
+-->
+<StackPanel xmlns="https://github.com/avaloniaui"
+            xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+            Spacing="10">
+    <StackPanel.Styles>
+        <Style Selector="Border.separator">
+            <Setter Property="Width" Value="{DynamicResource Hairline}" />
+            <Setter Property="Margin" Value="4" />
+            <Setter Property="Background" Value="{DynamicResource LineBrush}" />
+        </Style>
+    </StackPanel.Styles>
+    <StackPanel Orientation="Horizontal" Spacing="{DynamicResource Space1}" AutomationProperties.Name="Run actions">
+        <Button x:Name="RunAgain" Classes="icon"
+                AutomationProperties.Name="Run again" ToolTip.Tip="Run again">
+            <PathIcon Data="M0 0M24 24M5.25 6.75L5.25 2.75L3.75 2.75L3.75 8.25L9.25 8.25L9.25 6.75L7.76 6.75Q9.95 4.93 12.89 5.31Q16.19 5.75 17.85 8.64Q19.51 11.52 18.23 14.59Q16.96 17.67 13.74 18.53Q10.53 19.39 7.89 17.36Q5.25 15.33 5.25 12L5.25 11.25L3.75 11.25L3.75 12Q3.75 16.07 6.97 18.55Q10.2 21.03 14.13 19.98Q18.06 18.93 19.62 15.17Q21.18 11.41 19.15 7.89Q17.12 4.36 13.08 3.83Q9.05 3.29 6.17 6.17L5.64 6.7L5.69 6.75L5.25 6.75Z" />
+        </Button>
+        <ToggleButton x:Name="SplitView" Classes="icon" IsChecked="True"
+                AutomationProperties.Name="Split view" ToolTip.Tip="Split view">
+            <PathIcon Data="M0 0M24 24M11.25 3.75L2.75 3.75L2.75 20.25L21.25 20.25L21.25 3.75L11.25 3.75ZM11.25 5.25L4.25 5.25L4.25 18.75L11.25 18.75L11.25 5.25ZM12.75 18.75L19.75 18.75L19.75 5.25L12.75 5.25L12.75 18.75Z" />
+        </ToggleButton>
+        <Button x:Name="UnlockWorktree" Classes="icon"
+                AutomationProperties.Name="Unlock worktree" ToolTip.Tip="Unlock worktree">
+            <PathIcon Data="M0 0M24 24M7.25 11.25L5.75 11.25L5.75 19.75L18.25 19.75L18.25 11.25L7.25 11.25ZM8.75 9.75L19.75 9.75L19.75 21.25L4.25 21.25L4.25 9.75L7.25 9.75L7.25 7Q7.19 3.3 10.78 2.35Q14.36 1.39 16.16 4.64L16.52 5.29L15.21 6.02L14.84 5.36Q13.62 3.14 11.16 3.8Q8.71 4.45 8.75 7L8.75 9.75Z" />
+        </Button>
+        <Border Classes="separator" />
+        <Button x:Name="MoveUp" Classes="icon" IsEnabled="False"
+                AutomationProperties.Name="Move up" ToolTip.Tip="Move up">
+            <PathIcon Data="M0 0M24 24M11.25 4.69L5.47 10.47L4.94 11L6 12.06L11.25 6.81L11.25 19.75L12.75 19.75L12.75 6.81L18 12.06L19.06 11L12.75 4.69L12.75 4.25L12.31 4.25L12 3.94L11.69 4.25L11.25 4.25L11.25 4.69Z" />
+        </Button>
+        <Button x:Name="MoveDown" Classes="icon"
+                AutomationProperties.Name="Move down" ToolTip.Tip="Move down">
+            <PathIcon Data="M0 0M24 24M12.75 17.19L12.75 4.25L11.25 4.25L11.25 17.19L6.53 12.47L6 11.94L4.94 13L11.25 19.31L11.25 19.75L11.69 19.75L12 20.06L12.31 19.75L12.75 19.75L12.75 19.31L19.06 13L18 11.94L12.75 17.19Z" />
+        </Button>
+        <Button x:Name="More" Classes="icon"
+                AutomationProperties.Name="More" ToolTip.Tip="More">
+            <PathIcon Data="M0 0M24 24M7.75 10.25L4.25 10.25L4.25 13.75L7.75 13.75L7.75 10.25ZM13.75 10.25L10.25 10.25L10.25 13.75L13.75 13.75L13.75 10.25ZM19.75 10.25L16.25 10.25L16.25 13.75L19.75 13.75L19.75 10.25ZM5.75 11.75L5.75 12.25L6.25 12.25L6.25 11.75L5.75 11.75ZM11.75 11.75L11.75 12.25L12.25 12.25L12.25 11.75L11.75 11.75ZM17.75 11.75L17.75 12.25L18.25 12.25L18.25 11.75L17.75 11.75Z" />
+        </Button>
+        <Border Classes="separator" />
+        <Button x:Name="DeleteRun" Classes="icon danger"
+                AutomationProperties.Name="Delete run" ToolTip.Tip="Delete run">
+            <PathIcon Data="M0 0M24 24M8.25 7.25L7.31 7.25L8.2 19.75L15.8 19.75L16.69 7.25L8.25 7.25ZM9.75 5.75L14.25 5.75L14.25 4.25L9.75 4.25L9.75 5.75ZM15.75 5.75L16.8 5.75L16.81 5.7L17.53 5.75L20.75 5.75L20.75 7.25L18.2 7.25L17.2 21.25L6.8 21.25L5.8 7.25L3.25 7.25L3.25 5.75L6.47 5.75L7.19 5.7L7.2 5.75L8.25 5.75L8.25 2.75L15.75 2.75L15.75 5.75ZM10.75 16.5L10.75 9.75L9.25 9.75L9.25 17.25L10.75 17.25L10.75 16.5ZM14.75 17.25L14.75 9.75L13.25 9.75L13.25 17.25L14.75 17.25Z" />
+        </Button>
+    </StackPanel>
+    <!-- The tooltip as the preview shows it, always open. -->
+    <Border x:Name="RunAgainTip"
+            HorizontalAlignment="Left"
+            Padding="8,4"
+            CornerRadius="{DynamicResource RadiusS}"
+            BoxShadow="{DynamicResource ShadowOverlay}"
+            Background="{DynamicResource InkBrush}"
+            TextElement.Foreground="{DynamicResource SurfaceBrush}">
+        <StackPanel Orientation="Horizontal" Spacing="{DynamicResource IconButtonTipKeyGap}">
+            <TextBlock FontFamily="{DynamicResource TypeAppCaptionFamily}"
+                       FontSize="{DynamicResource TypeAppCaptionSize}"
+                       FontWeight="{DynamicResource TypeAppCaptionWeight}"
+                       LineHeight="{DynamicResource TypeAppCaptionLineHeight}">Run again</TextBlock>
+            <TextBlock VerticalAlignment="Center"
+                       FontFamily="{DynamicResource FontMono}"
+                       FontSize="{DynamicResource IconButtonTipKeySize}"
+                       FontWeight="{DynamicResource IconButtonTipKeyWeight}"
+                       Opacity="{DynamicResource IconButtonTipKeyOpacity}">Ctrl R</TextBlock>
+        </StackPanel>
+    </Border>
+</StackPanel>

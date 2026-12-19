@@ -1,0 +1,36 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+    <Import Project="Generated/Version.props" />
+
+    <PropertyGroup>
+        <TargetFrameworks>net8.0;net10.0</TargetFrameworks>
+        <RootNamespace>PlainBytes.Ui</RootNamespace>
+        <GenerateDocumentationFile>true</GenerateDocumentationFile>
+        <AvaloniaUseCompiledBindingsByDefault>true</AvaloniaUseCompiledBindingsByDefault>
+    </PropertyGroup>
+
+    <PropertyGroup>
+        <PackageId>PlainBytes.Ui.Avalonia</PackageId>
+        <Authors>PlainBytes</Authors>
+        <Description>PlainBytes design tokens, fonts and control themes for Avalonia.</Description>
+        <PackageTags>avalonia;theme;design-tokens;plainbytes</PackageTags>
+        <PackageLicenseExpression>Apache-2.0</PackageLicenseExpression>
+        <PackageProjectUrl>https://plainbytes.github.io/PlainBytes.Ui/components/</PackageProjectUrl>
+        <RepositoryUrl>https://github.com/PlainBytes/PlainBytes.Ui</RepositoryUrl>
+        <RepositoryType>git</RepositoryType>
+        <PackageReadmeFile>README.md</PackageReadmeFile>
+    </PropertyGroup>
+
+    <ItemGroup>
+        <AvaloniaResource Include="Assets\Fonts\*.ttf" />
+        <None Include="..\..\LICENSE" Pack="true" PackagePath="\" />
+        <None Include="README.md" Pack="true" PackagePath="\" />
+        <None Include="Assets\Fonts\OFL-*.txt" Pack="true" PackagePath="licenses" />
+    </ItemGroup>
+
+    <ItemGroup>
+        <PackageReference Include="Avalonia" Version="$(AvaloniaVersion)" />
+        <PackageReference Include="Avalonia.Themes.Fluent" Version="$(AvaloniaVersion)" />
+    </ItemGroup>
+
+</Project>

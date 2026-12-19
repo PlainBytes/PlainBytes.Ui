@@ -1,0 +1,7 @@
+<WrapPanel xmlns="https://github.com/avaloniaui"
+           xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+           ItemSpacing="{DynamicResource Space3}" LineSpacing="{DynamicResource Space3}">
+    <Button x:Name="ReadTheDocs" Classes="primary l">Read the docs</Button>
+    <Button x:Name="ViewOnGitHub" Classes="l">View on GitHub</Button>
+    <Button x:Name="Changelog" Classes="ghost l">Changelog</Button>
+</WrapPanel>

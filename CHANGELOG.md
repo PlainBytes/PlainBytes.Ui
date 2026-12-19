@@ -2,6 +2,17 @@
 
 Every release of `@plainbytes/ui` adds a `## <version>` section here, newest first.
 
+## Unreleased
+
+### Added
+
+- `PlainBytes.Ui.Avalonia`, a NuGet package for Avalonia 12.2.1 or later: the tokens in light and dark, both fonts, the Fluent accent, corner radii and focus ring, and themes for buttons, icon buttons and scroll bars. Add `<pb:PlainBytesTheme />` after `<FluentTheme />`. (#25)
+- The sizes and colours that only the buttons and the scroll bar use are now custom properties, such as `--app-button-icon-gap`, and Avalonia resources of the same name. The focus ring has a `--focus-offset` token. (#25)
+
+### Changed
+
+- `components.css` reads these properties, so it needs the `tokens.css` of the same version. (#25)
+
 ## 0.3.0
 
 ### Added

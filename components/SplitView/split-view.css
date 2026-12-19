@@ -9,7 +9,7 @@
 .pb-split__grip { position: absolute; top: 50%; left: 50%; width: 5px; height: 24px; transform: translate(-50%, -50%); border-radius: var(--radius-xs); background: var(--surface); box-shadow: inset 0 0 0 1px var(--line-strong); }
 .pb-split__handle:hover::before, .pb-split__handle.is-dragging::before, .pb-split__handle:focus-visible::before { width: 2px; background: var(--indigo); }
 .pb-split__handle:hover .pb-split__grip, .pb-split__handle.is-dragging .pb-split__grip { background: var(--indigo); box-shadow: none; }
-.pb-split__handle:focus-visible .pb-split__grip { outline: var(--focus-width) solid var(--indigo); outline-offset: 2px; }
+.pb-split__handle:focus-visible .pb-split__grip { outline: var(--focus-width) solid var(--indigo); outline-offset: var(--focus-offset); }
 .pb-split--vertical { flex-direction: column; }
 .pb-split--vertical .pb-split__handle { width: auto; height: 9px; margin: -4px 0; align-items: center; cursor: row-resize; }
 .pb-split--vertical .pb-split__handle::before { width: 100%; height: var(--hairline); }

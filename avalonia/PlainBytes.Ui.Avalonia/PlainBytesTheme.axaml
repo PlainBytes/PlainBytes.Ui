@@ -1,0 +1,20 @@
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="PlainBytes.Ui.PlainBytesTheme">
+    <Styles.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <!-- Merged at compile time, so the later files can alias the tokens with StaticResource. -->
+                <MergeResourceInclude Source="/Generated/Tokens.axaml" />
+                <MergeResourceInclude Source="/Base/Accent.axaml" />
+                <MergeResourceInclude Source="/Base/Radii.axaml" />
+            </ResourceDictionary.MergedDictionaries>
+            <StaticResource x:Key="ContentControlThemeFontFamily" ResourceKey="FontSans" />
+        </ResourceDictionary>
+    </Styles.Resources>
+
+    <StyleInclude Source="/Base/Focus.axaml" />
+    <StyleInclude Source="/Components/Button.axaml" />
+    <StyleInclude Source="/Components/IconButton.axaml" />
+    <StyleInclude Source="/Components/ScrollBar.axaml" />
+</Styles>

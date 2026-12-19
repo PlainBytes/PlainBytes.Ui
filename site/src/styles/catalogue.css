@@ -40,7 +40,7 @@ html, body { height: 100%; margin: 0; }
 .cat-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(260px, 100%), 1fr)); gap: var(--space-4); margin: 0; padding: 0; list-style: none; }
 .cat-card { position: relative; display: flex; flex-direction: column; overflow: hidden; background: var(--surface); border: var(--hairline) solid var(--line); border-radius: var(--radius-m); }
 .cat-card:hover { background: var(--surface-hover); }
-.cat-card:has(.cat-card__link:focus-visible) { outline: var(--focus-width) solid var(--indigo); outline-offset: 2px; }
+.cat-card:has(.cat-card__link:focus-visible) { outline: var(--focus-width) solid var(--indigo); outline-offset: var(--focus-offset); }
 .cat-card__thumb { position: relative; height: 160px; overflow: hidden; background: var(--surface-sunken); border-bottom: var(--hairline) solid var(--line); }
 .cat-card__frame { position: absolute; top: 0; left: 0; display: block; border: 0; transform-origin: 0 0; pointer-events: none; background: transparent; }
 .cat-card__frame--dark { display: none; }

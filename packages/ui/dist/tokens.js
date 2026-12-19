@@ -317,6 +317,7 @@ export const tokens = {
     "slope": "0.577",
     "hairline": "1px",
     "focus-width": "2px",
+    "focus-offset": "2px",
     "control-s": "24px",
     "control-m": "32px",
     "control-l": "40px",

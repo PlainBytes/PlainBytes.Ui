@@ -1,7 +1,7 @@
 import { test, before } from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { appendFileSync, cpSync, existsSync, mkdtempSync, readFileSync, rmSync, symlinkSync } from 'node:fs';
+import { appendFileSync, cpSync, existsSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -14,7 +14,7 @@ let tmp = '';
 /** A copy of the repo's sources (no build output) with node_modules linked in. */
 function freshCopy(): string {
   const dir = mkdtempSync(join(tmpdir(), 'pb-ui-build-'));
-  cpSync(repo, dir, { recursive: true, filter: (src) => !SKIP.has(src.slice(repo.length).split('/')[0]) && !src.includes('/packages/ui/dist') });
+  cpSync(repo, dir, { recursive: true, filter: (src) => !SKIP.has(src.slice(repo.length).split('/')[0]) && !src.includes('/packages/ui/dist') && !/\/avalonia\/.*\/(bin|obj|Generated)$/.test(src) });
   for (const d of ['rules', 'components', 'assets', 'fonts']) rmSync(join(dir, 'packages/ui', d), { recursive: true, force: true });
   symlinkSync(join(repo, 'node_modules'), join(dir, 'node_modules'));
   return dir;
@@ -47,6 +47,17 @@ test('a copy whose source is gone is caught and removed', async () => {
   assert.ok((await build(dir, { check: true })).stale.includes('packages/ui/components/Dialog/README.md'));
   await build(dir, { check: false });
   assert.equal(existsSync(join(dir, 'packages/ui/components/Dialog')), false);
+});
+
+test('the Avalonia files are generated and checked', async () => {
+  const dir = freshCopy();
+  await build(dir, { check: false });
+  const generated = (f: string) => `avalonia/PlainBytes.Ui.Avalonia/Generated/${f}`;
+  const { version } = JSON.parse(readFileSync(join(dir, 'packages/ui/package.json'), 'utf8'));
+  assert.ok(readFileSync(join(dir, generated('Version.props')), 'utf8').includes(`<Version>${version}</Version>`));
+  for (const f of ['Tokens.axaml', 'Version.props']) appendFileSync(join(dir, generated(f)), ' ');
+  writeFileSync(join(dir, generated('Old.axaml')), '');
+  assert.deepEqual((await build(dir, { check: true })).stale, ['Tokens.axaml', 'Version.props', 'Old.axaml'].map(generated));
 });
 
 test('components.css has the stamp and no @import', () => {
