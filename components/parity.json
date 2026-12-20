@@ -27,7 +27,16 @@
   "Menu": { "status": "pending", "issue": 29, "reason": "Not on Avalonia yet." },
   "MessageBar": { "status": "pending", "issue": 28, "reason": "Not on Avalonia yet." },
   "NumberInput": { "status": "pending", "issue": 27, "reason": "Not on Avalonia yet." },
-  "PaneHeader": { "status": "pending", "issue": 30, "reason": "Not on Avalonia yet." },
+  "PaneHeader": {
+    "status": "matched",
+    "items": ".pb-panehead, .pb-seg__opt",
+    "notShown": [
+      {
+        "web": "pb-pane--side",
+        "reason": "The header in a side pane is shown by the preview of the split view."
+      }
+    ]
+  },
   "ProgressBar": { "status": "pending", "issue": 28, "reason": "Not on Avalonia yet." },
   "ProjectCard": { "status": "web only", "reason": "Part of the PlainBytes site, which is a web page." },
   "Radio": { "status": "pending", "issue": 27, "reason": "Not on Avalonia yet." },

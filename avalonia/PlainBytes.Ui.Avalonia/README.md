@@ -29,7 +29,7 @@ Light and dark follow the app's theme variant, which follows the system unless y
 - The design tokens, as resources.
 - Archivo in weights 400, 500, 600 and 700, and JetBrains Mono in 400 and 500, as `FontSans` and `FontMono`. Both fonts are in the package.
 - The Fluent accent, corner radii and focus ring.
-- The look of buttons, icon buttons, tabs and scroll bars. Other controls keep their Fluent look, with the accent, radii and font above.
+- The look of buttons, icon buttons, tabs and scroll bars, and the parts of an app's layout below. Other controls keep their Fluent look, with the accent, radii and font above.
 
 ## Buttons
 
@@ -113,6 +113,36 @@ A `TabStrip` is a row of 32px tabs on a hairline, with an `indigo` line under th
 - The strip is one Tab stop, at the selected tab. The arrow keys select the tab beside it. The close button doesn't take the focus, so give closing a shortcut, and give the button a name with `AutomationProperties.Name`.
 - Tabs that don't fit scroll sideways. They never wrap.
 - The look is made for tabs at the top. With another `TabStripPlacement` they work, but have no line of their own beside the content.
+
+## Pane headers
+
+`pane-header` makes a `HeaderedContentControl` the 40px header of a pane or a detail view. Its `Header` says what the pane shows, and its content holds the actions:
+
+```xml
+<HeaderedContentControl Classes="pane-header">
+    <HeaderedContentControl.Header>
+        <DockPanel>
+            <DockPanel Classes="path" ToolTip.Tip="src/cart.ts">
+                <PathIcon Data="M0 0M24 24M6 3H14L18 7V21H6Z" />
+                <TextBlock Classes="name" DockPanel.Dock="Right">cart.ts</TextBlock>
+                <TextBlock>src/</TextBlock>
+            </DockPanel>
+            <TextBlock Classes="facts">2.1 KB</TextBlock>
+        </DockPanel>
+    </HeaderedContentControl.Header>
+    <StackPanel>
+        <TabStrip Classes="segmented" AutomationProperties.Name="View">
+            <TabStripItem>Rendered</TabStripItem>
+            <TabStripItem>Source</TabStripItem>
+        </TabStrip>
+        <Button>Edit</Button>
+    </StackPanel>
+</HeaderedContentControl>
+```
+
+- A list pane needs only a title: `Header="Files"`. With a count, use a `DockPanel` with a `TextBlock` and a `TextBlock Classes="facts"`.
+- When there is no room, the `facts` are cut first, and then the folder, from its left. The actions and the `name` stay. Moving actions into a More menu is up to the app.
+- `segmented` makes a `TabStrip` the switch between two or three views of the same thing. Bind it with `SelectedItem` or `SelectedIndex`. It is one Tab stop, and the arrow keys change the view.
 
 ## Scroll bars
 

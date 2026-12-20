@@ -123,6 +123,12 @@
   --tabs-count-space: 2px;
   --tabs-count-size: 11px;
   --tabs-count-weight: 500;
+  --pane-header-padding: 0 var(--space-2) 0 var(--space-3);
+  --pane-header-file-gap: 6px;
+  --pane-header-name-weight: 500;
+  --segmented-switch-padding: 2px;
+  --segmented-switch-gap: 2px;
+  --segmented-switch-option-padding: 0 10px;
 }
 
 :root, :root[data-theme="light"] {
