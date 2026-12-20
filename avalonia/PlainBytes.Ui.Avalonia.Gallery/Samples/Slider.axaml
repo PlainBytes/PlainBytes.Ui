@@ -1,0 +1,20 @@
+<StackPanel xmlns="https://github.com/avaloniaui"
+            xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+            Width="360"
+            HorizontalAlignment="Left"
+            Spacing="{DynamicResource Space4}">
+    <StackPanel x:Name="ContextToKeep" Classes="field">
+        <Label>Context to keep</Label>
+        <DockPanel HorizontalSpacing="{DynamicResource Space3}">
+            <!-- As wide as four digits, so the slider keeps its width. -->
+            <TextBlock DockPanel.Dock="Right" Classes="mono" MinWidth="31.2" VerticalAlignment="Center" TextAlignment="Right"
+                       Text="{ReflectionBinding $parent[DockPanel].Children[1].Value, StringFormat={}{0:0}%}" />
+            <Slider Maximum="100" Value="40" />
+        </DockPanel>
+        <TextBlock Classes="hint">Older turns are summarised first.</TextBlock>
+    </StackPanel>
+    <StackPanel x:Name="LogDetail" Classes="field" IsEnabled="False">
+        <Label>Log detail</Label>
+        <Slider Maximum="4" Value="1" />
+    </StackPanel>
+</StackPanel>

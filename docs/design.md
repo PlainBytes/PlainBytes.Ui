@@ -107,9 +107,9 @@ Both npm packages release together under one version, and `PlainBytes.Ui.Avaloni
 
 ### `PlainBytes.Ui.Avalonia`
 
-One theme, `<pb:PlainBytesTheme />`, added after `<FluentTheme />`. It targets .NET 8 and .NET 10 and depends only on `Avalonia` and `Avalonia.Themes.Fluent` 12. It holds the light and dark tokens as resources, both fonts, the Fluent accent, corner radii, focus ring and scroll bars, and the themes for `Button`, `AppButton` and `IconButton`. The other components follow, with parity with the web as the goal. Its [README](../avalonia/PlainBytes.Ui.Avalonia/README.md) documents the classes and resources.
+One theme, `<pb:PlainBytesTheme />`, added after `<FluentTheme />`. It targets .NET 8 and .NET 10 and depends only on `Avalonia` and `Avalonia.Themes.Fluent` 12. It holds the light and dark tokens as resources, both fonts, the Fluent accent, corner radii, focus ring and scroll bars, the themes for `Button`, `AppButton` and `IconButton`, and those for the form controls. The classes `field` and `radios` on a `StackPanel` have a helper in code: `field` connects the label, the control and the hint or error, and `radios` makes a group one Tab stop with arrow keys. The other components follow, with parity with the web as the goal. Its [README](../avalonia/PlainBytes.Ui.Avalonia/README.md) documents the classes and resources.
 
-Values that only the buttons or the scroll bar use live under `component` in `tokens.json`. The button values feed both the CSS and the Avalonia themes, so a changed value reaches both. Other components keep such values in their CSS until they get an Avalonia theme.
+Values that only the buttons, the form controls or the scroll bar use live under `component` in `tokens.json`. The button and form values feed both the CSS and the Avalonia themes, so a changed value reaches both. Other components keep such values in their CSS until they get an Avalonia theme.
 
 Known limits:
 

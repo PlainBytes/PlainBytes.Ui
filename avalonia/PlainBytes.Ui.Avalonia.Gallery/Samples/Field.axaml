@@ -1,0 +1,65 @@
+<Grid xmlns="https://github.com/avaloniaui"
+      xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+      Width="700"
+      HorizontalAlignment="Left"
+      ColumnDefinitions="*,*"
+      RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto"
+      ColumnSpacing="{DynamicResource Space6}"
+      RowSpacing="{DynamicResource Space4}">
+    <StackPanel x:Name="RunName" Classes="field">
+        <Label>Run name</Label>
+        <TextBox Text="OAuth support" />
+        <TextBlock Classes="hint">Shown in the runs list. Optional.</TextBlock>
+    </StackPanel>
+    <StackPanel x:Name="WorkingFolder" Grid.Column="1" Classes="field">
+        <Label>Working folder</Label>
+        <TextBox Classes="mono" Text="/home/dev/shop" />
+    </StackPanel>
+    <StackPanel x:Name="Workflow" Grid.Row="1" Classes="field">
+        <Label>Workflow</Label>
+        <ComboBox SelectedIndex="0">
+            <ComboBoxItem>iterate</ComboBoxItem>
+            <ComboBoxItem>develop</ComboBoxItem>
+        </ComboBox>
+    </StackPanel>
+    <StackPanel x:Name="WorkflowName" Grid.Row="1" Grid.Column="1" Classes="field">
+        <Label>Workflow name</Label>
+        <TextBox Classes="mono" Text="Review PR">
+            <DataValidationErrors.Error>
+                <DataValidationException>
+                    <x:Arguments>
+                        <x:String>Use lower case letters, digits and dashes: review-pr</x:String>
+                    </x:Arguments>
+                </DataValidationException>
+            </DataValidationErrors.Error>
+        </TextBox>
+    </StackPanel>
+    <StackPanel x:Name="Note" Grid.Row="2" Classes="field">
+        <Label>Note for the reviewer</Label>
+        <TextBox AcceptsReturn="True" Text="Check the login page first. The token refresh changed, so sign out and in again." />
+    </StackPanel>
+    <StackPanel x:Name="BranchName" Grid.Row="2" Grid.Column="1" Classes="field">
+        <Label>Branch name</Label>
+        <TextBox PlaceholderText="Such as fix-login" />
+    </StackPanel>
+    <StackPanel x:Name="Repository" Grid.Row="3" Classes="field" IsEnabled="False">
+        <Label>Repository</Label>
+        <TextBox Text="shop" />
+        <TextBlock Classes="hint">Set by the project.</TextBlock>
+    </StackPanel>
+    <StackPanel x:Name="Model" Grid.Row="3" Grid.Column="1" Classes="field" IsEnabled="False">
+        <Label>Model</Label>
+        <ComboBox SelectedIndex="0">
+            <ComboBoxItem>Same as the workflow</ComboBoxItem>
+        </ComboBox>
+    </StackPanel>
+    <CheckBox x:Name="NewWorktree" Grid.Row="4" IsChecked="True">Run in a new worktree</CheckBox>
+    <ToggleSwitch x:Name="RemoteAccess" Grid.Row="4" Grid.Column="1" IsChecked="True">Remote access</ToggleSwitch>
+    <CheckBox x:Name="KeepBranch" Grid.Row="5">Keep the branch</CheckBox>
+    <ToggleSwitch x:Name="NotifyMe" Grid.Row="5" Grid.Column="1">Notify me</ToggleSwitch>
+    <CheckBox x:Name="AllChecks" Grid.Row="6" IsThreeState="True" IsChecked="{x:Null}">All checks</CheckBox>
+    <ToggleSwitch x:Name="AuditLog" Grid.Row="6" Grid.Column="1" IsChecked="True" IsEnabled="False">Audit log</ToggleSwitch>
+    <CheckBox x:Name="SignCommits" Grid.Row="7" IsChecked="True" IsEnabled="False">Sign commits</CheckBox>
+    <ToggleSwitch x:Name="SendReports" Grid.Row="7" Grid.Column="1" IsEnabled="False">Send reports</ToggleSwitch>
+    <CheckBox x:Name="AllFiles" Grid.Row="8" IsThreeState="True" IsChecked="{x:Null}" IsEnabled="False">All files</CheckBox>
+</Grid>

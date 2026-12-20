@@ -123,6 +123,63 @@ test.describe('Tooltip', () => {
   });
 });
 
+test.describe('Field', () => {
+  test.beforeEach(async ({ page }) => {
+    await page.goto('previews/Field/light/');
+  });
+
+  test('a checkbox for several items shows a bar until it is used', async ({ page }) => {
+    const all = page.getByRole('checkbox', { name: 'All checks' });
+    const bar = () => all.evaluate((el) => [getComputedStyle(el, '::after').width, getComputedStyle(el, '::after').height]);
+    await expect(all).toHaveJSProperty('indeterminate', true);
+    expect(await bar()).toEqual(['8px', '2px']);
+    await all.focus();
+    await page.keyboard.press('Space');
+    await expect(all).toHaveJSProperty('indeterminate', false);
+    await expect(all).toBeChecked();
+    expect(await bar()).not.toEqual(['8px', '2px']);
+  });
+
+  test('disabled controls do not change and cannot be reached', async ({ page }) => {
+    for (const [role, name] of [['checkbox', 'Sign commits'], ['switch', 'Audit log']] as const) {
+      await page.getByText(name).click({ force: true });
+      await expect(page.getByRole(role, { name })).toBeDisabled();
+      await expect(page.getByRole(role, { name })).toBeChecked();
+    }
+    for (let i = 0; i < 13; i++) {
+      await page.keyboard.press('Tab');
+      await expect(page.locator(':disabled:focus')).toHaveCount(0);
+    }
+  });
+
+  test('only a disabled select has the disabled chevron', async ({ page }) => {
+    const chevron = (markup: string) => page.evaluate((markup) => {
+      document.body.insertAdjacentHTML('beforeend', `<span class="pb-select">${markup}</span>`);
+      return getComputedStyle(document.body.lastElementChild!, '::after').borderRightColor;
+    }, markup);
+    const enabled = await chevron('<select class="pb-input"><option>iterate</option></select>');
+    expect(await chevron('<select class="pb-input"><option disabled selected>Choose</option><option>iterate</option></select>')).toBe(enabled);
+    expect(await chevron('<select class="pb-input" disabled><option>iterate</option></select>')).not.toBe(enabled);
+  });
+
+  test('a disabled input keeps its look under the pointer', async ({ page }) => {
+    const input = page.getByRole('textbox', { name: 'Repository' });
+    const look = () => input.evaluate((el) => [getComputedStyle(el).borderColor, getComputedStyle(el).backgroundColor, getComputedStyle(el).opacity]);
+    const before = await look();
+    await input.hover({ force: true });
+    expect(await look()).toEqual(before);
+    expect(before[2]).toBe('1');
+  });
+
+  test('selected text stays readable on a mix of the accent', async ({ page }) => {
+    const input = page.getByRole('textbox', { name: 'Run name' });
+    const { color, text } = await input.evaluate((el) => ({ color: getComputedStyle(el, '::selection').color, text: getComputedStyle(el).color }));
+    expect(color).toBe(text);
+    const background = await input.evaluate((el) => getComputedStyle(el, '::selection').backgroundColor);
+    expect(background).not.toBe('rgba(0, 0, 0, 0)');
+  });
+});
+
 test.describe('Radio', () => {
   test.beforeEach(async ({ page }) => {
     await page.goto('previews/Radio/light/');
@@ -309,10 +366,58 @@ test.describe('Forced colours', () => {
     }, { png, points });
   }
 
+  /** What a system colour is here, as a computed style writes it. */
+  const systemColour = (page: Page, name: string) => page.evaluate((name) => {
+    const probe = document.createElement('i');
+    probe.style.color = name;
+    document.body.append(probe);
+    const { color } = getComputedStyle(probe);
+    probe.remove();
+    return color;
+  }, name);
+
   for (const colorScheme of ['light', 'dark'] as const) {
     test.describe(colorScheme, () => {
       test.beforeEach(async ({ page }) => {
         await page.emulateMedia({ forcedColors: 'active', colorScheme });
+      });
+
+      test('a checkbox shows which of its three states it has', async ({ page }) => {
+        await page.goto(`previews/Field/${colorScheme}/`);
+        // The middle, the long end of the tick, and a corner of the box.
+        const seen = async (name: string) => {
+          const [middle, tick, ground] = await colours(page, page.getByRole('checkbox', { name }), [[0.5, 0.5], [0.66, 0.35], [0.2, 0.2]]);
+          return [middle !== ground, tick !== ground];
+        };
+        expect(await seen('Keep the branch')).toEqual([false, false]);
+        for (const name of ['Run in a new worktree', 'Sign commits']) expect((await seen(name))[1], name).toBe(true);
+        for (const name of ['All checks', 'All files']) expect(await seen(name), name).toEqual([true, false]);
+      });
+
+      test('the switch has a track, a thumb and a focus ring', async ({ page }) => {
+        await page.goto(`previews/Field/${colorScheme}/`);
+        for (const [name, on] of [['Remote access', true], ['Notify me', false], ['Audit log', true], ['Send reports', false]] as const) {
+          // A switch at a fractional height starts on the screenshot's second row.
+          const [left, right, middle, ...edge] = await colours(page, page.getByRole('switch', { name }), [[0.25, 0.5], [0.75, 0.5], [0.5, 0.5], [0.5, 0], [0.5, 0.07]]);
+          expect(left !== middle, name).toBe(!on);
+          expect(right !== middle, name).toBe(on);
+          expect(edge.some((c) => c !== middle), name).toBe(true);
+        }
+        const toggle = page.getByRole('switch', { name: 'Notify me' });
+        for (let i = 0; i < 20 && !(await toggle.evaluate((el) => el === document.activeElement)); i++) await page.keyboard.press('Tab');
+        await expect(toggle).toHaveCSS('outline-color', await systemColour(page, 'Highlight'));
+        await expect(toggle).toHaveCSS('outline-width', '2px');
+        await expect(toggle).toHaveCSS('outline-offset', '2px');
+      });
+
+      test('disabled text is grey', async ({ page }) => {
+        await page.goto(`previews/Field/${colorScheme}/`);
+        const grey = await systemColour(page, 'GrayText');
+        await expect(page.getByRole('textbox', { name: 'Repository' })).toHaveCSS('color', grey);
+        await expect(page.getByRole('combobox', { name: 'Model' })).toHaveCSS('color', grey);
+        await expect(page.locator('.pb-check', { hasText: 'Sign commits' })).toHaveCSS('color', grey);
+        await expect(page.locator('.pb-check', { hasText: 'Send reports' })).toHaveCSS('color', grey);
+        await expect(page.getByRole('textbox', { name: 'Run name' })).not.toHaveCSS('color', grey);
       });
 
       test('the chosen radio has a mark', async ({ page }) => {
@@ -333,11 +438,7 @@ test.describe('Forced colours', () => {
         }
         const slider = page.getByRole('slider', { name: 'Context to keep' });
         await page.keyboard.press('Tab');
-        const highlight = await page.evaluate(() => {
-          document.body.insertAdjacentHTML('beforeend', '<i id="h" style="color:Highlight"></i>');
-          return getComputedStyle(document.getElementById('h')!).color;
-        });
-        await expect(slider).toHaveCSS('outline-color', highlight);
+        await expect(slider).toHaveCSS('outline-color', await systemColour(page, 'Highlight'));
       });
 
       test('the progress bar has an edge and a filled part', async ({ page }) => {

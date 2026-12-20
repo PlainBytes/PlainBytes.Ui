@@ -52,9 +52,28 @@ export async function measureWeb(browser: Browser, root: string, page: Page, the
   }
 }
 
+/** A radio button that is shown. `group` is the same for the options that exclude each other. */
+export type Radio = { group: string; checked: boolean; off: boolean };
+
+/** The radio buttons that Tab passes by: it stops at one option of a group, the chosen one, or else the first that isn't off. */
+export function passedRadios(radios: Radio[]): number[] {
+  return [...radios.keys()].filter((i) => {
+    const group = radios.filter((r) => r.group === radios[i].group && !r.off);
+    return radios[i] !== (group.find((r) => r.checked) ?? group[0]);
+  });
+}
+
 /** Numbers the items, and what is used in them: the keyboard stops and the rows of menus. So a snapshot can tell them apart. Leaves out items that aren't shown. */
-function markItems(tab: BrowserPage, selector: string): Promise<{ items: Item[]; labels: string[] }> {
-  return tab.evaluate((selector) => {
+async function markItems(tab: BrowserPage, selector: string): Promise<{ items: Item[]; labels: string[] }> {
+  const radios = await tab.evaluate(() => {
+    const forms = [...document.forms];
+    return [...document.querySelectorAll<HTMLInputElement>('input[type="radio"]')].filter((r) => r.checkVisibility({ visibilityProperty: true })).map((r, i) => {
+      r.setAttribute('data-parity-radio', String(i));
+      // A radio without a name is a group of its own.
+      return { group: r.name ? `${r.form ? forms.indexOf(r.form) : ''} ${r.name}` : `alone ${i}`, checked: r.checked, off: r.matches(':disabled') };
+    });
+  });
+  return tab.evaluate(({ selector, passed }) => {
     const all = [...document.querySelectorAll<HTMLElement>(selector)].filter((e) => e.checkVisibility({ visibilityProperty: true }));
     all.forEach((e, i) => e.setAttribute('data-parity-item', String(i)));
     const shown = [...document.querySelectorAll<HTMLElement>('body *')].filter((e) => e.checkVisibility({ visibilityProperty: true }));
@@ -63,7 +82,7 @@ function markItems(tab: BrowserPage, selector: string): Promise<{ items: Item[];
     const labelsIn = (item: HTMLElement | null) => inItem(item).flatMap((e) => e.getAttribute('aria-label') || []);
     const items = all.map((e, i) => {
       const isRow = (s: Element) => s.matches('[role="menuitem"], [role="menuitemcheckbox"], [role="menuitemradio"]');
-      const used = inItem(e).filter((s) => (s.tabIndex >= 0 || isRow(s)) && !isOff(s));
+      const used = inItem(e).filter((s) => (s.tabIndex >= 0 || isRow(s)) && !isOff(s) && !passed.includes(s.getAttribute('data-parity-radio') ?? ''));
       used.forEach((s, k) => s.setAttribute('data-parity-use', `${i} ${k}`));
       const rows = used.filter(isRow).length;
       const enabled = !isOff(e) && (used.length > 0 || !inItem(e).some(isOff));
@@ -72,7 +91,7 @@ function markItems(tab: BrowserPage, selector: string): Promise<{ items: Item[];
       return { name: `${e.classList[0] ?? e.localName}${words ? ` "${words.slice(0, 40)}"` : ''}`, parent: parent ? Number(parent.getAttribute('data-parity-item')) : null, enabled, stops: used.length - rows, rows, labels: labelsIn(e) };
     });
     return { items, labels: labelsIn(null) };
-  }, selector);
+  }, { selector, passed: passedRadios(radios).map(String) });
 }
 
 /** What every thing that one element paints has in common. */

@@ -9,16 +9,20 @@ Every release of `@plainbytes/ui` and `PlainBytes.Ui.Avalonia` adds a `## <versi
 - `PlainBytes.Ui.Avalonia`, a NuGet package for Avalonia 12.2.1 or later: the tokens in light and dark, both fonts, the Fluent accent, corner radii and focus ring, and themes for buttons, icon buttons and scroll bars. Add `<pb:PlainBytesTheme />` after `<FluentTheme />`. (#25)
 - The sizes and colours that only the buttons and the scroll bar use are now custom properties, such as `--app-button-icon-gap`, and Avalonia resources of the same name. The focus ring has a `--focus-offset` token. (#25)
 - Six components: Radio (`pb-radio`), NumberInput (`pb-number`), Slider (`pb-slider`), ProgressBar (`pb-progress`), Tooltip (`pb-tooltip`, which opens the existing `pb-tip` on hover and keyboard focus) and Expander (`pb-expander`). They use native elements and ship no script; the READMEs have short ones to copy for the slider and the tooltip.
+- The Avalonia form controls: themes for `TextBox`, `ComboBox`, `CheckBox`, `ToggleSwitch`, `RadioButton`, `NumericUpDown` and `Slider`, the class `field` that connects a label, a control and its hint or error, and the class `radios` for a group of options. (#27)
+- The web field has a disabled look for inputs, selects, checkboxes and switches, an indeterminate checkbox and a selection colour. (#27)
 - The `--icon-stroke` and `--chevron` size tokens.
 - One GitHub release publishes the npm and the NuGet package at the same version. (#32)
 
 ### Changed
 
 - `components.css` reads these properties, so it needs the `tokens.css` of the same version. (#25)
+- `pb-check` is only as wide as its content. In a grid or column it no longer fills the row, so its click area is smaller. (#27)
 
 ### Fixed
 
 - The site header shows the product name in `ink` instead of `indigo`. (#34)
+- The switch shows its track, thumb and focus ring in forced colours. (#27)
 
 ## 0.3.0
 
