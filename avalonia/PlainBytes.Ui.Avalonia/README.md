@@ -29,7 +29,7 @@ Light and dark follow the app's theme variant, which follows the system unless y
 - The design tokens, as resources.
 - Archivo in weights 400, 500, 600 and 700, and JetBrains Mono in 400 and 500, as `FontSans` and `FontMono`. Both fonts are in the package.
 - The Fluent accent, corner radii and focus ring.
-- The look of buttons, icon buttons, fields, text inputs, selects, checkboxes, switches, radio buttons, number inputs, sliders, tabs, tooltips, menus, flyouts and scroll bars, and the parts of an app's layout below. Other controls keep their Fluent look, with the accent, radii and font above.
+- The look of buttons, icon buttons, fields, text inputs, selects, checkboxes, switches, radio buttons, number inputs, sliders, tabs, tooltips, menus, flyouts, dialogs and scroll bars, and the parts of an app's layout below. Other controls keep their Fluent look, with the accent, radii and font above.
 
 ## Buttons
 
@@ -164,6 +164,44 @@ A plain `Flyout` is a panel with the same edge, corners and shadow, and 12px rou
     </Button.Flyout>
 </Button>
 ```
+
+## Dialogs
+
+The class `dialog` makes a `Window` a dialog. Its `Title` is the heading, and the `actions` class puts the buttons at the bottom right:
+
+```xml
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="MyApp.DeleteRunDialog"
+        Classes="dialog" Title="Delete this run?">
+    <StackPanel>
+        <TextBlock>Its log, artifacts and worktree branch will be removed. This can't be undone.</TextBlock>
+        <StackPanel Classes="actions">
+            <Button IsCancel="True" Click="Keep">Keep run</Button>
+            <Button Classes="danger-fill" Click="Delete">Delete run</Button>
+        </StackPanel>
+    </StackPanel>
+</Window>
+```
+
+```csharp
+var isDeleted = await new DeleteRunDialog().ShowDialog<bool>(this);
+```
+
+Each button closes it with a result, such as `Close(true)`. Closed in another way, the result is `false`.
+
+- Put the safe action first and the committing one last, and use three at most.
+- `IsCancel` makes a button the one for Escape, and `IsDefault` the one for Enter. Give every dialog a button with `IsCancel`, and never make a `danger-fill` button the default.
+- The focus starts on the `IsCancel` button when there is a `danger-fill` button. Otherwise it starts on the first field, or on the `IsDefault` button. To start elsewhere, call `Focus()` in `Opened`. When the dialog closes, the focus goes back to the control that opened it.
+- A scrim lies over the owner while the dialog is open. Drag the dialog by its title.
+- It is 480px wide and as high as its content. `Width` would include the room for the shadow, so set the `DialogWidth` resource in the window for another width: `<x:Double x:Key="DialogWidth">640</x:Double>`.
+- For a long body, use a `Grid` with `RowDefinitions="*,Auto"`, the body in a `ScrollViewer` in the first row and the actions in the second. It grows to the height of the screen and then scrolls, with the actions in view.
+- A screen reader says the title and then the body. Set `AutomationProperties.HelpText` to say something else.
+- A window doesn't take the theme of its owner. When you set `RequestedThemeVariant` on a window instead of the app, set it on its dialogs too.
+- On a system that can't show transparent windows, the dialog has square corners and no shadow.
+- A window that people resize, such as an editor, stays a plain `Window`.
+
+For a dialog inside the page, put a `HeaderedContentControl` with the class `dialog` and a `Header` in a `Border` with the class `scrim`. The keys and the focus are then up to your app.
 
 ## Fields
 

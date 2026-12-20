@@ -1,0 +1,109 @@
+<!--
+    Dialog. The dialog class on a Window draws the panel, with the Title as its heading, in a window without a frame, and
+    lays a scrim over the owner. On a HeaderedContentControl it is the same panel in the page, inside a Border with the
+    class scrim. The actions class on a StackPanel puts the buttons at the bottom right.
+-->
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:pb="using:PlainBytes.Ui">
+    <Styles.Resources>
+        <ControlTheme x:Key="DialogPanelTheme" TargetType="HeaderedContentControl">
+            <Setter Property="MaxWidth" Value="{DynamicResource DialogWidth}" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+            <Setter Property="Background" Value="{DynamicResource SurfaceRaisedBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource LineBrush}" />
+            <Setter Property="BorderThickness" Value="{DynamicResource HairlineThickness}" />
+            <Setter Property="CornerRadius" Value="{DynamicResource RadiusL}" />
+            <Setter Property="Padding" Value="{DynamicResource DialogInset}" />
+            <Setter Property="Foreground" Value="{DynamicResource InkBrush}" />
+            <Setter Property="FontFamily" Value="{DynamicResource TypeAppBodyFamily}" />
+            <Setter Property="FontSize" Value="{DynamicResource TypeAppBodySize}" />
+            <Setter Property="FontWeight" Value="{DynamicResource TypeAppBodyWeight}" />
+            <!-- The shadow is outside the control. -->
+            <Setter Property="ClipToBounds" Value="False" />
+            <Setter Property="Template">
+                <ControlTemplate>
+                    <Border Background="{TemplateBinding Background}"
+                            BorderBrush="{TemplateBinding BorderBrush}"
+                            BorderThickness="{TemplateBinding BorderThickness}"
+                            CornerRadius="{TemplateBinding CornerRadius}"
+                            BoxShadow="{DynamicResource ShadowOverlay}"
+                            Padding="{TemplateBinding Padding}">
+                        <Grid RowDefinitions="Auto,*">
+                            <ContentPresenter x:Name="PART_HeaderPresenter"
+                                              Margin="{DynamicResource DialogTitleGap}"
+                                              Content="{TemplateBinding Header}"
+                                              ContentTemplate="{TemplateBinding HeaderTemplate}"
+                                              FontFamily="{DynamicResource TypeAppHeadingFamily}"
+                                              FontSize="{DynamicResource TypeAppHeadingSize}"
+                                              FontWeight="{DynamicResource TypeAppHeadingWeight}"
+                                              TextBlock.LineHeight="{DynamicResource DialogTitleLine}"
+                                              TextBlock.TextWrapping="Wrap" />
+                            <ContentPresenter x:Name="PART_ContentPresenter"
+                                              Grid.Row="1"
+                                              Content="{TemplateBinding Content}"
+                                              ContentTemplate="{TemplateBinding ContentTemplate}"
+                                              TextBlock.LineHeight="{DynamicResource DialogBodyLine}"
+                                              TextBlock.TextWrapping="Wrap" />
+                        </Grid>
+                    </Border>
+                </ControlTemplate>
+            </Setter>
+        </ControlTheme>
+
+        <ControlTheme x:Key="DialogWindowTheme" TargetType="Window">
+            <Setter Property="WindowDecorations" Value="None" />
+            <Setter Property="TransparencyLevelHint" Value="Transparent" />
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="Foreground" Value="{DynamicResource InkBrush}" />
+            <Setter Property="FontFamily" Value="{DynamicResource TypeAppBodyFamily}" />
+            <Setter Property="FontSize" Value="{DynamicResource TypeAppBodySize}" />
+            <Setter Property="SizeToContent" Value="WidthAndHeight" />
+            <Setter Property="CanResize" Value="False" />
+            <Setter Property="ShowInTaskbar" Value="False" />
+            <Setter Property="WindowStartupLocation" Value="CenterOwner" />
+            <Setter Property="pb:DialogWindow.Shadow" Value="{DynamicResource ShadowOverlay}" />
+            <Setter Property="Template">
+                <ControlTemplate>
+                    <Panel>
+                        <Border x:Name="PART_TransparencyFallback" IsHitTestVisible="False" />
+                        <VisualLayerManager x:Name="PART_VisualLayerManager">
+                            <HeaderedContentControl x:Name="Panel"
+                                                    Theme="{StaticResource DialogPanelTheme}"
+                                                    Width="{DynamicResource DialogWidth}"
+                                                    Margin="{TemplateBinding pb:DialogWindow.Room}"
+                                                    VerticalAlignment="Stretch"
+                                                    Header="{TemplateBinding Title}">
+                                <ContentPresenter x:Name="PART_ContentPresenter"
+                                                  Content="{TemplateBinding Content}"
+                                                  ContentTemplate="{TemplateBinding ContentTemplate}" />
+                            </HeaderedContentControl>
+                        </VisualLayerManager>
+                    </Panel>
+                </ControlTemplate>
+            </Setter>
+
+            <!-- The corners of a window without transparency would show its colour. -->
+            <Style Selector="^[(pb|DialogWindow.IsOpaque)=True] /template/ HeaderedContentControl#Panel">
+                <Setter Property="CornerRadius" Value="0" />
+            </Style>
+        </ControlTheme>
+    </Styles.Resources>
+
+    <Style Selector="HeaderedContentControl.dialog">
+        <Setter Property="Theme" Value="{StaticResource DialogPanelTheme}" />
+    </Style>
+    <Style Selector="Window.dialog">
+        <Setter Property="Theme" Value="{StaticResource DialogWindowTheme}" />
+    </Style>
+    <Style Selector="Border.scrim">
+        <Setter Property="Background" Value="{DynamicResource ScrimBrush}" />
+        <Setter Property="Padding" Value="{DynamicResource DialogInset}" />
+    </Style>
+    <Style Selector="HeaderedContentControl.dialog StackPanel.actions, Window.dialog StackPanel.actions">
+        <Setter Property="Orientation" Value="Horizontal" />
+        <Setter Property="HorizontalAlignment" Value="Right" />
+        <Setter Property="Spacing" Value="{DynamicResource Space2}" />
+        <Setter Property="Margin" Value="{DynamicResource DialogActionsGap}" />
+    </Style>
+</Styles>

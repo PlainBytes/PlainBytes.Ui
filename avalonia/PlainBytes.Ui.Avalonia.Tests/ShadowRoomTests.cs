@@ -279,7 +279,8 @@ internal static class Floating
     public static void Press(Window window, PhysicalKey key, RawInputModifiers modifiers = RawInputModifiers.None)
     {
         window.KeyPressQwerty(key, modifiers);
-        window.KeyReleaseQwerty(key, modifiers);
+        // The key may have closed it.
+        if (window.IsVisible) window.KeyReleaseQwerty(key, modifiers);
         Settle(window);
     }
 

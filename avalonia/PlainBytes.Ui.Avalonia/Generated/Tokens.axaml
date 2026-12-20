@@ -511,4 +511,10 @@
   <Thickness x:Key="MenuSeparatorGap">0,4,0,4</Thickness>
   <x:Double x:Key="MenuSubmenuOffset">-5</x:Double>
   <Thickness x:Key="FlyoutInset">12,12,12,12</Thickness>
+  <x:Double x:Key="DialogWidth">480</x:Double>
+  <x:Double x:Key="DialogTitleLine">22</x:Double>
+  <x:Double x:Key="DialogBodyLine">20</x:Double>
+  <Thickness x:Key="DialogInset">24,24,24,24</Thickness>
+  <Thickness x:Key="DialogTitleGap">0,0,0,16</Thickness>
+  <Thickness x:Key="DialogActionsGap">0,24,0,0</Thickness>
 </ResourceDictionary>

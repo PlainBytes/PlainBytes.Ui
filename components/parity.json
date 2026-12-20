@@ -15,7 +15,7 @@
   "CodeView": { "status": "skipped", "reason": "Needs a code editor package, which the Avalonia package doesn't depend on." },
   "Cover": { "status": "skipped", "reason": "An example screen, not a component." },
   "DataTable": { "status": "skipped", "reason": "Needs the DataGrid package, which the Avalonia package doesn't depend on." },
-  "Dialog": { "status": "pending", "issue": 29, "reason": "Not on Avalonia yet." },
+  "Dialog": { "status": "matched", "items": ".pb-dialog, .pb-btn" },
   "DiffView": { "status": "skipped", "reason": "Needs a code editor package, which the Avalonia package doesn't depend on." },
   "EmptyState": { "status": "pending", "issue": 28, "reason": "Not on Avalonia yet." },
   "Expander": { "status": "pending", "issue": 31, "reason": "Not on Avalonia yet." },
