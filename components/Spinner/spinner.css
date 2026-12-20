@@ -1,7 +1,7 @@
 /* Spinners: two shapes from the logo. Indigo by default; inherit currentColor. */
 .pb-spin { display: inline-block; flex: none; width: var(--icon-s); height: var(--icon-s); color: var(--indigo); overflow: visible; }
 .pb-spin--m { width: var(--icon-m); height: var(--icon-m); }
-.pb-spin--l { width: 32px; height: 32px; }
+.pb-spin--l { width: var(--spinner-large); height: var(--spinner-large); }
 .pb-spin-hex polygon { fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linejoin: miter; }
 .pb-spin-hex .t { opacity: .22; }
 .pb-spin-hex .r { stroke-dasharray: 28 72; animation: pb-hexrun 1.2s linear infinite; }

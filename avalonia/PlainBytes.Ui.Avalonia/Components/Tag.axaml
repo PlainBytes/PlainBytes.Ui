@@ -1,0 +1,77 @@
+<!--
+    Tag. The tag class makes a ContentControl a 20px label that names a kind. Classes: indigo, ok, fail or wait for the
+    fill, and mono for ids and names from code. The swatch class makes a Border the identity square beside a name. Set
+    its Background to one of the Cat brushes.
+-->
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <Styles.Resources>
+        <ControlTheme x:Key="TagTheme" TargetType="ContentControl">
+            <Setter Property="Background" Value="{DynamicResource SurfaceSunkenBrush}" />
+            <Setter Property="Foreground" Value="{DynamicResource InkBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource LineBrush}" />
+            <Setter Property="BorderThickness" Value="{DynamicResource HairlineThickness}" />
+            <Setter Property="CornerRadius" Value="{DynamicResource RadiusS}" />
+            <Setter Property="Height" Value="{DynamicResource TagHeight}" />
+            <Setter Property="Padding" Value="{DynamicResource TagSidePadding}" />
+            <Setter Property="FontFamily" Value="{DynamicResource FontSans}" />
+            <Setter Property="FontSize" Value="{DynamicResource TypeAppCaptionSize}" />
+            <Setter Property="FontWeight" Value="{DynamicResource TypeAppLabelWeight}" />
+            <Setter Property="HorizontalAlignment" Value="Left" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+            <Setter Property="Template">
+                <ControlTemplate>
+                    <!-- The edge lies over the padding, as the web's inset shadow does. -->
+                    <Panel>
+                        <Border Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="{TemplateBinding CornerRadius}" />
+                        <ContentPresenter x:Name="PART_ContentPresenter"
+                                          Margin="{TemplateBinding Padding}"
+                                          Content="{TemplateBinding Content}"
+                                          ContentTemplate="{TemplateBinding ContentTemplate}"
+                                          VerticalAlignment="Center" />
+                    </Panel>
+                </ControlTemplate>
+            </Setter>
+
+            <Style Selector="^.indigo">
+                <Setter Property="Background" Value="{DynamicResource IndigoTintBrush}" />
+                <Setter Property="Foreground" Value="{DynamicResource IndigoBrush}" />
+                <Setter Property="BorderBrush" Value="Transparent" />
+            </Style>
+            <Style Selector="^.ok">
+                <Setter Property="Background" Value="{DynamicResource SignalOkTintBrush}" />
+                <Setter Property="Foreground" Value="{DynamicResource SignalOkBrush}" />
+                <Setter Property="BorderBrush" Value="Transparent" />
+            </Style>
+            <Style Selector="^.fail">
+                <Setter Property="Background" Value="{DynamicResource SignalFailTintBrush}" />
+                <Setter Property="Foreground" Value="{DynamicResource SignalFailBrush}" />
+                <Setter Property="BorderBrush" Value="Transparent" />
+            </Style>
+            <Style Selector="^.wait">
+                <Setter Property="Background" Value="{DynamicResource SignalWaitTintBrush}" />
+                <Setter Property="Foreground" Value="{DynamicResource SignalWaitBrush}" />
+                <Setter Property="BorderBrush" Value="Transparent" />
+            </Style>
+            <Style Selector="^.mono">
+                <Setter Property="FontFamily" Value="{DynamicResource FontMono}" />
+                <Setter Property="FontWeight" Value="{DynamicResource TypeVersionWeight}" />
+            </Style>
+        </ControlTheme>
+    </Styles.Resources>
+
+    <Style Selector="ContentControl.tag">
+        <Setter Property="Theme" Value="{StaticResource TagTheme}" />
+    </Style>
+
+    <Style Selector="Border.swatch">
+        <Setter Property="Width" Value="{DynamicResource StatusMark}" />
+        <Setter Property="Height" Value="{DynamicResource StatusMark}" />
+        <Setter Property="CornerRadius" Value="{DynamicResource RadiusXs}" />
+        <Setter Property="Background" Value="{DynamicResource Cat1Brush}" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+</Styles>

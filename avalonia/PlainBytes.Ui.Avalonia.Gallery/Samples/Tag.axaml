@@ -1,0 +1,50 @@
+<StackPanel xmlns="https://github.com/avaloniaui"
+            xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+            Spacing="14">
+    <WrapPanel ItemSpacing="{DynamicResource Space2}" LineSpacing="{DynamicResource Space2}">
+        <ContentControl x:Name="Agent" Classes="tag">agent</ContentControl>
+        <ContentControl x:Name="Command" Classes="tag">command</ContentControl>
+        <ContentControl x:Name="Approval" Classes="tag">approval</ContentControl>
+        <ContentControl x:Name="Loop" Classes="tag indigo">loop</ContentControl>
+        <ContentControl x:Name="EndsLoop" Classes="tag indigo">ends loop</ContentControl>
+        <ContentControl x:Name="Verdict" Classes="tag ok">verdict</ContentControl>
+        <ContentControl x:Name="Failed" Classes="tag fail">failed 2×</ContentControl>
+        <ContentControl x:Name="NeedsSignOff" Classes="tag wait">needs sign-off</ContentControl>
+        <ContentControl x:Name="Model" Classes="tag mono">claude-opus</ContentControl>
+        <ContentControl x:Name="Branch" Classes="tag mono">whiphand/checkout</ContentControl>
+    </WrapPanel>
+    <WrapPanel ItemSpacing="18" LineSpacing="18">
+        <StackPanel Orientation="Horizontal" Spacing="{DynamicResource Space2}">
+            <Border x:Name="Shop" Classes="swatch" Background="{DynamicResource Cat1Brush}" />
+            <TextBlock FontSize="{DynamicResource TypeAppBodySize}" LineHeight="{DynamicResource TypeAppBodyLineHeight}">shop</TextBlock>
+        </StackPanel>
+        <StackPanel Orientation="Horizontal" Spacing="{DynamicResource Space2}">
+            <Border x:Name="Api" Classes="swatch" Background="{DynamicResource Cat2Brush}" />
+            <TextBlock FontSize="{DynamicResource TypeAppBodySize}" LineHeight="{DynamicResource TypeAppBodyLineHeight}">api</TextBlock>
+        </StackPanel>
+        <StackPanel Orientation="Horizontal" Spacing="{DynamicResource Space2}">
+            <Border x:Name="Docs" Classes="swatch" Background="{DynamicResource Cat3Brush}" />
+            <TextBlock FontSize="{DynamicResource TypeAppBodySize}" LineHeight="{DynamicResource TypeAppBodyLineHeight}">docs</TextBlock>
+        </StackPanel>
+        <StackPanel Orientation="Horizontal" Spacing="{DynamicResource Space2}">
+            <Border x:Name="Infra" Classes="swatch" Background="{DynamicResource Cat4Brush}" />
+            <TextBlock FontSize="{DynamicResource TypeAppBodySize}" LineHeight="{DynamicResource TypeAppBodyLineHeight}">infra</TextBlock>
+        </StackPanel>
+        <StackPanel Orientation="Horizontal" Spacing="{DynamicResource Space2}">
+            <Border x:Name="Mobile" Classes="swatch" Background="{DynamicResource Cat5Brush}" />
+            <TextBlock FontSize="{DynamicResource TypeAppBodySize}" LineHeight="{DynamicResource TypeAppBodyLineHeight}">mobile</TextBlock>
+        </StackPanel>
+        <StackPanel Orientation="Horizontal" Spacing="{DynamicResource Space2}">
+            <Border x:Name="Billing" Classes="swatch" Background="{DynamicResource Cat6Brush}" />
+            <TextBlock FontSize="{DynamicResource TypeAppBodySize}" LineHeight="{DynamicResource TypeAppBodyLineHeight}">billing</TextBlock>
+        </StackPanel>
+        <StackPanel Orientation="Horizontal" Spacing="{DynamicResource Space2}">
+            <Border x:Name="Search" Classes="swatch" Background="{DynamicResource Cat7Brush}" />
+            <TextBlock FontSize="{DynamicResource TypeAppBodySize}" LineHeight="{DynamicResource TypeAppBodyLineHeight}">search</TextBlock>
+        </StackPanel>
+        <StackPanel Orientation="Horizontal" Spacing="{DynamicResource Space2}">
+            <Border x:Name="Sandbox" Classes="swatch" Background="{DynamicResource Cat8Brush}" />
+            <TextBlock FontSize="{DynamicResource TypeAppBodySize}" LineHeight="{DynamicResource TypeAppBodyLineHeight}">sandbox</TextBlock>
+        </StackPanel>
+    </WrapPanel>
+</StackPanel>

@@ -1,0 +1,28 @@
+<!--
+    The check can't see what a spinner paints, so each one is marked as a drawing, also the one in a status.
+-->
+<StackPanel xmlns="https://github.com/avaloniaui"
+            xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+            xmlns:gallery="using:PlainBytes.Ui.Gallery"
+            Spacing="{DynamicResource Space4}">
+    <StackPanel.Styles>
+        <Style Selector="PathIcon.spinner, ContentControl.status /template/ PathIcon#Spinner">
+            <Setter Property="gallery:Parity.IsDrawing" Value="True" />
+        </Style>
+    </StackPanel.Styles>
+    <WrapPanel ItemSpacing="20" LineSpacing="20">
+        <ContentControl x:Name="Running" Classes="status running">running</ContentControl>
+        <ContentControl x:Name="Succeeded" Classes="status ok">succeeded</ContentControl>
+        <ContentControl x:Name="Failed" Classes="status fail">failed</ContentControl>
+        <ContentControl x:Name="Waiting" Classes="status wait">waiting on you</ContentControl>
+        <ContentControl x:Name="Interrupted" Classes="status interrupted">interrupted</ContentControl>
+        <ContentControl x:Name="Cancelled" Classes="status cancelled">cancelled</ContentControl>
+        <ContentControl x:Name="Unknown" Classes="status unknown">unknown</ContentControl>
+    </WrapPanel>
+    <WrapPanel ItemSpacing="{DynamicResource Space3}" LineSpacing="{DynamicResource Space3}">
+        <ContentControl x:Name="RunningChip" Classes="status chip running">running</ContentControl>
+        <ContentControl x:Name="SucceededChip" Classes="status chip ok">succeeded</ContentControl>
+        <ContentControl x:Name="FailedChip" Classes="status chip fail">failed</ContentControl>
+        <ContentControl x:Name="WaitingChip" Classes="status chip wait">waiting on you</ContentControl>
+    </WrapPanel>
+</StackPanel>

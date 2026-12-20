@@ -1,0 +1,7 @@
+<WrapPanel xmlns="https://github.com/avaloniaui"
+           xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+           ItemSpacing="{DynamicResource Space6}" LineSpacing="{DynamicResource Space6}">
+    <ContentControl x:Name="Newest" Classes="version latest">v0.11.0</ContentControl>
+    <ContentControl x:Name="First" Classes="version">1.2.0</ContentControl>
+    <ContentControl x:Name="Second" Classes="version">1.4.0</ContentControl>
+</WrapPanel>
