@@ -198,6 +198,37 @@ public class TerminalTests
         }
     }
 
+    // Both go down to the last line, and not past the space below it.
+    [AvaloniaTheory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void The_log_follows_from_its_last_line_too(bool byKey)
+    {
+        var lines = Numbered(50);
+        var list = Log(lines);
+        list.Height = 160;
+        using var scene = new Scene(list);
+        var scroller = (ScrollViewer)list.Scroll!;
+        if (byKey)
+        {
+            Rows(list)[0].Focus();
+            scene.Press(PhysicalKey.End);
+        }
+        else list.ScrollIntoView(49);
+        scene.Settle();
+        for (var i = 0; i < 10; i++) lines.Add("more");
+        scene.Settle();
+        Assert.Equal(scroller.ScrollBarMaximum.Y, scroller.Offset.Y, 0.5);
+
+        // A little up is away from the end.
+        scroller.Offset = scroller.Offset.WithY(scroller.Offset.Y - 5);
+        scene.Settle();
+        var at = scroller.Offset.Y;
+        lines.Add("more");
+        scene.Settle();
+        Assert.Equal(at, scroller.Offset.Y);
+    }
+
     [AvaloniaFact]
     public void A_log_with_lines_starts_at_the_top()
     {

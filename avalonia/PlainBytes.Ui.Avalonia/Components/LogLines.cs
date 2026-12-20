@@ -75,7 +75,7 @@ internal sealed class LogLines
             list.SetValue(IsAtEndProperty, false);
     }
 
-    private static bool IsAtEnd(ScrollViewer scroller) => scroller.Offset.Y >= scroller.ScrollBarMaximum.Y - 1;
+    private static bool IsAtEnd(ScrollViewer scroller, double below = 0) => scroller.Offset.Y >= scroller.ScrollBarMaximum.Y - below - 1;
 
     private static void ToEnd(ScrollViewer scroller) => scroller.SetCurrentValue(ScrollViewer.OffsetProperty, scroller.Offset.WithY(double.PositiveInfinity));
 
@@ -87,7 +87,8 @@ internal sealed class LogLines
         var isResized = e.ExtentDelta.Y != 0 || e.ViewportDelta.Y != 0;
         // A reader who scrolls up stops it, also when a line comes at the same moment.
         if (isResized && e.OffsetDelta.Y >= 0 && list.GetValue(IsAtEndProperty) == true) ToEnd(scroller);
-        else list.SetValue(IsAtEndProperty, IsAtEnd(scroller));
+        // The End key and ScrollIntoView go down to the last line, and not past the space below it.
+        else list.SetValue(IsAtEndProperty, IsAtEnd(scroller, e.OffsetDelta.Y > 0 ? list.Padding.Bottom : 0));
     }
 
     private static void OnGotFocus(object? sender, FocusChangedEventArgs e) =>
