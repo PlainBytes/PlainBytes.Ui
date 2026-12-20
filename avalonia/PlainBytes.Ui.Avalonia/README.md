@@ -29,7 +29,7 @@ Light and dark follow the app's theme variant, which follows the system unless y
 - The design tokens, as resources.
 - Archivo in weights 400, 500, 600 and 700, and JetBrains Mono in 400 and 500, as `FontSans` and `FontMono`. Both fonts are in the package.
 - The Fluent accent, corner radii and focus ring.
-- The look of buttons, icon buttons, fields, text inputs, selects, checkboxes, switches, radio buttons, number inputs, sliders, tabs, tooltips, menus, flyouts, dialogs and scroll bars, and the parts of an app's layout below. Other controls keep their Fluent look, with the accent, radii and font above.
+- The look of buttons, icon buttons, fields, text inputs, selects, checkboxes, switches, radio buttons, number inputs, sliders, tabs, tooltips, menus, flyouts, dialogs, progress bars and scroll bars, the parts of an app's layout, and classes for spinners, statuses, tags, versions, message bars and empty states, all below. Other controls keep their Fluent look, with the accent, radii and font above.
 
 ## Buttons
 
@@ -468,6 +468,160 @@ Scroll bars take their own space and never hide while there is something to scro
 ```
 
 The theme sets Fluent's `ScrollBarSize` to 8. Controls that size their bars from it, such as a `DataGrid`, change with it.
+
+## Spinners
+
+`spinner` makes a `PathIcon` without `Data` a 16px spinner, for work that lasts longer than about 300ms. The hexagon is for one thing that is running, and `rhombi` for background work. `m` is 20px, for toolbars, and `l` is 32px, for a panel that is loading:
+
+```xml
+<StackPanel Orientation="Horizontal" Spacing="{DynamicResource Space2}">
+    <PathIcon Classes="spinner" AutomationProperties.Name="Loading run" />
+    <PathIcon Classes="spinner rhombi m" AutomationProperties.Name="Syncing" />
+</StackPanel>
+```
+
+When the word is beside the spinner, set `AutomationProperties.AccessibilityView="Raw"` on it instead of a name, so a screen reader doesn't say it twice.
+
+A spinner redraws in every frame while it is visible, and stops when it or a parent is hidden. One that is only scrolled out of view or see-through, such as with `Opacity="0"`, keeps redrawing, so set `IsVisible` to hide spinners you don't need.
+
+A spinner is `indigo` wherever it stands, which can't be seen on a `primary` button and hardly on a `danger-fill` one. Give it the colour of the label there, `OnIndigoBrush` or `SurfaceBrush`:
+
+```xml
+<Button Classes="primary">
+    <PathIcon Classes="spinner" Foreground="{DynamicResource OnIndigoBrush}" AutomationProperties.Name="Saving" />
+</Button>
+```
+
+It stands still when the system asks for less motion, which is when "Animation effects" is turned off on Windows or "Reduce motion" is turned on in macOS. The setting is read when a spinner appears. On Linux there is nothing to read, so offer your own setting there. `ReduceMotion` in the app's resources wins over the system on every platform:
+
+```xml
+<Application.Resources>
+    <x:Boolean x:Key="ReduceMotion">True</x:Boolean>
+</Application.Resources>
+```
+
+## Statuses
+
+`status` makes a `ContentControl` a mark and a word. The content is the word, because the colour alone isn't enough:
+
+| Class | Mark |
+|---|---|
+| `running` | the hexagon spinner |
+| `ok` | filled, green |
+| `fail` | filled, red |
+| `wait` | filled, amber |
+| `interrupted` | hollow, amber |
+| `cancelled`, `pending` | hollow, grey |
+| `unknown` | filled, grey |
+
+`chip` adds a fill, for a status that stands on its own:
+
+```xml
+<StackPanel Orientation="Horizontal" Spacing="{DynamicResource Space4}">
+    <ContentControl Classes="status ok">succeeded</ContentControl>
+    <ContentControl Classes="status chip running">running</ContentControl>
+</StackPanel>
+```
+
+To bind the state, bind one class for each state you use:
+
+```xml
+<ContentControl Classes="status" Classes.running="{Binding IsRunning}" Classes.ok="{Binding IsOk}"
+                Content="{Binding StatusText}" />
+```
+
+`mark` makes a `Border` the mark alone, with the same classes except `running`. A screen reader doesn't see it, so put the word beside it or in the accessible name of its parent:
+
+```xml
+<Border Classes="mark fail" />
+```
+
+## Tags
+
+`tag` makes a `ContentControl` a small label that names a kind. Without another class it is grey. `indigo` is for structure, `ok`, `fail` and `wait` are for an outcome, and `mono` is for ids and names from code:
+
+```xml
+<StackPanel Orientation="Horizontal" Spacing="{DynamicResource Space2}">
+    <ContentControl Classes="tag">agent</ContentControl>
+    <ContentControl Classes="tag indigo">loop</ContentControl>
+    <ContentControl Classes="tag mono">feature/tags</ContentControl>
+</StackPanel>
+```
+
+`swatch` makes a `Border` a small square in a colour from `Cat1Brush` to `Cat8Brush`, beside the name of a workspace or a series:
+
+```xml
+<StackPanel Orientation="Horizontal" Spacing="{DynamicResource Space2}">
+    <Border Classes="swatch" Background="{DynamicResource Cat2Brush}" />
+    <TextBlock>api</TextBlock>
+</StackPanel>
+```
+
+## Versions
+
+`version` makes a `ContentControl` a chip for a version, written as it was tagged. `latest` adds the word "Latest", for the newest entry only:
+
+```xml
+<ContentControl Classes="version latest">1.2.0</ContentControl>
+```
+
+To translate the word, add it to the app's resources as `VersionChipLatest`:
+
+```xml
+<x:String x:Key="VersionChipLatest">Neueste</x:String>
+```
+
+## Message bars
+
+`message` makes a `HeaderedContentControl` a band that says something about the whole view. The header is a bold word and the content one sentence. Without another class it informs. `ok` is for a result, `wait` for something the user must do, and `fail` for something that broke:
+
+```xml
+<HeaderedContentControl Classes="message ok" Header="Saved">The workflow is checked and saved.</HeaderedContentControl>
+```
+
+For actions, put a `WrapPanel` in it with the sentence first, then a `StackPanel` with the `actions` class and at most two buttons:
+
+```xml
+<HeaderedContentControl Classes="message fail" Header="Agent stopped" IsVisible="{Binding IsStopped}">
+    <WrapPanel>
+        <TextBlock>Runs are paused until it restarts.</TextBlock>
+        <StackPanel Classes="actions">
+            <Button Command="{Binding Restart}">Restart agent</Button>
+        </StackPanel>
+    </WrapPanel>
+</HeaderedContentControl>
+```
+
+When the bar is narrow, the buttons drop below the sentence, and the sentence below the word.
+
+The bar has no close button. Add a "Dismiss" action that hides it when the user may close it.
+
+On Windows and macOS, a screen reader says the word and the sentence when the bar appears and when they change. `fail` interrupts it, and the others wait their turn. Avalonia can't announce on Linux, so there the bar is read only when the user reaches it. To have something else said, set `AutomationProperties.Name`.
+
+## Empty states
+
+`empty` lays out a `StackPanel` for a view without content: an icon, a title, one sentence and at most one button.
+
+```xml
+<StackPanel Classes="empty">
+    <PathIcon Data="M0 0M24 24M4 11H20V13H4Z" />
+    <TextBlock Classes="title" AutomationProperties.HeadingLevel="2">No runs in this workspace</TextBlock>
+    <TextBlock>Pick a workflow and give it a goal.</TextBlock>
+    <Button Classes="primary">New run</Button>
+</StackPanel>
+```
+
+`HeadingLevel` makes the title a heading for screen readers, which skip the icon. Use the level that fits the page. The space around the panel is its `Margin`.
+
+## Progress bars
+
+A `ProgressBar` is 8px thick and as wide as its container, but at least 200px. Set a smaller `MinWidth` where that is too wide. `ShowProgressText` puts the value beside it. Give it a name:
+
+```xml
+<ProgressBar Value="62" ShowProgressText="True" AutomationProperties.Name="Indexing files" />
+```
+
+With `IsIndeterminate` it is an empty track that doesn't move, and a screen reader still reads the `Value`. Use a spinner when the amount of work isn't known. Set a `Height` on a vertical bar unless its container gives it one.
 
 ## Tokens in your own XAML
 

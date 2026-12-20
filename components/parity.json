@@ -17,7 +17,7 @@
   "DataTable": { "status": "skipped", "reason": "Needs the DataGrid package, which the Avalonia package doesn't depend on." },
   "Dialog": { "status": "matched", "items": ".pb-dialog, .pb-btn" },
   "DiffView": { "status": "skipped", "reason": "Needs a code editor package, which the Avalonia package doesn't depend on." },
-  "EmptyState": { "status": "pending", "issue": 28, "reason": "Not on Avalonia yet." },
+  "EmptyState": { "status": "matched", "items": ".pb-empty" },
   "Expander": { "status": "pending", "issue": 31, "reason": "Not on Avalonia yet." },
   "Field": {
     "status": "matched",
@@ -35,7 +35,7 @@
   },
   "InstallLine": { "status": "pending", "issue": 31, "reason": "Not on Avalonia yet." },
   "Menu": { "status": "matched", "items": ".pb-menu, .pb-menu__item" },
-  "MessageBar": { "status": "pending", "issue": 28, "reason": "Not on Avalonia yet." },
+  "MessageBar": { "status": "matched", "items": ".pb-msg" },
   "NumberInput": { "status": "matched", "items": ".pb-field" },
   "PaneHeader": {
     "status": "matched",
@@ -47,7 +47,16 @@
       }
     ]
   },
-  "ProgressBar": { "status": "pending", "issue": 28, "reason": "Not on Avalonia yet." },
+  "ProgressBar": {
+    "status": "matched",
+    "items": ".pb-progress",
+    "notShown": [
+      {
+        "web": ":indeterminate",
+        "reason": "Its only rule clears the filled part that Firefox draws. The bar then looks like the empty one, which is shown."
+      }
+    ]
+  },
   "ProjectCard": { "status": "web only", "reason": "Part of the PlainBytes site, which is a web page." },
   "Radio": { "status": "matched", "items": ".pb-radio" },
   "ReleaseEntry": { "status": "web only", "reason": "Part of the PlainBytes site, which is a web page." },
@@ -55,15 +64,15 @@
   "Search": { "status": "web only", "reason": "Part of the PlainBytes site, which is a web page." },
   "SiteHeader": { "status": "web only", "reason": "Part of the PlainBytes site, which is a web page." },
   "Slider": { "status": "matched", "items": ".pb-field" },
-  "Spinner": { "status": "pending", "issue": 28, "reason": "Not on Avalonia yet." },
+  "Spinner": { "status": "matched", "items": ".pb-spin:not(.pb-status--chip .pb-spin), .pb-status--chip" },
   "SplitView": {
     "status": "matched",
     "items": ".pb-pane, .pb-split__handle"
   },
-  "StatusBadge": { "status": "pending", "issue": 28, "reason": "Not on Avalonia yet." },
+  "StatusBadge": { "status": "matched", "items": ".pb-status" },
   "Stepper": { "status": "pending", "issue": 31, "reason": "Not on Avalonia yet." },
   "Tabs": { "status": "matched", "items": ".pb-tab" },
-  "Tag": { "status": "pending", "issue": 28, "reason": "Not on Avalonia yet." },
+  "Tag": { "status": "matched", "items": ".pb-tag, .pb-swatch" },
   "Terminal": { "status": "pending", "issue": 31, "reason": "Not on Avalonia yet." },
   "Tooltip": {
     "status": "matched",
@@ -72,5 +81,5 @@
       { "web": "is-dismissed", "reason": "Set by the script when Escape closes the tip. A browser test covers it." }
     ]
   },
-  "VersionChip": { "status": "pending", "issue": 28, "reason": "Not on Avalonia yet." }
+  "VersionChip": { "status": "matched", "items": ".pb-version" }
 }

@@ -24,6 +24,13 @@
     <StyleInclude Source="/Components/NumberInput.axaml" />
     <StyleInclude Source="/Components/Slider.axaml" />
     <StyleInclude Source="/Components/ScrollBar.axaml" />
+    <StyleInclude Source="/Components/Spinner.axaml" />
+    <StyleInclude Source="/Components/StatusBadge.axaml" />
+    <StyleInclude Source="/Components/Tag.axaml" />
+    <StyleInclude Source="/Components/VersionChip.axaml" />
+    <StyleInclude Source="/Components/EmptyState.axaml" />
+    <StyleInclude Source="/Components/ProgressBar.axaml" />
+    <StyleInclude Source="/Components/MessageBar.axaml" />
     <StyleInclude Source="/Components/Tooltip.axaml" />
     <StyleInclude Source="/Components/Menu.axaml" />
     <StyleInclude Source="/Components/Dialog.axaml" />

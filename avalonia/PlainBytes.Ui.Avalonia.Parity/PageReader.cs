@@ -44,6 +44,8 @@ internal sealed class PageReader : IDisposable
             Content = host, Width = page.Width, Height = page.Height + Park,
             RequestedThemeVariant = theme == "dark" ? ThemeVariant.Dark : ThemeVariant.Light,
         };
+        // The web page is opened with reduced motion too, so both spinners stand still.
+        window.Resources["ReduceMotion"] = true;
         // As the gallery's window does.
         window.Bind(TemplatedControl.BackgroundProperty, window.GetResourceObservable("SurfaceBrush"));
         window.Bind(TemplatedControl.ForegroundProperty, window.GetResourceObservable("InkBrush"));

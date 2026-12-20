@@ -8,8 +8,7 @@
             <StackPanel Spacing="{DynamicResource AppShellItemGap}">
                 <Border Classes="workspace">
                     <Grid ColumnDefinitions="Auto,*,Auto" RowDefinitions="Auto,Auto">
-                        <Border Width="{DynamicResource StatusMark}" Height="{DynamicResource StatusMark}"
-                                CornerRadius="{DynamicResource RadiusXs}" Background="{DynamicResource Cat3Brush}" />
+                        <Border Classes="swatch" Background="{DynamicResource Cat3Brush}" />
                         <TextBlock Grid.Column="1" Classes="name">shop</TextBlock>
                         <PathIcon Grid.Column="2" Data="M0 0M24 24M12 3.94L7.47 8.47L6.94 9L8 10.06L12 6.06L15.47 9.53L16 10.06L17.06 9L16.53 8.47L12 3.94ZM12 17.94L8.53 14.47L8 13.94L6.94 15L12 20.06L17.06 15L16 13.94L12 17.94Z" />
                         <TextBlock Grid.Row="1" Grid.Column="1">/tmp/whiphand/shop</TextBlock>
@@ -39,11 +38,9 @@
                 </RadioButton>
             </StackPanel>
             <StackPanel Grid.Row="1" Spacing="{DynamicResource AppShellItemGap}">
-                <!-- The square stands in for the status mark, which replaces it when it is on Avalonia. -->
                 <StackPanel Classes="note">
                     <StackPanel Orientation="Horizontal" Spacing="6">
-                        <Border Width="{DynamicResource StatusMark}" Height="{DynamicResource StatusMark}" VerticalAlignment="Center"
-                                CornerRadius="{DynamicResource RadiusXs}" Background="{DynamicResource SignalOkBrush}" />
+                        <Border Classes="mark ok" />
                         <TextBlock>Remote access on</TextBlock>
                     </StackPanel>
                 </StackPanel>
