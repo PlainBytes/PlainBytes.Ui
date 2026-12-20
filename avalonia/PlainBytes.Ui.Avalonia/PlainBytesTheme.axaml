@@ -38,4 +38,5 @@
     <StyleInclude Source="/Components/Stepper.axaml" />
     <StyleInclude Source="/Components/InstallLine.axaml" />
     <StyleInclude Source="/Components/Terminal.axaml" />
+    <StyleInclude Source="/Components/Expander.axaml" />
 </Styles>

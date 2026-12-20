@@ -18,7 +18,7 @@
   "Dialog": { "status": "pending", "issue": 29, "reason": "Not on Avalonia yet." },
   "DiffView": { "status": "skipped", "reason": "Needs a code editor package, which the Avalonia package doesn't depend on." },
   "EmptyState": { "status": "matched", "items": ".pb-empty" },
-  "Expander": { "status": "pending", "issue": 31, "reason": "Not on Avalonia yet." },
+  "Expander": { "status": "matched", "items": ".pb-expander" },
   "Field": {
     "status": "matched",
     "theme": ["Field", "Select", "Check"],

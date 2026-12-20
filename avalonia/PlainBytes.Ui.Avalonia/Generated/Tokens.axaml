@@ -530,4 +530,7 @@
   <Thickness x:Key="InstallLineCopyInset">6,3,6,3</Thickness>
   <Thickness x:Key="TerminalPadding">16,12,16,12</Thickness>
   <Thickness x:Key="TerminalListPadding">0,12,0,12</Thickness>
+  <Thickness x:Key="ExpanderBodyPadding">32,8,8,12</Thickness>
+  <Thickness x:Key="ExpanderSidePadding">8,8,8,8</Thickness>
+  <Thickness x:Key="ExpanderChevronInset">5,0</Thickness>
 </ResourceDictionary>

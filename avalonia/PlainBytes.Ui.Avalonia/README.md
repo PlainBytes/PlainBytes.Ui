@@ -583,6 +583,26 @@ For a log of more than a few hundred lines, use a `ListBox`. It builds only the 
 - It selects whole lines. With `SelectionMode="Multiple"`, which a theme can't set, Ctrl and Shift select more than one. The copy keys copy them from top to bottom, as the `ToString()` of each item, so override that when your items aren't strings.
 - While the reader is at the end, new lines keep it there. It starts at the top: call `ScrollIntoView` for the last line to start at the end.
 
+## Expanders
+
+An `Expander` needs no class. It is as wide as its place, and a title that is a string is enough. For a short fact at the right of the title, use a grid:
+
+```xml
+<Expander IsExpanded="True" AutomationProperties.Name="Advanced settings, 2 changed">
+    <Expander.Header>
+        <Grid ColumnDefinitions="*,Auto">
+            <TextBlock>Advanced settings</TextBlock>
+            <TextBlock Grid.Column="1" Classes="facts">2 changed</TextBlock>
+        </Grid>
+    </Expander.Header>
+    <TextBlock TextWrapping="Wrap">Runs stop after 30 minutes and keep their worktree.</TextBlock>
+</Expander>
+```
+
+- A screen reader says the first text of the title. Give the expander `AutomationProperties.Name` to have it say the fact too.
+- It opens at once. Set `ContentTransition` for a motion of your own.
+- Put 4px between several.
+
 ## Progress bars
 
 A `ProgressBar` is 8px thick and as wide as its container, but at least 200px. Set a smaller `MinWidth` where that is too wide. `ShowProgressText` puts the value beside it. Give it a name:
