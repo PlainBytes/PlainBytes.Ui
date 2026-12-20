@@ -1,6 +1,5 @@
 <!--
-    The file tree, its preview and the code in it are stand-ins. The FileTree replaces the tree when it is on Avalonia.
-    A code view needs a code editor package, so that one stays.
+    The preview and the code in it are stand-ins. A code view needs a code editor package, so it stays one.
 -->
 <StackPanel xmlns="https://github.com/avaloniaui"
             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
@@ -10,43 +9,6 @@
             <Setter Property="Width" Value="{DynamicResource Hairline}" />
             <Setter Property="Margin" Value="4" />
             <Setter Property="Background" Value="{DynamicResource LineBrush}" />
-        </Style>
-        <!-- A row of the file tree. -->
-        <Style Selector="Border.row">
-            <Setter Property="Height" Value="28" />
-            <Setter Property="Background" Value="Transparent" />
-            <Setter Property="Cursor" Value="Hand" />
-        </Style>
-        <Style Selector="Border.row:pointerover">
-            <Setter Property="Background" Value="{DynamicResource SurfaceHoverBrush}" />
-        </Style>
-        <Style Selector="Border.row.selected">
-            <Setter Property="Background" Value="{DynamicResource SurfaceSelectedBrush}" />
-            <Setter Property="Focusable" Value="True" />
-        </Style>
-        <Style Selector="Border.row > DockPanel">
-            <Setter Property="HorizontalSpacing" Value="4" />
-        </Style>
-        <Style Selector="Border.row PathIcon">
-            <Setter Property="Width" Value="{DynamicResource IconS}" />
-            <Setter Property="Height" Value="{DynamicResource IconS}" />
-            <Setter Property="Foreground" Value="{DynamicResource InkMutedBrush}" />
-        </Style>
-        <Style Selector="Border.row.selected PathIcon">
-            <Setter Property="Foreground" Value="{DynamicResource IndigoBrush}" />
-        </Style>
-        <Style Selector="Border.row Panel.twisty">
-            <Setter Property="Width" Value="{DynamicResource IconS}" />
-        </Style>
-        <Style Selector="Border.row DockPanel.name">
-            <Setter Property="HorizontalAlignment" Value="Left" />
-        </Style>
-        <Style Selector="Border.row TextBlock">
-            <Setter Property="VerticalAlignment" Value="Center" />
-            <Setter Property="FontFamily" Value="{DynamicResource FontSans}" />
-            <Setter Property="FontSize" Value="{DynamicResource TypeAppLabelSize}" />
-            <Setter Property="FontWeight" Value="{DynamicResource TypeAppBodyWeight}" />
-            <Setter Property="Foreground" Value="{DynamicResource InkBrush}" />
         </Style>
         <!-- The text and the code of a preview. -->
         <Style Selector="TextBlock.title">
@@ -113,196 +75,193 @@
                     </StackPanel>
                 </HeaderedContentControl>
                 <!-- Over the rows, so they are as wide as on the web. -->
-                <ScrollViewer AllowAutoHide="True">
-                    <StackPanel Margin="0,4">
-                        <Border Classes="row">
-                            <DockPanel Margin="8,0,8,0">
-                                <PathIcon Data="M0 0M24 24M12 13.94L7.53 9.47L7 8.94L5.94 10L12 16.06L18.06 10L17 8.94L12 13.94Z" />
+                <TreeView AutomationProperties.Name="Files" ScrollViewer.AllowAutoHide="True">
+                    <TreeViewItem IsExpanded="True">
+                        <TreeViewItem.Header>
+                            <Grid Classes="row" ColumnDefinitions="Auto,*,Auto" ToolTip.Tip=".whiphand">
                                 <PathIcon Data="M0 0M24 24M9.36 4.75L2.25 4.75L2.25 20.25L21.75 20.25L21.75 7.25L11.36 7.25L9.36 4.75ZM3.75 6.25L3.75 18.75L20.25 18.75L20.25 8.75L10.64 8.75L8.64 6.25L3.75 6.25Z" />
                                 <TextBlock>.whiphand</TextBlock>
-                            </DockPanel>
-                        </Border>
-                        <Border Classes="row">
-                            <DockPanel Margin="24,0,8,0">
-                                <PathIcon Data="M0 0M24 24M12 13.94L7.53 9.47L7 8.94L5.94 10L12 16.06L18.06 10L17 8.94L12 13.94Z" />
-                                <PathIcon Data="M0 0M24 24M9.36 4.75L2.25 4.75L2.25 20.25L21.75 20.25L21.75 7.25L11.36 7.25L9.36 4.75ZM3.75 6.25L3.75 18.75L20.25 18.75L20.25 8.75L10.64 8.75L8.64 6.25L3.75 6.25Z" />
-                                <TextBlock>runs</TextBlock>
-                            </DockPanel>
-                        </Border>
-                        <Border Classes="row">
-                            <DockPanel Margin="40,0,8,0">
-                                <PathIcon Data="M0 0M24 24M12 13.94L7.53 9.47L7 8.94L5.94 10L12 16.06L18.06 10L17 8.94L12 13.94Z" />
-                                <PathIcon Data="M0 0M24 24M9.36 4.75L2.25 4.75L2.25 20.25L21.75 20.25L21.75 7.25L11.36 7.25L9.36 4.75ZM3.75 6.25L3.75 18.75L20.25 18.75L20.25 8.75L10.64 8.75L8.64 6.25L3.75 6.25Z" />
-                                <TextBlock>20260312-130000-ff85</TextBlock>
-                            </DockPanel>
-                        </Border>
-                        <Border Classes="row">
-                            <DockPanel Margin="56,0,8,0">
-                                <Panel Classes="twisty" />
-                                <PathIcon Data="M0 0M24 24M13.25 2.25L5.25 2.25L5.25 21.75L18.75 21.75L18.75 6.25L18.31 6.25L14.75 2.69L14.75 2.25L13.25 2.25ZM13.25 3.75L6.75 3.75L6.75 20.25L17.25 20.25L17.25 7.75L13.25 7.75L13.25 3.75ZM16.19 6.25L14.75 4.81L14.75 6.25L16.19 6.25Z" />
-                                <TextBlock>implement.md</TextBlock>
-                            </DockPanel>
-                        </Border>
-                        <Border Classes="row selected">
-                            <DockPanel Margin="56,0,8,0">
-                                <Panel Classes="twisty" />
-                                <PathIcon Data="M0 0M24 24M13.25 2.25L5.25 2.25L5.25 21.75L18.75 21.75L18.75 6.25L18.31 6.25L14.75 2.69L14.75 2.25L13.25 2.25ZM13.25 3.75L6.75 3.75L6.75 20.25L17.25 20.25L17.25 7.75L13.25 7.75L13.25 3.75ZM16.19 6.25L14.75 4.81L14.75 6.25L16.19 6.25Z" />
-                                <TextBlock>plan.md</TextBlock>
-                            </DockPanel>
-                        </Border>
-                        <Border Classes="row">
-                            <DockPanel Margin="56,0,8,0">
-                                <Panel Classes="twisty" />
-                                <PathIcon Data="M0 0M24 24M13.25 2.25L5.25 2.25L5.25 21.75L18.75 21.75L18.75 6.25L18.31 6.25L14.75 2.69L14.75 2.25L13.25 2.25ZM13.25 3.75L6.75 3.75L6.75 20.25L17.25 20.25L17.25 7.75L13.25 7.75L13.25 3.75ZM16.19 6.25L14.75 4.81L14.75 6.25L16.19 6.25Z" />
-                                <TextBlock>review.md</TextBlock>
-                            </DockPanel>
-                        </Border>
-                        <Border Classes="row">
-                            <DockPanel Margin="56,0,8,0">
-                                <Panel Classes="twisty" />
-                                <PathIcon Data="M0 0M24 24M13.25 2.25L5.25 2.25L5.25 21.75L18.75 21.75L18.75 6.25L18.31 6.25L14.75 2.69L14.75 2.25L13.25 2.25ZM13.25 3.75L6.75 3.75L6.75 20.25L17.25 20.25L17.25 7.75L13.25 7.75L13.25 3.75ZM16.19 6.25L14.75 4.81L14.75 6.25L16.19 6.25Z" />
-                                <TextBlock>tests.log</TextBlock>
-                            </DockPanel>
-                        </Border>
-                        <Border Classes="row">
-                            <DockPanel Margin="40,0,8,0">
-                                <PathIcon Data="M0 0M24 24M16.06 12L10.53 6.47L10 5.94L8.94 7L13.94 12L8.94 17L10 18.06L16.06 12Z" />
-                                <PathIcon Data="M0 0M24 24M9.36 4.75L2.25 4.75L2.25 20.25L21.75 20.25L21.75 7.25L11.36 7.25L9.36 4.75ZM3.75 6.25L3.75 18.75L20.25 18.75L20.25 8.75L10.64 8.75L8.64 6.25L3.75 6.25Z" />
-                                <TextBlock>20260311-171502-0c2e</TextBlock>
-                            </DockPanel>
-                        </Border>
-                        <Border Classes="row">
-                            <DockPanel Margin="8,0,8,0">
-                                <PathIcon Data="M0 0M24 24M12 13.94L7.53 9.47L7 8.94L5.94 10L12 16.06L18.06 10L17 8.94L12 13.94Z" />
+                            </Grid>
+                        </TreeViewItem.Header>
+                        <TreeViewItem IsExpanded="True">
+                            <TreeViewItem.Header>
+                                <Grid Classes="row" ColumnDefinitions="Auto,*,Auto" ToolTip.Tip="runs">
+                                    <PathIcon Data="M0 0M24 24M9.36 4.75L2.25 4.75L2.25 20.25L21.75 20.25L21.75 7.25L11.36 7.25L9.36 4.75ZM3.75 6.25L3.75 18.75L20.25 18.75L20.25 8.75L10.64 8.75L8.64 6.25L3.75 6.25Z" />
+                                    <TextBlock>runs</TextBlock>
+                                </Grid>
+                            </TreeViewItem.Header>
+                            <TreeViewItem IsExpanded="True">
+                                <TreeViewItem.Header>
+                                    <Grid Classes="row" ColumnDefinitions="Auto,*,Auto" ToolTip.Tip="20260312-130000-ff85">
+                                        <PathIcon Data="M0 0M24 24M9.36 4.75L2.25 4.75L2.25 20.25L21.75 20.25L21.75 7.25L11.36 7.25L9.36 4.75ZM3.75 6.25L3.75 18.75L20.25 18.75L20.25 8.75L10.64 8.75L8.64 6.25L3.75 6.25Z" />
+                                        <TextBlock>20260312-130000-ff85</TextBlock>
+                                    </Grid>
+                                </TreeViewItem.Header>
+                                <TreeViewItem>
+                                    <TreeViewItem.Header>
+                                        <Grid Classes="row" ColumnDefinitions="Auto,*,Auto" ToolTip.Tip="implement.md">
+                                            <PathIcon Data="M0 0M24 24M13.25 2.25L5.25 2.25L5.25 21.75L18.75 21.75L18.75 6.25L18.31 6.25L14.75 2.69L14.75 2.25L13.25 2.25ZM13.25 3.75L6.75 3.75L6.75 20.25L17.25 20.25L17.25 7.75L13.25 7.75L13.25 3.75ZM16.19 6.25L14.75 4.81L14.75 6.25L16.19 6.25Z" />
+                                            <TextBlock Classes="file">implement.md</TextBlock>
+                                        </Grid>
+                                    </TreeViewItem.Header>
+                                </TreeViewItem>
+                                <TreeViewItem IsSelected="True">
+                                    <TreeViewItem.Header>
+                                        <Grid Classes="row" ColumnDefinitions="Auto,*,Auto" ToolTip.Tip="plan.md">
+                                            <PathIcon Data="M0 0M24 24M13.25 2.25L5.25 2.25L5.25 21.75L18.75 21.75L18.75 6.25L18.31 6.25L14.75 2.69L14.75 2.25L13.25 2.25ZM13.25 3.75L6.75 3.75L6.75 20.25L17.25 20.25L17.25 7.75L13.25 7.75L13.25 3.75ZM16.19 6.25L14.75 4.81L14.75 6.25L16.19 6.25Z" />
+                                            <TextBlock Classes="file">plan.md</TextBlock>
+                                        </Grid>
+                                    </TreeViewItem.Header>
+                                </TreeViewItem>
+                                <TreeViewItem>
+                                    <TreeViewItem.Header>
+                                        <Grid Classes="row" ColumnDefinitions="Auto,*,Auto" ToolTip.Tip="review.md">
+                                            <PathIcon Data="M0 0M24 24M13.25 2.25L5.25 2.25L5.25 21.75L18.75 21.75L18.75 6.25L18.31 6.25L14.75 2.69L14.75 2.25L13.25 2.25ZM13.25 3.75L6.75 3.75L6.75 20.25L17.25 20.25L17.25 7.75L13.25 7.75L13.25 3.75ZM16.19 6.25L14.75 4.81L14.75 6.25L16.19 6.25Z" />
+                                            <TextBlock Classes="file">review.md</TextBlock>
+                                        </Grid>
+                                    </TreeViewItem.Header>
+                                </TreeViewItem>
+                                <TreeViewItem>
+                                    <TreeViewItem.Header>
+                                        <Grid Classes="row" ColumnDefinitions="Auto,*,Auto" ToolTip.Tip="tests.log">
+                                            <PathIcon Data="M0 0M24 24M13.25 2.25L5.25 2.25L5.25 21.75L18.75 21.75L18.75 6.25L18.31 6.25L14.75 2.69L14.75 2.25L13.25 2.25ZM13.25 3.75L6.75 3.75L6.75 20.25L17.25 20.25L17.25 7.75L13.25 7.75L13.25 3.75ZM16.19 6.25L14.75 4.81L14.75 6.25L16.19 6.25Z" />
+                                            <TextBlock Classes="file">tests.log</TextBlock>
+                                        </Grid>
+                                    </TreeViewItem.Header>
+                                </TreeViewItem>
+                            </TreeViewItem>
+                            <TreeViewItem>
+                                <TreeViewItem.Header>
+                                    <Grid Classes="row" ColumnDefinitions="Auto,*,Auto" ToolTip.Tip="20260311-171502-0c2e">
+                                        <PathIcon Data="M0 0M24 24M9.36 4.75L2.25 4.75L2.25 20.25L21.75 20.25L21.75 7.25L11.36 7.25L9.36 4.75ZM3.75 6.25L3.75 18.75L20.25 18.75L20.25 8.75L10.64 8.75L8.64 6.25L3.75 6.25Z" />
+                                        <TextBlock>20260311-171502-0c2e</TextBlock>
+                                    </Grid>
+                                </TreeViewItem.Header>
+                                <TreeViewItem Header="plan.md" />
+                            </TreeViewItem>
+                        </TreeViewItem>
+                    </TreeViewItem>
+                    <TreeViewItem IsExpanded="True">
+                        <TreeViewItem.Header>
+                            <Grid Classes="row" ColumnDefinitions="Auto,*,Auto" ToolTip.Tip="src">
                                 <PathIcon Data="M0 0M24 24M9.36 4.75L2.25 4.75L2.25 20.25L21.75 20.25L21.75 7.25L11.36 7.25L9.36 4.75ZM3.75 6.25L3.75 18.75L20.25 18.75L20.25 8.75L10.64 8.75L8.64 6.25L3.75 6.25Z" />
                                 <TextBlock>src</TextBlock>
-                            </DockPanel>
-                        </Border>
-                        <Border Classes="row">
-                            <DockPanel Margin="24,0,8,0">
-                                <PathIcon Data="M0 0M24 24M12 13.94L7.53 9.47L7 8.94L5.94 10L12 16.06L18.06 10L17 8.94L12 13.94Z" />
-                                <PathIcon Data="M0 0M24 24M9.36 4.75L2.25 4.75L2.25 20.25L21.75 20.25L21.75 7.25L11.36 7.25L9.36 4.75ZM3.75 6.25L3.75 18.75L20.25 18.75L20.25 8.75L10.64 8.75L8.64 6.25L3.75 6.25Z" />
-                                <TextBlock>checkout</TextBlock>
-                            </DockPanel>
-                        </Border>
-                        <Border Classes="row">
-                            <DockPanel Margin="40,0,8,0">
-                                <PathIcon Data="M0 0M24 24M12 13.94L7.53 9.47L7 8.94L5.94 10L12 16.06L18.06 10L17 8.94L12 13.94Z" />
-                                <PathIcon Data="M0 0M24 24M9.36 4.75L2.25 4.75L2.25 20.25L21.75 20.25L21.75 7.25L11.36 7.25L9.36 4.75ZM3.75 6.25L3.75 18.75L20.25 18.75L20.25 8.75L10.64 8.75L8.64 6.25L3.75 6.25Z" />
-                                <TextBlock>components</TextBlock>
-                            </DockPanel>
-                        </Border>
-                        <Border Classes="row">
-                            <DockPanel Margin="56,0,8,0">
-                                <Panel Classes="twisty" />
-                                <PathIcon Data="M0 0M24 24M13.25 2.25L5.25 2.25L5.25 21.75L18.75 21.75L18.75 6.25L18.31 6.25L14.75 2.69L14.75 2.25L13.25 2.25ZM13.25 3.75L6.75 3.75L6.75 20.25L17.25 20.25L17.25 7.75L13.25 7.75L13.25 3.75ZM16.19 6.25L14.75 4.81L14.75 6.25L16.19 6.25Z" />
-                                <DockPanel Classes="name">
-                                    <TextBlock DockPanel.Dock="Right">dCards.tsx</TextBlock>
-                                    <Border ClipToBounds="True">
-                                        <TextBlock>PaymentMethodSelectorWithSave</TextBlock>
-                                    </Border>
-                                </DockPanel>
-                            </DockPanel>
-                        </Border>
-                        <Border Classes="row">
-                            <DockPanel Margin="56,0,8,0">
-                                <Panel Classes="twisty" />
-                                <PathIcon Data="M0 0M24 24M13.25 2.25L5.25 2.25L5.25 21.75L18.75 21.75L18.75 6.25L18.31 6.25L14.75 2.69L14.75 2.25L13.25 2.25ZM13.25 3.75L6.75 3.75L6.75 20.25L17.25 20.25L17.25 7.75L13.25 7.75L13.25 3.75ZM16.19 6.25L14.75 4.81L14.75 6.25L16.19 6.25Z" />
-                                <DockPanel Classes="name">
-                                    <TextBlock DockPanel.Dock="Right">mplete.tsx</TextBlock>
-                                    <Border ClipToBounds="True">
-                                        <TextBlock>AddressSectionWithAutoco</TextBlock>
-                                    </Border>
-                                </DockPanel>
-                            </DockPanel>
-                        </Border>
-                        <Border Classes="row">
-                            <DockPanel Margin="56,0,8,0">
-                                <Panel Classes="twisty" />
-                                <PathIcon Data="M0 0M24 24M13.25 2.25L5.25 2.25L5.25 21.75L18.75 21.75L18.75 6.25L18.31 6.25L14.75 2.69L14.75 2.25L13.25 2.25ZM13.25 3.75L6.75 3.75L6.75 20.25L17.25 20.25L17.25 7.75L13.25 7.75L13.25 3.75ZM16.19 6.25L14.75 4.81L14.75 6.25L16.19 6.25Z" />
-                                <DockPanel Classes="name">
-                                    <TextBlock DockPanel.Dock="Right">Picker.tsx</TextBlock>
-                                    <Border ClipToBounds="True">
-                                        <TextBlock>DeliverySlot</TextBlock>
-                                    </Border>
-                                </DockPanel>
-                            </DockPanel>
-                        </Border>
-                        <Border Classes="row">
-                            <DockPanel Margin="40,0,8,0">
-                                <Panel Classes="twisty" />
-                                <PathIcon Data="M0 0M24 24M13.25 2.25L5.25 2.25L5.25 21.75L18.75 21.75L18.75 6.25L18.31 6.25L14.75 2.69L14.75 2.25L13.25 2.25ZM13.25 3.75L6.75 3.75L6.75 20.25L17.25 20.25L17.25 7.75L13.25 7.75L13.25 3.75ZM16.19 6.25L14.75 4.81L14.75 6.25L16.19 6.25Z" />
-                                <TextBlock>CheckoutPage.tsx</TextBlock>
-                            </DockPanel>
-                        </Border>
-                        <Border Classes="row">
-                            <DockPanel Margin="40,0,8,0">
-                                <Panel Classes="twisty" />
-                                <PathIcon Data="M0 0M24 24M13.25 2.25L5.25 2.25L5.25 21.75L18.75 21.75L18.75 6.25L18.31 6.25L14.75 2.69L14.75 2.25L13.25 2.25ZM13.25 3.75L6.75 3.75L6.75 20.25L17.25 20.25L17.25 7.75L13.25 7.75L13.25 3.75ZM16.19 6.25L14.75 4.81L14.75 6.25L16.19 6.25Z" />
-                                <DockPanel Classes="name">
-                                    <TextBlock DockPanel.Dock="Right">idation.ts</TextBlock>
-                                    <Border ClipToBounds="True">
-                                        <TextBlock>checkout-val</TextBlock>
-                                    </Border>
-                                </DockPanel>
-                            </DockPanel>
-                        </Border>
-                        <Border Classes="row">
-                            <DockPanel Margin="24,0,8,0">
-                                <Panel Classes="twisty" />
-                                <PathIcon Data="M0 0M24 24M13.25 2.25L5.25 2.25L5.25 21.75L18.75 21.75L18.75 6.25L18.31 6.25L14.75 2.69L14.75 2.25L13.25 2.25ZM13.25 3.75L6.75 3.75L6.75 20.25L17.25 20.25L17.25 7.75L13.25 7.75L13.25 3.75ZM16.19 6.25L14.75 4.81L14.75 6.25L16.19 6.25Z" />
-                                <TextBlock>cart.ts</TextBlock>
-                            </DockPanel>
-                        </Border>
-                        <Border Classes="row">
-                            <DockPanel Margin="24,0,8,0">
-                                <Panel Classes="twisty" />
-                                <PathIcon Data="M0 0M24 24M13.25 2.25L5.25 2.25L5.25 21.75L18.75 21.75L18.75 6.25L18.31 6.25L14.75 2.69L14.75 2.25L13.25 2.25ZM13.25 3.75L6.75 3.75L6.75 20.25L17.25 20.25L17.25 7.75L13.25 7.75L13.25 3.75ZM16.19 6.25L14.75 4.81L14.75 6.25L16.19 6.25Z" />
-                                <TextBlock>money.ts</TextBlock>
-                            </DockPanel>
-                        </Border>
-                        <Border Classes="row">
-                            <DockPanel Margin="8,0,8,0">
-                                <PathIcon Data="M0 0M24 24M12 13.94L7.53 9.47L7 8.94L5.94 10L12 16.06L18.06 10L17 8.94L12 13.94Z" />
+                            </Grid>
+                        </TreeViewItem.Header>
+                        <TreeViewItem IsExpanded="True">
+                            <TreeViewItem.Header>
+                                <Grid Classes="row" ColumnDefinitions="Auto,*,Auto" ToolTip.Tip="checkout">
+                                    <PathIcon Data="M0 0M24 24M9.36 4.75L2.25 4.75L2.25 20.25L21.75 20.25L21.75 7.25L11.36 7.25L9.36 4.75ZM3.75 6.25L3.75 18.75L20.25 18.75L20.25 8.75L10.64 8.75L8.64 6.25L3.75 6.25Z" />
+                                    <TextBlock>checkout</TextBlock>
+                                </Grid>
+                            </TreeViewItem.Header>
+                            <TreeViewItem IsExpanded="True">
+                                <TreeViewItem.Header>
+                                    <Grid Classes="row" ColumnDefinitions="Auto,*,Auto" ToolTip.Tip="components">
+                                        <PathIcon Data="M0 0M24 24M9.36 4.75L2.25 4.75L2.25 20.25L21.75 20.25L21.75 7.25L11.36 7.25L9.36 4.75ZM3.75 6.25L3.75 18.75L20.25 18.75L20.25 8.75L10.64 8.75L8.64 6.25L3.75 6.25Z" />
+                                        <TextBlock>components</TextBlock>
+                                    </Grid>
+                                </TreeViewItem.Header>
+                                <TreeViewItem>
+                                    <TreeViewItem.Header>
+                                        <Grid Classes="row" ColumnDefinitions="Auto,*,Auto" ToolTip.Tip="PaymentMethodSelectorWithSavedCards.tsx">
+                                            <PathIcon Data="M0 0M24 24M13.25 2.25L5.25 2.25L5.25 21.75L18.75 21.75L18.75 6.25L18.31 6.25L14.75 2.69L14.75 2.25L13.25 2.25ZM13.25 3.75L6.75 3.75L6.75 20.25L17.25 20.25L17.25 7.75L13.25 7.75L13.25 3.75ZM16.19 6.25L14.75 4.81L14.75 6.25L16.19 6.25Z" />
+                                            <TextBlock Classes="file">PaymentMethodSelectorWithSavedCards.tsx</TextBlock>
+                                        </Grid>
+                                    </TreeViewItem.Header>
+                                </TreeViewItem>
+                                <TreeViewItem>
+                                    <TreeViewItem.Header>
+                                        <Grid Classes="row" ColumnDefinitions="Auto,*,Auto" ToolTip.Tip="AddressSectionWithAutocomplete.tsx">
+                                            <PathIcon Data="M0 0M24 24M13.25 2.25L5.25 2.25L5.25 21.75L18.75 21.75L18.75 6.25L18.31 6.25L14.75 2.69L14.75 2.25L13.25 2.25ZM13.25 3.75L6.75 3.75L6.75 20.25L17.25 20.25L17.25 7.75L13.25 7.75L13.25 3.75ZM16.19 6.25L14.75 4.81L14.75 6.25L16.19 6.25Z" />
+                                            <TextBlock Classes="file">AddressSectionWithAutocomplete.tsx</TextBlock>
+                                        </Grid>
+                                    </TreeViewItem.Header>
+                                </TreeViewItem>
+                                <TreeViewItem>
+                                    <TreeViewItem.Header>
+                                        <Grid Classes="row" ColumnDefinitions="Auto,*,Auto" ToolTip.Tip="DeliverySlotPicker.tsx">
+                                            <PathIcon Data="M0 0M24 24M13.25 2.25L5.25 2.25L5.25 21.75L18.75 21.75L18.75 6.25L18.31 6.25L14.75 2.69L14.75 2.25L13.25 2.25ZM13.25 3.75L6.75 3.75L6.75 20.25L17.25 20.25L17.25 7.75L13.25 7.75L13.25 3.75ZM16.19 6.25L14.75 4.81L14.75 6.25L16.19 6.25Z" />
+                                            <TextBlock Classes="file">DeliverySlotPicker.tsx</TextBlock>
+                                        </Grid>
+                                    </TreeViewItem.Header>
+                                </TreeViewItem>
+                            </TreeViewItem>
+                            <TreeViewItem>
+                                <TreeViewItem.Header>
+                                    <Grid Classes="row" ColumnDefinitions="Auto,*,Auto" ToolTip.Tip="CheckoutPage.tsx">
+                                        <PathIcon Data="M0 0M24 24M13.25 2.25L5.25 2.25L5.25 21.75L18.75 21.75L18.75 6.25L18.31 6.25L14.75 2.69L14.75 2.25L13.25 2.25ZM13.25 3.75L6.75 3.75L6.75 20.25L17.25 20.25L17.25 7.75L13.25 7.75L13.25 3.75ZM16.19 6.25L14.75 4.81L14.75 6.25L16.19 6.25Z" />
+                                        <TextBlock Classes="file">CheckoutPage.tsx</TextBlock>
+                                    </Grid>
+                                </TreeViewItem.Header>
+                            </TreeViewItem>
+                            <TreeViewItem>
+                                <TreeViewItem.Header>
+                                    <Grid Classes="row" ColumnDefinitions="Auto,*,Auto" ToolTip.Tip="checkout-validation.ts">
+                                        <PathIcon Data="M0 0M24 24M13.25 2.25L5.25 2.25L5.25 21.75L18.75 21.75L18.75 6.25L18.31 6.25L14.75 2.69L14.75 2.25L13.25 2.25ZM13.25 3.75L6.75 3.75L6.75 20.25L17.25 20.25L17.25 7.75L13.25 7.75L13.25 3.75ZM16.19 6.25L14.75 4.81L14.75 6.25L16.19 6.25Z" />
+                                        <TextBlock Classes="file">checkout-validation.ts</TextBlock>
+                                    </Grid>
+                                </TreeViewItem.Header>
+                            </TreeViewItem>
+                        </TreeViewItem>
+                        <TreeViewItem>
+                            <TreeViewItem.Header>
+                                <Grid Classes="row" ColumnDefinitions="Auto,*,Auto" ToolTip.Tip="cart.ts">
+                                    <PathIcon Data="M0 0M24 24M13.25 2.25L5.25 2.25L5.25 21.75L18.75 21.75L18.75 6.25L18.31 6.25L14.75 2.69L14.75 2.25L13.25 2.25ZM13.25 3.75L6.75 3.75L6.75 20.25L17.25 20.25L17.25 7.75L13.25 7.75L13.25 3.75ZM16.19 6.25L14.75 4.81L14.75 6.25L16.19 6.25Z" />
+                                    <TextBlock Classes="file">cart.ts</TextBlock>
+                                </Grid>
+                            </TreeViewItem.Header>
+                        </TreeViewItem>
+                        <TreeViewItem>
+                            <TreeViewItem.Header>
+                                <Grid Classes="row" ColumnDefinitions="Auto,*,Auto" ToolTip.Tip="money.ts">
+                                    <PathIcon Data="M0 0M24 24M13.25 2.25L5.25 2.25L5.25 21.75L18.75 21.75L18.75 6.25L18.31 6.25L14.75 2.69L14.75 2.25L13.25 2.25ZM13.25 3.75L6.75 3.75L6.75 20.25L17.25 20.25L17.25 7.75L13.25 7.75L13.25 3.75ZM16.19 6.25L14.75 4.81L14.75 6.25L16.19 6.25Z" />
+                                    <TextBlock Classes="file">money.ts</TextBlock>
+                                </Grid>
+                            </TreeViewItem.Header>
+                        </TreeViewItem>
+                    </TreeViewItem>
+                    <TreeViewItem IsExpanded="True">
+                        <TreeViewItem.Header>
+                            <Grid Classes="row" ColumnDefinitions="Auto,*,Auto" ToolTip.Tip="tests">
                                 <PathIcon Data="M0 0M24 24M9.36 4.75L2.25 4.75L2.25 20.25L21.75 20.25L21.75 7.25L11.36 7.25L9.36 4.75ZM3.75 6.25L3.75 18.75L20.25 18.75L20.25 8.75L10.64 8.75L8.64 6.25L3.75 6.25Z" />
                                 <TextBlock>tests</TextBlock>
-                            </DockPanel>
-                        </Border>
-                        <Border Classes="row">
-                            <DockPanel Margin="24,0,8,0">
-                                <Panel Classes="twisty" />
+                            </Grid>
+                        </TreeViewItem.Header>
+                        <TreeViewItem>
+                            <TreeViewItem.Header>
+                                <Grid Classes="row" ColumnDefinitions="Auto,*,Auto" ToolTip.Tip="cart.test.ts">
+                                    <PathIcon Data="M0 0M24 24M13.25 2.25L5.25 2.25L5.25 21.75L18.75 21.75L18.75 6.25L18.31 6.25L14.75 2.69L14.75 2.25L13.25 2.25ZM13.25 3.75L6.75 3.75L6.75 20.25L17.25 20.25L17.25 7.75L13.25 7.75L13.25 3.75ZM16.19 6.25L14.75 4.81L14.75 6.25L16.19 6.25Z" />
+                                    <TextBlock Classes="file">cart.test.ts</TextBlock>
+                                </Grid>
+                            </TreeViewItem.Header>
+                        </TreeViewItem>
+                        <TreeViewItem>
+                            <TreeViewItem.Header>
+                                <Grid Classes="row" ColumnDefinitions="Auto,*,Auto" ToolTip.Tip="checkout.e2e.test.ts">
+                                    <PathIcon Data="M0 0M24 24M13.25 2.25L5.25 2.25L5.25 21.75L18.75 21.75L18.75 6.25L18.31 6.25L14.75 2.69L14.75 2.25L13.25 2.25ZM13.25 3.75L6.75 3.75L6.75 20.25L17.25 20.25L17.25 7.75L13.25 7.75L13.25 3.75ZM16.19 6.25L14.75 4.81L14.75 6.25L16.19 6.25Z" />
+                                    <TextBlock Classes="file">checkout.e2e.test.ts</TextBlock>
+                                </Grid>
+                            </TreeViewItem.Header>
+                        </TreeViewItem>
+                    </TreeViewItem>
+                    <TreeViewItem>
+                        <TreeViewItem.Header>
+                            <Grid Classes="row" ColumnDefinitions="Auto,*,Auto" ToolTip.Tip="package.json">
                                 <PathIcon Data="M0 0M24 24M13.25 2.25L5.25 2.25L5.25 21.75L18.75 21.75L18.75 6.25L18.31 6.25L14.75 2.69L14.75 2.25L13.25 2.25ZM13.25 3.75L6.75 3.75L6.75 20.25L17.25 20.25L17.25 7.75L13.25 7.75L13.25 3.75ZM16.19 6.25L14.75 4.81L14.75 6.25L16.19 6.25Z" />
-                                <TextBlock>cart.test.ts</TextBlock>
-                            </DockPanel>
-                        </Border>
-                        <Border Classes="row">
-                            <DockPanel Margin="24,0,8,0">
-                                <Panel Classes="twisty" />
+                                <TextBlock Classes="file">package.json</TextBlock>
+                            </Grid>
+                        </TreeViewItem.Header>
+                    </TreeViewItem>
+                    <TreeViewItem>
+                        <TreeViewItem.Header>
+                            <Grid Classes="row" ColumnDefinitions="Auto,*,Auto" ToolTip.Tip="README.md">
                                 <PathIcon Data="M0 0M24 24M13.25 2.25L5.25 2.25L5.25 21.75L18.75 21.75L18.75 6.25L18.31 6.25L14.75 2.69L14.75 2.25L13.25 2.25ZM13.25 3.75L6.75 3.75L6.75 20.25L17.25 20.25L17.25 7.75L13.25 7.75L13.25 3.75ZM16.19 6.25L14.75 4.81L14.75 6.25L16.19 6.25Z" />
-                                <DockPanel Classes="name">
-                                    <TextBlock DockPanel.Dock="Right">2e.test.ts</TextBlock>
-                                    <Border ClipToBounds="True">
-                                        <TextBlock>checkout.e</TextBlock>
-                                    </Border>
-                                </DockPanel>
-                            </DockPanel>
-                        </Border>
-                        <Border Classes="row">
-                            <DockPanel Margin="8,0,8,0">
-                                <Panel Classes="twisty" />
-                                <PathIcon Data="M0 0M24 24M13.25 2.25L5.25 2.25L5.25 21.75L18.75 21.75L18.75 6.25L18.31 6.25L14.75 2.69L14.75 2.25L13.25 2.25ZM13.25 3.75L6.75 3.75L6.75 20.25L17.25 20.25L17.25 7.75L13.25 7.75L13.25 3.75ZM16.19 6.25L14.75 4.81L14.75 6.25L16.19 6.25Z" />
-                                <TextBlock>package.json</TextBlock>
-                            </DockPanel>
-                        </Border>
-                        <Border Classes="row">
-                            <DockPanel Margin="8,0,8,0">
-                                <Panel Classes="twisty" />
-                                <PathIcon Data="M0 0M24 24M13.25 2.25L5.25 2.25L5.25 21.75L18.75 21.75L18.75 6.25L18.31 6.25L14.75 2.69L14.75 2.25L13.25 2.25ZM13.25 3.75L6.75 3.75L6.75 20.25L17.25 20.25L17.25 7.75L13.25 7.75L13.25 3.75ZM16.19 6.25L14.75 4.81L14.75 6.25L16.19 6.25Z" />
-                                <TextBlock>README.md</TextBlock>
-                            </DockPanel>
-                        </Border>
-                    </StackPanel>
-                </ScrollViewer>
+                                <TextBlock Classes="file">README.md</TextBlock>
+                            </Grid>
+                        </TreeViewItem.Header>
+                    </TreeViewItem>
+                </TreeView>
             </DockPanel>
             <GridSplitter x:Name="FilesDivider" Grid.Column="1" AutomationProperties.Name="Resize file tree" />
             <DockPanel x:Name="Preview" Grid.Column="2" Classes="pane" AutomationProperties.Name="Preview">

@@ -28,7 +28,7 @@
       { "avalonia": "revealPasswordButton", "reason": "Fluent's own class, which the web field doesn't have." }
     ]
   },
-  "FileTree": { "status": "pending", "issue": 31, "reason": "Not on Avalonia yet." },
+  "FileTree": { "status": "matched", "items": ".pb-tree__row" },
   "IconButton": {
     "status": "matched",
     "items": ".pb-iconbtn, .pb-tip"

@@ -42,4 +42,5 @@
     <StyleInclude Source="/Components/InstallLine.axaml" />
     <StyleInclude Source="/Components/Terminal.axaml" />
     <StyleInclude Source="/Components/Expander.axaml" />
+    <StyleInclude Source="/Components/FileTree.axaml" />
 </Styles>

@@ -1,0 +1,214 @@
+<Border xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Width="300"
+        Height="320"
+        HorizontalAlignment="Left"
+        Background="{DynamicResource SurfaceSunkenBrush}"
+        BorderBrush="{DynamicResource LineBrush}"
+        BorderThickness="{DynamicResource HairlineThickness}">
+    <DockPanel Classes="pane side" Background="Transparent" AutomationProperties.Name="Files">
+        <HeaderedContentControl DockPanel.Dock="Top" Classes="pane-header">
+            <HeaderedContentControl.Header>
+                <DockPanel>
+                    <TextBlock>Files</TextBlock>
+                    <TextBlock Classes="facts">23</TextBlock>
+                </DockPanel>
+            </HeaderedContentControl.Header>
+            <StackPanel>
+                <Button Classes="icon s" AutomationProperties.Name="Filter files" ToolTip.Tip="Filter files">
+                    <PathIcon Data="M0 0M24 24M15.63 5.37Q13.5 3.25 10.5 3.25Q7.5 3.25 5.37 5.37Q3.25 7.5 3.25 10.5Q3.25 13.5 5.37 15.63Q7.5 17.75 10.5 17.75Q13.12 17.75 15.07 16.13L20 21.06L21.06 20L16.13 15.07Q17.75 13.12 17.75 10.5Q17.75 7.5 15.63 5.37ZM6.43 6.43Q8.12 4.75 10.5 4.75Q12.88 4.75 14.57 6.43Q16.25 8.12 16.25 10.5Q16.25 12.88 14.57 14.57Q12.88 16.25 10.5 16.25Q8.12 16.25 6.43 14.57Q4.75 12.88 4.75 10.5Q4.75 8.12 6.43 6.43Z" />
+                </Button>
+                <Button Classes="icon s" AutomationProperties.Name="Collapse all" ToolTip.Tip="Collapse all">
+                    <PathIcon Data="M0 0M24 24M12 3.08L4.56 8.39L3.95 8.83L4.83 10.05L12 4.92L18.56 9.61L19.17 10.05L20.05 8.83L19.44 8.39L12 3.08ZM12 19.08L5.44 14.39L4.83 13.95L3.95 15.17L12 20.92L20.05 15.17L19.17 13.95L12 19.08Z" />
+                </Button>
+            </StackPanel>
+        </HeaderedContentControl>
+        <TreeView AutomationProperties.Name="Files" ScrollViewer.AllowAutoHide="True">
+            <TreeViewItem x:Name="Whiphand" IsExpanded="True">
+                <TreeViewItem.Header>
+                    <Grid Classes="row" ColumnDefinitions="Auto,*,Auto" ToolTip.Tip=".whiphand">
+                        <PathIcon Data="M0 0M24 24M9.36 4.75L2.25 4.75L2.25 20.25L21.75 20.25L21.75 7.25L11.36 7.25L9.36 4.75ZM3.75 6.25L3.75 18.75L20.25 18.75L20.25 8.75L10.64 8.75L8.64 6.25L3.75 6.25Z" />
+                        <TextBlock>.whiphand</TextBlock>
+                    </Grid>
+                </TreeViewItem.Header>
+                <TreeViewItem x:Name="Runs" IsExpanded="True">
+                    <TreeViewItem.Header>
+                        <Grid Classes="row" ColumnDefinitions="Auto,*,Auto" ToolTip.Tip="runs">
+                            <PathIcon Data="M0 0M24 24M9.36 4.75L2.25 4.75L2.25 20.25L21.75 20.25L21.75 7.25L11.36 7.25L9.36 4.75ZM3.75 6.25L3.75 18.75L20.25 18.75L20.25 8.75L10.64 8.75L8.64 6.25L3.75 6.25Z" />
+                            <TextBlock>runs</TextBlock>
+                        </Grid>
+                    </TreeViewItem.Header>
+                    <TreeViewItem x:Name="Run20260312130000Ff85" IsExpanded="True">
+                        <TreeViewItem.Header>
+                            <Grid Classes="row" ColumnDefinitions="Auto,*,Auto" ToolTip.Tip="20260312-130000-ff85">
+                                <PathIcon Data="M0 0M24 24M9.36 4.75L2.25 4.75L2.25 20.25L21.75 20.25L21.75 7.25L11.36 7.25L9.36 4.75ZM3.75 6.25L3.75 18.75L20.25 18.75L20.25 8.75L10.64 8.75L8.64 6.25L3.75 6.25Z" />
+                                <TextBlock>20260312-130000-ff85</TextBlock>
+                            </Grid>
+                        </TreeViewItem.Header>
+                        <TreeViewItem x:Name="ImplementMd">
+                            <TreeViewItem.Header>
+                                <Grid Classes="row" ColumnDefinitions="Auto,*,Auto" ToolTip.Tip="implement.md">
+                                    <PathIcon Data="M0 0M24 24M13.25 2.25L5.25 2.25L5.25 21.75L18.75 21.75L18.75 6.25L18.31 6.25L14.75 2.69L14.75 2.25L13.25 2.25ZM13.25 3.75L6.75 3.75L6.75 20.25L17.25 20.25L17.25 7.75L13.25 7.75L13.25 3.75ZM16.19 6.25L14.75 4.81L14.75 6.25L16.19 6.25Z" />
+                                    <TextBlock Classes="file">implement.md</TextBlock>
+                                </Grid>
+                            </TreeViewItem.Header>
+                        </TreeViewItem>
+                        <TreeViewItem x:Name="PlanMd" IsSelected="True">
+                            <TreeViewItem.Header>
+                                <Grid Classes="row" ColumnDefinitions="Auto,*,Auto" ToolTip.Tip="plan.md">
+                                    <PathIcon Data="M0 0M24 24M13.25 2.25L5.25 2.25L5.25 21.75L18.75 21.75L18.75 6.25L18.31 6.25L14.75 2.69L14.75 2.25L13.25 2.25ZM13.25 3.75L6.75 3.75L6.75 20.25L17.25 20.25L17.25 7.75L13.25 7.75L13.25 3.75ZM16.19 6.25L14.75 4.81L14.75 6.25L16.19 6.25Z" />
+                                    <TextBlock Classes="file">plan.md</TextBlock>
+                                </Grid>
+                            </TreeViewItem.Header>
+                        </TreeViewItem>
+                        <TreeViewItem x:Name="ReviewMd">
+                            <TreeViewItem.Header>
+                                <Grid Classes="row" ColumnDefinitions="Auto,*,Auto" ToolTip.Tip="review.md">
+                                    <PathIcon Data="M0 0M24 24M13.25 2.25L5.25 2.25L5.25 21.75L18.75 21.75L18.75 6.25L18.31 6.25L14.75 2.69L14.75 2.25L13.25 2.25ZM13.25 3.75L6.75 3.75L6.75 20.25L17.25 20.25L17.25 7.75L13.25 7.75L13.25 3.75ZM16.19 6.25L14.75 4.81L14.75 6.25L16.19 6.25Z" />
+                                    <TextBlock Classes="file">review.md</TextBlock>
+                                </Grid>
+                            </TreeViewItem.Header>
+                        </TreeViewItem>
+                        <TreeViewItem x:Name="TestsLog">
+                            <TreeViewItem.Header>
+                                <Grid Classes="row" ColumnDefinitions="Auto,*,Auto" ToolTip.Tip="tests.log">
+                                    <PathIcon Data="M0 0M24 24M13.25 2.25L5.25 2.25L5.25 21.75L18.75 21.75L18.75 6.25L18.31 6.25L14.75 2.69L14.75 2.25L13.25 2.25ZM13.25 3.75L6.75 3.75L6.75 20.25L17.25 20.25L17.25 7.75L13.25 7.75L13.25 3.75ZM16.19 6.25L14.75 4.81L14.75 6.25L16.19 6.25Z" />
+                                    <TextBlock Classes="file">tests.log</TextBlock>
+                                </Grid>
+                            </TreeViewItem.Header>
+                        </TreeViewItem>
+                    </TreeViewItem>
+                    <TreeViewItem x:Name="Run202603111715020c2e">
+                        <TreeViewItem.Header>
+                            <Grid Classes="row" ColumnDefinitions="Auto,*,Auto" ToolTip.Tip="20260311-171502-0c2e">
+                                <PathIcon Data="M0 0M24 24M9.36 4.75L2.25 4.75L2.25 20.25L21.75 20.25L21.75 7.25L11.36 7.25L9.36 4.75ZM3.75 6.25L3.75 18.75L20.25 18.75L20.25 8.75L10.64 8.75L8.64 6.25L3.75 6.25Z" />
+                                <TextBlock>20260311-171502-0c2e</TextBlock>
+                            </Grid>
+                        </TreeViewItem.Header>
+                        <TreeViewItem Header="plan.md" />
+                    </TreeViewItem>
+                </TreeViewItem>
+            </TreeViewItem>
+            <TreeViewItem x:Name="Src" IsExpanded="True">
+                <TreeViewItem.Header>
+                    <Grid Classes="row" ColumnDefinitions="Auto,*,Auto" ToolTip.Tip="src">
+                        <PathIcon Data="M0 0M24 24M9.36 4.75L2.25 4.75L2.25 20.25L21.75 20.25L21.75 7.25L11.36 7.25L9.36 4.75ZM3.75 6.25L3.75 18.75L20.25 18.75L20.25 8.75L10.64 8.75L8.64 6.25L3.75 6.25Z" />
+                        <TextBlock>src</TextBlock>
+                    </Grid>
+                </TreeViewItem.Header>
+                <TreeViewItem x:Name="Checkout" IsExpanded="True">
+                    <TreeViewItem.Header>
+                        <Grid Classes="row" ColumnDefinitions="Auto,*,Auto" ToolTip.Tip="checkout">
+                            <PathIcon Data="M0 0M24 24M9.36 4.75L2.25 4.75L2.25 20.25L21.75 20.25L21.75 7.25L11.36 7.25L9.36 4.75ZM3.75 6.25L3.75 18.75L20.25 18.75L20.25 8.75L10.64 8.75L8.64 6.25L3.75 6.25Z" />
+                            <TextBlock>checkout</TextBlock>
+                        </Grid>
+                    </TreeViewItem.Header>
+                    <TreeViewItem x:Name="Components" IsExpanded="True">
+                        <TreeViewItem.Header>
+                            <Grid Classes="row" ColumnDefinitions="Auto,*,Auto" ToolTip.Tip="components">
+                                <PathIcon Data="M0 0M24 24M9.36 4.75L2.25 4.75L2.25 20.25L21.75 20.25L21.75 7.25L11.36 7.25L9.36 4.75ZM3.75 6.25L3.75 18.75L20.25 18.75L20.25 8.75L10.64 8.75L8.64 6.25L3.75 6.25Z" />
+                                <TextBlock>components</TextBlock>
+                            </Grid>
+                        </TreeViewItem.Header>
+                        <TreeViewItem x:Name="PaymentMethodSelectorWithSavedCardsTsx">
+                            <TreeViewItem.Header>
+                                <Grid Classes="row" ColumnDefinitions="Auto,*,Auto" ToolTip.Tip="PaymentMethodSelectorWithSavedCards.tsx">
+                                    <PathIcon Data="M0 0M24 24M13.25 2.25L5.25 2.25L5.25 21.75L18.75 21.75L18.75 6.25L18.31 6.25L14.75 2.69L14.75 2.25L13.25 2.25ZM13.25 3.75L6.75 3.75L6.75 20.25L17.25 20.25L17.25 7.75L13.25 7.75L13.25 3.75ZM16.19 6.25L14.75 4.81L14.75 6.25L16.19 6.25Z" />
+                                    <TextBlock Classes="file">PaymentMethodSelectorWithSavedCards.tsx</TextBlock>
+                                </Grid>
+                            </TreeViewItem.Header>
+                        </TreeViewItem>
+                        <TreeViewItem x:Name="AddressSectionWithAutocompleteTsx">
+                            <TreeViewItem.Header>
+                                <Grid Classes="row" ColumnDefinitions="Auto,*,Auto" ToolTip.Tip="AddressSectionWithAutocomplete.tsx">
+                                    <PathIcon Data="M0 0M24 24M13.25 2.25L5.25 2.25L5.25 21.75L18.75 21.75L18.75 6.25L18.31 6.25L14.75 2.69L14.75 2.25L13.25 2.25ZM13.25 3.75L6.75 3.75L6.75 20.25L17.25 20.25L17.25 7.75L13.25 7.75L13.25 3.75ZM16.19 6.25L14.75 4.81L14.75 6.25L16.19 6.25Z" />
+                                    <TextBlock Classes="file">AddressSectionWithAutocomplete.tsx</TextBlock>
+                                </Grid>
+                            </TreeViewItem.Header>
+                        </TreeViewItem>
+                        <TreeViewItem x:Name="DeliverySlotPickerTsx">
+                            <TreeViewItem.Header>
+                                <Grid Classes="row" ColumnDefinitions="Auto,*,Auto" ToolTip.Tip="DeliverySlotPicker.tsx">
+                                    <PathIcon Data="M0 0M24 24M13.25 2.25L5.25 2.25L5.25 21.75L18.75 21.75L18.75 6.25L18.31 6.25L14.75 2.69L14.75 2.25L13.25 2.25ZM13.25 3.75L6.75 3.75L6.75 20.25L17.25 20.25L17.25 7.75L13.25 7.75L13.25 3.75ZM16.19 6.25L14.75 4.81L14.75 6.25L16.19 6.25Z" />
+                                    <TextBlock Classes="file">DeliverySlotPicker.tsx</TextBlock>
+                                </Grid>
+                            </TreeViewItem.Header>
+                        </TreeViewItem>
+                    </TreeViewItem>
+                    <TreeViewItem x:Name="CheckoutPageTsx">
+                        <TreeViewItem.Header>
+                            <Grid Classes="row" ColumnDefinitions="Auto,*,Auto" ToolTip.Tip="CheckoutPage.tsx">
+                                <PathIcon Data="M0 0M24 24M13.25 2.25L5.25 2.25L5.25 21.75L18.75 21.75L18.75 6.25L18.31 6.25L14.75 2.69L14.75 2.25L13.25 2.25ZM13.25 3.75L6.75 3.75L6.75 20.25L17.25 20.25L17.25 7.75L13.25 7.75L13.25 3.75ZM16.19 6.25L14.75 4.81L14.75 6.25L16.19 6.25Z" />
+                                <TextBlock Classes="file">CheckoutPage.tsx</TextBlock>
+                            </Grid>
+                        </TreeViewItem.Header>
+                    </TreeViewItem>
+                    <TreeViewItem x:Name="CheckoutValidationTs">
+                        <TreeViewItem.Header>
+                            <Grid Classes="row" ColumnDefinitions="Auto,*,Auto" ToolTip.Tip="checkout-validation.ts">
+                                <PathIcon Data="M0 0M24 24M13.25 2.25L5.25 2.25L5.25 21.75L18.75 21.75L18.75 6.25L18.31 6.25L14.75 2.69L14.75 2.25L13.25 2.25ZM13.25 3.75L6.75 3.75L6.75 20.25L17.25 20.25L17.25 7.75L13.25 7.75L13.25 3.75ZM16.19 6.25L14.75 4.81L14.75 6.25L16.19 6.25Z" />
+                                <TextBlock Classes="file">checkout-validation.ts</TextBlock>
+                            </Grid>
+                        </TreeViewItem.Header>
+                    </TreeViewItem>
+                </TreeViewItem>
+                <TreeViewItem x:Name="CartTs">
+                    <TreeViewItem.Header>
+                        <Grid Classes="row" ColumnDefinitions="Auto,*,Auto" ToolTip.Tip="cart.ts">
+                            <PathIcon Data="M0 0M24 24M13.25 2.25L5.25 2.25L5.25 21.75L18.75 21.75L18.75 6.25L18.31 6.25L14.75 2.69L14.75 2.25L13.25 2.25ZM13.25 3.75L6.75 3.75L6.75 20.25L17.25 20.25L17.25 7.75L13.25 7.75L13.25 3.75ZM16.19 6.25L14.75 4.81L14.75 6.25L16.19 6.25Z" />
+                            <TextBlock Classes="file">cart.ts</TextBlock>
+                        </Grid>
+                    </TreeViewItem.Header>
+                </TreeViewItem>
+                <TreeViewItem x:Name="MoneyTs">
+                    <TreeViewItem.Header>
+                        <Grid Classes="row" ColumnDefinitions="Auto,*,Auto" ToolTip.Tip="money.ts">
+                            <PathIcon Data="M0 0M24 24M13.25 2.25L5.25 2.25L5.25 21.75L18.75 21.75L18.75 6.25L18.31 6.25L14.75 2.69L14.75 2.25L13.25 2.25ZM13.25 3.75L6.75 3.75L6.75 20.25L17.25 20.25L17.25 7.75L13.25 7.75L13.25 3.75ZM16.19 6.25L14.75 4.81L14.75 6.25L16.19 6.25Z" />
+                            <TextBlock Classes="file">money.ts</TextBlock>
+                        </Grid>
+                    </TreeViewItem.Header>
+                </TreeViewItem>
+            </TreeViewItem>
+            <TreeViewItem x:Name="Tests" IsExpanded="True">
+                <TreeViewItem.Header>
+                    <Grid Classes="row" ColumnDefinitions="Auto,*,Auto" ToolTip.Tip="tests">
+                        <PathIcon Data="M0 0M24 24M9.36 4.75L2.25 4.75L2.25 20.25L21.75 20.25L21.75 7.25L11.36 7.25L9.36 4.75ZM3.75 6.25L3.75 18.75L20.25 18.75L20.25 8.75L10.64 8.75L8.64 6.25L3.75 6.25Z" />
+                        <TextBlock>tests</TextBlock>
+                    </Grid>
+                </TreeViewItem.Header>
+                <TreeViewItem x:Name="CartTestTs">
+                    <TreeViewItem.Header>
+                        <Grid Classes="row" ColumnDefinitions="Auto,*,Auto" ToolTip.Tip="cart.test.ts">
+                            <PathIcon Data="M0 0M24 24M13.25 2.25L5.25 2.25L5.25 21.75L18.75 21.75L18.75 6.25L18.31 6.25L14.75 2.69L14.75 2.25L13.25 2.25ZM13.25 3.75L6.75 3.75L6.75 20.25L17.25 20.25L17.25 7.75L13.25 7.75L13.25 3.75ZM16.19 6.25L14.75 4.81L14.75 6.25L16.19 6.25Z" />
+                            <TextBlock Classes="file">cart.test.ts</TextBlock>
+                        </Grid>
+                    </TreeViewItem.Header>
+                </TreeViewItem>
+                <TreeViewItem x:Name="CheckoutE2eTestTs">
+                    <TreeViewItem.Header>
+                        <Grid Classes="row" ColumnDefinitions="Auto,*,Auto" ToolTip.Tip="checkout.e2e.test.ts">
+                            <PathIcon Data="M0 0M24 24M13.25 2.25L5.25 2.25L5.25 21.75L18.75 21.75L18.75 6.25L18.31 6.25L14.75 2.69L14.75 2.25L13.25 2.25ZM13.25 3.75L6.75 3.75L6.75 20.25L17.25 20.25L17.25 7.75L13.25 7.75L13.25 3.75ZM16.19 6.25L14.75 4.81L14.75 6.25L16.19 6.25Z" />
+                            <TextBlock Classes="file">checkout.e2e.test.ts</TextBlock>
+                        </Grid>
+                    </TreeViewItem.Header>
+                </TreeViewItem>
+            </TreeViewItem>
+            <TreeViewItem x:Name="PackageJson">
+                <TreeViewItem.Header>
+                    <Grid Classes="row" ColumnDefinitions="Auto,*,Auto" ToolTip.Tip="package.json">
+                        <PathIcon Data="M0 0M24 24M13.25 2.25L5.25 2.25L5.25 21.75L18.75 21.75L18.75 6.25L18.31 6.25L14.75 2.69L14.75 2.25L13.25 2.25ZM13.25 3.75L6.75 3.75L6.75 20.25L17.25 20.25L17.25 7.75L13.25 7.75L13.25 3.75ZM16.19 6.25L14.75 4.81L14.75 6.25L16.19 6.25Z" />
+                        <TextBlock Classes="file">package.json</TextBlock>
+                    </Grid>
+                </TreeViewItem.Header>
+            </TreeViewItem>
+            <TreeViewItem x:Name="READMEMd">
+                <TreeViewItem.Header>
+                    <Grid Classes="row" ColumnDefinitions="Auto,*,Auto" ToolTip.Tip="README.md">
+                        <PathIcon Data="M0 0M24 24M13.25 2.25L5.25 2.25L5.25 21.75L18.75 21.75L18.75 6.25L18.31 6.25L14.75 2.69L14.75 2.25L13.25 2.25ZM13.25 3.75L6.75 3.75L6.75 20.25L17.25 20.25L17.25 7.75L13.25 7.75L13.25 3.75ZM16.19 6.25L14.75 4.81L14.75 6.25L16.19 6.25Z" />
+                        <TextBlock Classes="file">README.md</TextBlock>
+                    </Grid>
+                </TreeViewItem.Header>
+            </TreeViewItem>
+        </TreeView>
+    </DockPanel>
+</Border>
