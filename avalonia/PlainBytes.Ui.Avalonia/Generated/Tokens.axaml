@@ -528,4 +528,6 @@
   <Thickness x:Key="InstallLinePadding">16,12,16,12</Thickness>
   <Thickness x:Key="InstallLineCopyPadding">6,4,6,4</Thickness>
   <Thickness x:Key="InstallLineCopyInset">6,3,6,3</Thickness>
+  <Thickness x:Key="TerminalPadding">16,12,16,12</Thickness>
+  <Thickness x:Key="TerminalListPadding">0,12,0,12</Thickness>
 </ResourceDictionary>

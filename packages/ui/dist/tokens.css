@@ -191,6 +191,8 @@
   --install-line-padding: var(--space-3) var(--space-4);
   --install-line-copy-padding: 4px 6px;
   --install-line-copy-inset: 3px 6px;
+  --terminal-padding: var(--space-3) var(--space-4);
+  --terminal-list-padding: var(--space-3) 0;
 }
 
 :root, :root[data-theme="light"] {

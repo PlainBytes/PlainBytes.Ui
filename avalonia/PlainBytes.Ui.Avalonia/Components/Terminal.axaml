@@ -1,0 +1,100 @@
+<!--
+    Terminal. The terminal class on a ScrollViewer with a SelectableTextBlock is output of some lines, and on a ListBox a
+    long log that builds only the lines in view. The app gives the text the ansi colours. ScrollerFocus and LogLines do
+    what the keys do, and TextScrollerTheme is in InstallLine.axaml.
+-->
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:ui="using:PlainBytes.Ui">
+    <Styles.Resources>
+        <ControlTheme x:Key="TerminalLineTheme" TargetType="ListBoxItem">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="Padding" Value="{DynamicResource Space4Inset}" />
+            <!-- For a line without text. -->
+            <Setter Property="MinHeight" Value="{DynamicResource TypeAppMonoLineHeight}" />
+            <Setter Property="UseLayoutRounding" Value="False" />
+            <Setter Property="FocusAdorner" Value="{x:Null}" />
+            <Setter Property="Template">
+                <ControlTemplate>
+                    <Panel UseLayoutRounding="False">
+                        <ContentPresenter x:Name="PART_ContentPresenter"
+                                          UseLayoutRounding="False"
+                                          Background="{TemplateBinding Background}"
+                                          Padding="{TemplateBinding Padding}"
+                                          Content="{TemplateBinding Content}"
+                                          ContentTemplate="{TemplateBinding ContentTemplate}" />
+                        <!-- Inside the line, because the log cuts off what is outside. -->
+                        <Border x:Name="Ring"
+                                IsVisible="False"
+                                IsHitTestVisible="False"
+                                BorderBrush="{DynamicResource IndigoBrush}"
+                                BorderThickness="{DynamicResource FocusWidthThickness}" />
+                    </Panel>
+                </ControlTemplate>
+            </Setter>
+
+            <Style Selector="^:selected">
+                <Setter Property="Background" Value="{DynamicResource FieldSelectionBrush}" />
+            </Style>
+            <Style Selector="^:focus-visible /template/ Border#Ring">
+                <Setter Property="IsVisible" Value="True" />
+            </Style>
+        </ControlTheme>
+
+        <ControlTheme x:Key="TerminalListTheme" TargetType="ListBox">
+            <Setter Property="Background" Value="{DynamicResource SurfaceSunkenBrush}" />
+            <Setter Property="Foreground" Value="{DynamicResource InkBrush}" />
+            <Setter Property="CornerRadius" Value="{DynamicResource RadiusM}" />
+            <Setter Property="Padding" Value="{DynamicResource TerminalListPadding}" />
+            <Setter Property="FontFamily" Value="{DynamicResource TypeAppMonoFamily}" />
+            <Setter Property="FontSize" Value="{DynamicResource TypeAppMonoSize}" />
+            <Setter Property="FontWeight" Value="{DynamicResource TypeAppMonoWeight}" />
+            <Setter Property="TextBlock.LineHeight" Value="{DynamicResource TypeAppMonoLineHeight}" />
+            <Setter Property="FlowDirection" Value="LeftToRight" />
+            <Setter Property="ItemContainerTheme" Value="{StaticResource TerminalLineTheme}" />
+            <Setter Property="ScrollViewer.HorizontalScrollBarVisibility" Value="Auto" />
+            <Setter Property="ScrollViewer.VerticalScrollBarVisibility" Value="Auto" />
+            <Setter Property="ui:LogLines.IsOn" Value="True" />
+            <Setter Property="Template">
+                <ControlTemplate>
+                    <Border Background="{TemplateBinding Background}"
+                            CornerRadius="{TemplateBinding CornerRadius}"
+                            ClipToBounds="True">
+                        <ScrollViewer x:Name="PART_ScrollViewer"
+                                      HorizontalScrollBarVisibility="{TemplateBinding (ScrollViewer.HorizontalScrollBarVisibility)}"
+                                      VerticalScrollBarVisibility="{TemplateBinding (ScrollViewer.VerticalScrollBarVisibility)}"
+                                      AllowAutoHide="{TemplateBinding (ScrollViewer.AllowAutoHide)}"
+                                      IsScrollChainingEnabled="{TemplateBinding (ScrollViewer.IsScrollChainingEnabled)}"
+                                      IsScrollInertiaEnabled="{TemplateBinding (ScrollViewer.IsScrollInertiaEnabled)}">
+                            <ItemsPresenter x:Name="PART_ItemsPresenter"
+                                            ItemsPanel="{TemplateBinding ItemsPanel}"
+                                            Margin="{TemplateBinding Padding}" />
+                        </ScrollViewer>
+                    </Border>
+                </ControlTemplate>
+            </Setter>
+        </ControlTheme>
+    </Styles.Resources>
+
+    <Style Selector="ScrollViewer.terminal">
+        <Setter Property="Theme" Value="{StaticResource TextScrollerTheme}" />
+        <Setter Property="Background" Value="{DynamicResource SurfaceSunkenBrush}" />
+        <Setter Property="CornerRadius" Value="{DynamicResource RadiusM}" />
+    </Style>
+    <Style Selector="ScrollViewer.terminal > SelectableTextBlock">
+        <!-- Not empty where there is no text, so a drag can start there. -->
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="Foreground" Value="{DynamicResource InkBrush}" />
+        <Setter Property="Padding" Value="{DynamicResource TerminalPadding}" />
+        <Setter Property="FontFamily" Value="{DynamicResource TypeAppMonoFamily}" />
+        <Setter Property="FontSize" Value="{DynamicResource TypeAppMonoSize}" />
+        <Setter Property="FontWeight" Value="{DynamicResource TypeAppMonoWeight}" />
+        <Setter Property="LineHeight" Value="{DynamicResource TypeAppMonoLineHeight}" />
+        <!-- The viewer shows the focus, round the part that is in view. -->
+        <Setter Property="FocusAdorner" Value="{x:Null}" />
+    </Style>
+
+    <Style Selector="ListBox.terminal">
+        <Setter Property="Theme" Value="{StaticResource TerminalListTheme}" />
+    </Style>
+</Styles>

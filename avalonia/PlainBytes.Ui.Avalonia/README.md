@@ -29,7 +29,7 @@ Light and dark follow the app's theme variant, which follows the system unless y
 - The design tokens, as resources.
 - Archivo in weights 400, 500, 600 and 700, and JetBrains Mono in 400 and 500, as `FontSans` and `FontMono`. Both fonts are in the package.
 - The Fluent accent, corner radii and focus ring.
-- The look of buttons, icon buttons, fields, text inputs, selects, checkboxes, switches, radio buttons, number inputs, sliders, tabs, progress bars and scroll bars, the parts of an app's layout, and classes for spinners, statuses, tags, versions, message bars, empty states, the steps of a run and install lines, all below. Other controls keep their Fluent look, with the accent, radii and font above.
+- The look of buttons, icon buttons, fields, text inputs, selects, checkboxes, switches, radio buttons, number inputs, sliders, tabs, progress bars and scroll bars, the parts of an app's layout, and classes for spinners, statuses, tags, versions, message bars, empty states, the steps of a run, install lines and terminal output, all below. Other controls keep their Fluent look, with the accent, radii and font above.
 
 ## Buttons
 
@@ -550,6 +550,38 @@ On Windows and macOS, a screen reader says the word and the sentence when the ba
 - The button says "Copied" for 1.4 seconds. Without a clipboard, or when it refuses, the button says "Select to copy". Screen readers say both.
 - Change the words with the resources `InstallLineCopyText`, `InstallLineCopiedText` and `InstallLineFailedText`.
 - A long command scrolls sideways: with the arrow keys, Home and End when it has the focus.
+
+## Terminal output
+
+`terminal` makes a `ScrollViewer` with a `SelectableTextBlock` the output of a command. Give the parts their colours as runs:
+
+```xml
+<ScrollViewer Classes="terminal" AutomationProperties.Name="Run log">
+    <SelectableTextBlock>
+        <Run Text="10:01:10 " Foreground="{DynamicResource AnsiBrightBlackBrush}" /><Run Text="✓" Foreground="{DynamicResource AnsiGreenBrush}" /><Run Text=" done, exit code 0" /><LineBreak />
+        <Run Text="10:04:00 " Foreground="{DynamicResource AnsiBrightBlackBrush}" /><Run Text="waiting on you" Foreground="{DynamicResource AnsiYellowBrush}" FontWeight="Medium" />
+    </SelectableTextBlock>
+</ScrollViewer>
+```
+
+- The theme doesn't read escape codes. Your app maps them to the 16 `Ansi…Brush` resources.
+- Two runs on separate lines of XAML get a space between them.
+- Give it a `MaxHeight` to have it scroll. The arrow keys, Home and End scroll it when it has the focus.
+
+For a log of more than a few hundred lines, use a `ListBox`. It builds only the lines in view:
+
+```xml
+<ListBox Classes="terminal" SelectionMode="Multiple" ItemsSource="{Binding Lines}" AutomationProperties.Name="Run log">
+    <ListBox.ItemTemplate>
+        <DataTemplate x:DataType="local:LogLine">
+            <TextBlock Text="{Binding Text}" Foreground="{Binding Level, Converter={x:Static local:LogLine.Brush}}" />
+        </DataTemplate>
+    </ListBox.ItemTemplate>
+</ListBox>
+```
+
+- It selects whole lines. With `SelectionMode="Multiple"`, which a theme can't set, Ctrl and Shift select more than one. The copy keys copy them from top to bottom, as the `ToString()` of each item, so override that when your items aren't strings.
+- While the reader is at the end, new lines keep it there. It starts at the top: call `ScrollIntoView` for the last line to start at the end.
 
 ## Progress bars
 

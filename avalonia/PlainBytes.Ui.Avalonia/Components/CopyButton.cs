@@ -52,24 +52,25 @@ internal sealed class CopyButton
         if (GetText(_button) is not { Length: > 0 } text) return;
         _timer?.Dispose();
         var current = ++_try;
-        var worked = await Copy(text);
+        var worked = await Copy(_button, text);
         // Clicked again, gone or with another text since.
         if (current != _try) return;
         Show(worked ? Copied : Failed);
         if (worked) _timer = DispatcherTimer.RunOnce(() => Show(null), Shown);
     }
 
-    private async Task<bool> Copy(string text)
+    /// <summary>Puts a text on the clipboard of the window a control is in. False where that isn't possible.</summary>
+    public static async Task<bool> Copy(Visual from, string text)
     {
         try
         {
-            if (TopLevel.GetTopLevel(_button)?.Clipboard is not { } clipboard) return false;
+            if (TopLevel.GetTopLevel(from)?.Clipboard is not { } clipboard) return false;
             await clipboard.SetTextAsync(text);
             return true;
         }
         catch (Exception)
         {
-            // Another app can hold the clipboard, and each platform reports that in its own way. The user is told.
+            // Another app can hold the clipboard, and each platform reports that in its own way. The caller says so.
             return false;
         }
     }

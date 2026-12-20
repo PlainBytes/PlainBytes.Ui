@@ -73,7 +73,7 @@
   "Stepper": { "status": "matched", "items": ".pb-step, .pb-steps__loop" },
   "Tabs": { "status": "matched", "items": ".pb-tab" },
   "Tag": { "status": "matched", "items": ".pb-tag, .pb-swatch" },
-  "Terminal": { "status": "pending", "issue": 31, "reason": "Not on Avalonia yet." },
+  "Terminal": { "status": "matched", "items": ".pb-term, [title^=ANSI]" },
   "Tooltip": { "status": "pending", "issue": 29, "reason": "Not on Avalonia yet." },
   "VersionChip": { "status": "matched", "items": ".pb-version" }
 }
