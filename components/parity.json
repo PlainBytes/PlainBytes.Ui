@@ -33,7 +33,7 @@
     "status": "matched",
     "items": ".pb-iconbtn, .pb-tip"
   },
-  "InstallLine": { "status": "pending", "issue": 31, "reason": "Not on Avalonia yet." },
+  "InstallLine": { "status": "matched", "items": ".pb-code" },
   "Menu": { "status": "pending", "issue": 29, "reason": "Not on Avalonia yet." },
   "MessageBar": { "status": "matched", "items": ".pb-msg" },
   "NumberInput": { "status": "matched", "items": ".pb-field" },

@@ -29,7 +29,7 @@ Light and dark follow the app's theme variant, which follows the system unless y
 - The design tokens, as resources.
 - Archivo in weights 400, 500, 600 and 700, and JetBrains Mono in 400 and 500, as `FontSans` and `FontMono`. Both fonts are in the package.
 - The Fluent accent, corner radii and focus ring.
-- The look of buttons, icon buttons, fields, text inputs, selects, checkboxes, switches, radio buttons, number inputs, sliders, tabs, progress bars and scroll bars, the parts of an app's layout, and classes for spinners, statuses, tags, versions, message bars, empty states and the steps of a run, all below. Other controls keep their Fluent look, with the accent, radii and font above.
+- The look of buttons, icon buttons, fields, text inputs, selects, checkboxes, switches, radio buttons, number inputs, sliders, tabs, progress bars and scroll bars, the parts of an app's layout, and classes for spinners, statuses, tags, versions, message bars, empty states, the steps of a run and install lines, all below. Other controls keep their Fluent look, with the accent, radii and font above.
 
 ## Buttons
 
@@ -537,6 +537,19 @@ On Windows and macOS, a screen reader says the word and the sentence when the ba
 - For a step whose state changes, put both a `mark` and a `spinner` in the grid. The one for the state shows. Bind one class for each state, such as `Classes.running="{Binding IsRunning}"`.
 - Give each step `AutomationProperties.Name` with its number, name, facts and state. A screen reader otherwise says only the number.
 - Steps that don't fit go on the next line, also in a loop that has a `WrapPanel`. The label of a loop stands 9px above it, so leave room there.
+
+## Install lines
+
+`install-line` makes a `HeaderedContentControl` a shell command with a Copy button:
+
+```xml
+<HeaderedContentControl Classes="install-line">dotnet add package PlainBytes.System.Extensions</HeaderedContentControl>
+```
+
+- The content is the command, as text. The prompt is the header, `$` unless you set another, and isn't copied.
+- The button says "Copied" for 1.4 seconds. Without a clipboard, or when it refuses, the button says "Select to copy". Screen readers say both.
+- Change the words with the resources `InstallLineCopyText`, `InstallLineCopiedText` and `InstallLineFailedText`.
+- A long command scrolls sideways: with the arrow keys, Home and End when it has the focus.
 
 ## Progress bars
 

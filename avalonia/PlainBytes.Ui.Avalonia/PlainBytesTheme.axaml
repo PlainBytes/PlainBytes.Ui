@@ -36,4 +36,5 @@
     <StyleInclude Source="/Components/PaneHeader.axaml" />
     <StyleInclude Source="/Components/SplitView.axaml" />
     <StyleInclude Source="/Components/Stepper.axaml" />
+    <StyleInclude Source="/Components/InstallLine.axaml" />
 </Styles>

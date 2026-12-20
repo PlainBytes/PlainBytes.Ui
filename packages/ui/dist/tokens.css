@@ -188,6 +188,9 @@
   --stepper-label-weight: 500;
   --stepper-label-line: 15.4px;
   --stepper-label-margin: -9px 0 0 var(--space-2);
+  --install-line-padding: var(--space-3) var(--space-4);
+  --install-line-copy-padding: 4px 6px;
+  --install-line-copy-inset: 3px 6px;
 }
 
 :root, :root[data-theme="light"] {

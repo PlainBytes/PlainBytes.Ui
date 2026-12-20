@@ -119,8 +119,12 @@ internal sealed class Announcer
         // The same words are said again after the bar was empty.
         _said = name.Length == 0 ? null : name;
         if (_said is null) return;
-        peer.RaisePropertyChangedEvent(AutomationElementIdentifiers.NameProperty, before, name);
+        Tell(peer, before, name);
     }
+
+    /// <summary>Has screen readers say the new name of something with a live setting.</summary>
+    public static void Tell(AutomationPeer peer, string? before, string? name) =>
+        peer.RaisePropertyChangedEvent(AutomationElementIdentifiers.NameProperty, before, name);
 
     /// <summary>Names the bar, unless the app did.</summary>
     private void SetName(string? text)

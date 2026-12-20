@@ -510,4 +510,7 @@
   <FontWeight x:Key="StepperLabelWeight">500</FontWeight>
   <x:Double x:Key="StepperLabelLine">15.4</x:Double>
   <Thickness x:Key="StepperLabelMargin">8,-9,0,0</Thickness>
+  <Thickness x:Key="InstallLinePadding">16,12,16,12</Thickness>
+  <Thickness x:Key="InstallLineCopyPadding">6,4,6,4</Thickness>
+  <Thickness x:Key="InstallLineCopyInset">6,3,6,3</Thickness>
 </ResourceDictionary>

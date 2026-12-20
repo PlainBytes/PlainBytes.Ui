@@ -1,0 +1,161 @@
+<!--
+    InstallLine. The install-line class makes a HeaderedContentControl one shell command with a Copy button: the content
+    is the command and the header the prompt, which isn't copied. CopyButton copies and says so, and ScrollerFocus lets
+    the keyboard scroll a long command.
+-->
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:ui="using:PlainBytes.Ui">
+    <Styles.Resources>
+        <x:String x:Key="InstallLineCopyText">Copy</x:String>
+        <x:String x:Key="InstallLineCopiedText">Copied</x:String>
+        <x:String x:Key="InstallLineFailedText">Select to copy</x:String>
+
+        <!-- Fluent's ScrollViewer with a ground, corners and a focus ring for the text in it. The terminal uses it too. -->
+        <ControlTheme x:Key="TextScrollerTheme" TargetType="ScrollViewer">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="FlowDirection" Value="LeftToRight" />
+            <Setter Property="HorizontalScrollBarVisibility" Value="Auto" />
+            <Setter Property="ClipToBounds" Value="False" />
+            <Setter Property="ui:ScrollerFocus.IsOn" Value="True" />
+            <Setter Property="Template">
+                <ControlTemplate>
+                    <Panel>
+                        <Border Background="{TemplateBinding Background}"
+                                CornerRadius="{TemplateBinding CornerRadius}"
+                                ClipToBounds="True">
+                            <Grid ColumnDefinitions="*,Auto" RowDefinitions="*,Auto">
+                                <ScrollContentPresenter x:Name="PART_ContentPresenter"
+                                                        Padding="{TemplateBinding Padding}"
+                                                        HorizontalSnapPointsType="{TemplateBinding HorizontalSnapPointsType}"
+                                                        VerticalSnapPointsType="{TemplateBinding VerticalSnapPointsType}"
+                                                        HorizontalSnapPointsAlignment="{TemplateBinding HorizontalSnapPointsAlignment}"
+                                                        VerticalSnapPointsAlignment="{TemplateBinding VerticalSnapPointsAlignment}"
+                                                        ScrollViewer.IsScrollInertiaEnabled="{TemplateBinding IsScrollInertiaEnabled}">
+                                    <ScrollContentPresenter.GestureRecognizers>
+                                        <ScrollGestureRecognizer CanHorizontallyScroll="{Binding CanHorizontallyScroll, ElementName=PART_ContentPresenter}"
+                                                                 CanVerticallyScroll="{Binding CanVerticallyScroll, ElementName=PART_ContentPresenter}"
+                                                                 IsScrollInertiaEnabled="{Binding (ScrollViewer.IsScrollInertiaEnabled), ElementName=PART_ContentPresenter}"
+                                                                 Offset="{Binding Offset, ElementName=PART_ContentPresenter}"
+                                                                 Viewport="{Binding Viewport, ElementName=PART_ContentPresenter}"
+                                                                 Extent="{Binding Extent, ElementName=PART_ContentPresenter}" />
+                                    </ScrollContentPresenter.GestureRecognizers>
+                                </ScrollContentPresenter>
+                                <ScrollBar x:Name="PART_HorizontalScrollBar" Grid.Row="1" Orientation="Horizontal" />
+                                <ScrollBar x:Name="PART_VerticalScrollBar" Grid.Column="1" Orientation="Vertical" />
+                            </Grid>
+                        </Border>
+                        <!-- The outer margin is the offset; the inner one puts the ring outside it. As in Base/Focus.axaml. -->
+                        <Panel x:Name="Ring"
+                               IsVisible="False"
+                               IsHitTestVisible="False"
+                               Margin="{DynamicResource FocusOffsetOutset}">
+                            <Border Margin="{DynamicResource FocusWidthOutset}"
+                                    BorderBrush="{DynamicResource IndigoBrush}"
+                                    BorderThickness="{DynamicResource FocusWidthThickness}">
+                                <Border.CornerRadius>
+                                    <MultiBinding Converter="{x:Static ui:FocusRing.Corners}">
+                                        <Binding Path="CornerRadius" RelativeSource="{RelativeSource TemplatedParent}" />
+                                        <DynamicResource ResourceKey="FocusOffset" />
+                                        <DynamicResource ResourceKey="FocusWidth" />
+                                    </MultiBinding>
+                                </Border.CornerRadius>
+                            </Border>
+                        </Panel>
+                    </Panel>
+                </ControlTemplate>
+            </Setter>
+
+            <Style Selector="^:text-focus-visible /template/ Panel#Ring">
+                <Setter Property="IsVisible" Value="True" />
+            </Style>
+            <Style Selector="^[AllowAutoHide=True] /template/ ScrollContentPresenter#PART_ContentPresenter">
+                <Setter Property="Grid.ColumnSpan" Value="2" />
+                <Setter Property="Grid.RowSpan" Value="2" />
+            </Style>
+        </ControlTheme>
+
+        <ControlTheme x:Key="InstallLineCopyTheme" TargetType="Button">
+            <Setter Property="Content" Value="{DynamicResource InstallLineCopyText}" />
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="Foreground" Value="{DynamicResource IndigoBrush}" />
+            <Setter Property="CornerRadius" Value="{DynamicResource RadiusS}" />
+            <Setter Property="Padding" Value="{DynamicResource InstallLineCopyInset}" />
+            <Setter Property="FontFamily" Value="{DynamicResource TypeAppLabelFamily}" />
+            <Setter Property="FontSize" Value="{DynamicResource TypeAppLabelSize}" />
+            <Setter Property="FontWeight" Value="{DynamicResource TypeAppLabelWeight}" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+            <Setter Property="Cursor" Value="Hand" />
+            <!-- For the focus ring. -->
+            <Setter Property="ClipToBounds" Value="False" />
+            <Setter Property="Template">
+                <ControlTemplate>
+                    <ContentPresenter x:Name="PART_ContentPresenter"
+                                      Background="{TemplateBinding Background}"
+                                      CornerRadius="{TemplateBinding CornerRadius}"
+                                      Padding="{TemplateBinding Padding}"
+                                      Content="{TemplateBinding Content}"
+                                      ContentTemplate="{TemplateBinding ContentTemplate}" />
+                </ControlTemplate>
+            </Setter>
+
+            <!-- Live only then, so a screen reader doesn't say it when the button gets its first word back. -->
+            <Style Selector="^:copied">
+                <Setter Property="Content" Value="{DynamicResource InstallLineCopiedText}" />
+                <Setter Property="AutomationProperties.LiveSetting" Value="Polite" />
+            </Style>
+            <Style Selector="^:failed">
+                <Setter Property="Content" Value="{DynamicResource InstallLineFailedText}" />
+                <Setter Property="AutomationProperties.LiveSetting" Value="Polite" />
+            </Style>
+        </ControlTheme>
+
+        <ControlTheme x:Key="InstallLineTheme" TargetType="HeaderedContentControl">
+            <Setter Property="Header" Value="$" />
+            <Setter Property="Background" Value="{DynamicResource SurfaceSunkenBrush}" />
+            <Setter Property="Foreground" Value="{DynamicResource InkBrush}" />
+            <Setter Property="CornerRadius" Value="{DynamicResource RadiusM}" />
+            <Setter Property="Padding" Value="{DynamicResource InstallLinePadding}" />
+            <Setter Property="FontFamily" Value="{DynamicResource TypeCodeFamily}" />
+            <Setter Property="FontSize" Value="{DynamicResource TypeCodeSize}" />
+            <Setter Property="FontWeight" Value="{DynamicResource TypeCodeWeight}" />
+            <!-- A command reads from the left in every language. -->
+            <Setter Property="FlowDirection" Value="LeftToRight" />
+            <Setter Property="ClipToBounds" Value="False" />
+            <Setter Property="Template">
+                <ControlTemplate>
+                    <Border Background="{TemplateBinding Background}"
+                            CornerRadius="{TemplateBinding CornerRadius}"
+                            Padding="{TemplateBinding Padding}">
+                        <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="{DynamicResource Space3}">
+                            <ContentPresenter x:Name="PART_HeaderPresenter"
+                                              VerticalAlignment="Center"
+                                              Foreground="{DynamicResource InkMutedBrush}"
+                                              TextBlock.LineHeight="{DynamicResource TypeCodeLineHeight}"
+                                              Content="{TemplateBinding Header}"
+                                              ContentTemplate="{TemplateBinding HeaderTemplate}" />
+                            <ScrollViewer Grid.Column="1"
+                                          Theme="{StaticResource TextScrollerTheme}"
+                                          VerticalScrollBarVisibility="Disabled"
+                                          VerticalAlignment="Center">
+                                <!-- Not empty where there is no text, so a drag can start there. -->
+                                <SelectableTextBlock x:Name="Command"
+                                                     Background="Transparent"
+                                                     FocusAdorner="{x:Null}"
+                                                     LineHeight="{DynamicResource TypeCodeLineHeight}"
+                                                     Text="{TemplateBinding Content}" />
+                            </ScrollViewer>
+                            <Button Grid.Column="2"
+                                    Theme="{StaticResource InstallLineCopyTheme}"
+                                    ui:CopyButton.Text="{Binding #Command.Text}" />
+                        </Grid>
+                    </Border>
+                </ControlTemplate>
+            </Setter>
+        </ControlTheme>
+    </Styles.Resources>
+
+    <Style Selector="HeaderedContentControl.install-line">
+        <Setter Property="Theme" Value="{StaticResource InstallLineTheme}" />
+    </Style>
+</Styles>
