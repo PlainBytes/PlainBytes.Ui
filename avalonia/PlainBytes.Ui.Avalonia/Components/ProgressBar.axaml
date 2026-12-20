@@ -49,6 +49,8 @@
             </Setter>
 
             <Style Selector="^:horizontal">
+                <!-- A bar has no width of its own, so it would be gone in a container that fits its content. -->
+                <Setter Property="MinWidth" Value="{DynamicResource ProgressBarMinWidth}" />
                 <Setter Property="VerticalAlignment" Value="Center" />
             </Style>
             <Style Selector="^:horizontal /template/ Border#Track">

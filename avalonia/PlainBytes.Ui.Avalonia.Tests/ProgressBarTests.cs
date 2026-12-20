@@ -28,6 +28,34 @@ public class ProgressBarTests
     }
 
     [AvaloniaTheory]
+    [InlineData("stack")]
+    [InlineData("column")]
+    [InlineData("centred")]
+    public void It_shows_in_a_container_that_fits_its_content(string place)
+    {
+        var bar = new ProgressBar { Value = 50 };
+        Control content = place switch
+        {
+            "stack" => new StackPanel { Orientation = Orientation.Horizontal, Children = { bar } },
+            "column" => new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,*"), Children = { bar } },
+            _ => new Panel { Children = { bar } },
+        };
+        if (place == "centred") bar.HorizontalAlignment = HorizontalAlignment.Center;
+        var window = Show(content, "Light", 600);
+        try
+        {
+            Assert.Equal(new Size(200, 8), bar.Bounds.Size);
+            bar.MinWidth = 80;
+            window.UpdateLayout();
+            Assert.Equal(new Size(80, 8), bar.Bounds.Size);
+        }
+        finally
+        {
+            window.Close();
+        }
+    }
+
+    [AvaloniaTheory]
     [InlineData(20, 60, 20, 0, "0%")]
     [InlineData(20, 60, 30, 0.25, "25%")]
     [InlineData(20, 60, 60, 1, "100%")]

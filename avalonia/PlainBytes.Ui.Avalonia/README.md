@@ -247,7 +247,7 @@ On Windows and macOS, a screen reader says the word and the sentence when the ba
 
 ## Progress bars
 
-A `ProgressBar` is 8px thick and as wide as its container. `ShowProgressText` puts the value beside it. Give it a name:
+A `ProgressBar` is 8px thick and as wide as its container, but at least 200px. Set a smaller `MinWidth` where that is too wide. `ShowProgressText` puts the value beside it. Give it a name:
 
 ```xml
 <ProgressBar Value="62" ShowProgressText="True" AutomationProperties.Name="Indexing files" />
