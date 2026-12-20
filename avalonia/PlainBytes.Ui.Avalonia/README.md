@@ -29,7 +29,7 @@ Light and dark follow the app's theme variant, which follows the system unless y
 - The design tokens, as resources.
 - Archivo in weights 400, 500, 600 and 700, and JetBrains Mono in 400 and 500, as `FontSans` and `FontMono`. Both fonts are in the package.
 - The Fluent accent, corner radii and focus ring.
-- The look of buttons, icon buttons, fields, text inputs, selects, checkboxes, switches, radio buttons and scroll bars. Other controls keep their Fluent look, with the accent, radii and font above.
+- The look of buttons, icon buttons, fields, text inputs, selects, checkboxes, switches, radio buttons, number inputs, sliders and scroll bars. Other controls keep their Fluent look, with the accent, radii and font above.
 
 ## Buttons
 
@@ -176,6 +176,34 @@ With `IsThreeState`, a checkbox without a value shows a bar, for some of several
 Tab stops once, at the chosen option or else the first. The arrow keys choose the next or previous option and pass one that is disabled. Another control between the options, such as a `TextBox`, keeps its own stop. Set `GroupName` when the options are in more than one panel.
 
 An error text turns the edge of every option red. Avalonia has no data validation for `IsChecked`, so use the `TextBlock` with the class `error`. A `hint` works here too.
+
+## Number input
+
+A `NumericUpDown` looks like a text input with two small chevrons. Type a number, use the arrow keys, or click the upper or lower half of the right side:
+
+```xml
+<StackPanel Classes="field">
+    <Label>Parallel runs</Label>
+    <NumericUpDown Minimum="1" Maximum="8" Value="{Binding Runs}" />
+    <TextBlock Classes="hint">1 to 8</TextBlock>
+</StackPanel>
+```
+
+`ShowButtonSpinner="False"` leaves out the chevrons. Letters typed into it show no error, which is how Avalonia's control works, so give the limits in the hint.
+
+## Slider
+
+```xml
+<StackPanel Classes="field">
+    <Label>Context to keep</Label>
+    <DockPanel HorizontalSpacing="{DynamicResource Space3}">
+        <TextBlock DockPanel.Dock="Right" Classes="mono" VerticalAlignment="Center" Text="{Binding Keep}" />
+        <Slider Maximum="100" Value="{Binding Keep}" />
+    </DockPanel>
+</StackPanel>
+```
+
+Show the value beside it, because the track alone doesn't say it. A vertical or reversed slider and tick marks have the same colours, but prefer the plain horizontal one.
 
 ## Scroll bars
 

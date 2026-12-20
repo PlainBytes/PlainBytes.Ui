@@ -465,4 +465,5 @@
   <x:Double x:Key="FieldSwitchThumb">10</x:Double>
   <Thickness x:Key="FieldSwitchInset">3,3,3,3</Thickness>
   <x:Double x:Key="FieldSwitchOn">19</x:Double>
+  <Thickness x:Key="NumberInputChevronMargin">0,0,11,0</Thickness>
 </ResourceDictionary>

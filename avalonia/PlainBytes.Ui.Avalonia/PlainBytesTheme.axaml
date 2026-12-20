@@ -21,5 +21,7 @@
     <StyleInclude Source="/Components/Select.axaml" />
     <StyleInclude Source="/Components/Check.axaml" />
     <StyleInclude Source="/Components/Radio.axaml" />
+    <StyleInclude Source="/Components/NumberInput.axaml" />
+    <StyleInclude Source="/Components/Slider.axaml" />
     <StyleInclude Source="/Components/ScrollBar.axaml" />
 </Styles>
