@@ -334,7 +334,8 @@ public class MenuTests
         }
     }
 
-    [Theory]
+    // The names of the keys come from the platform, which only a test of Avalonia starts.
+    [AvaloniaTheory]
     [InlineData(Key.R, KeyModifiers.Control, "Ctrl R")]
     [InlineData(Key.OemPlus, KeyModifiers.Control, "Ctrl +")]
     [InlineData(Key.F5, KeyModifiers.None, "F5")]
