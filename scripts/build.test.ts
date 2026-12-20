@@ -1,4 +1,4 @@
-import { test, before } from 'node:test';
+import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { appendFileSync, cpSync, existsSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
@@ -9,12 +9,14 @@ import { build } from './build.ts';
 
 const repo = new URL('../', import.meta.url).pathname;
 const SKIP = new Set(['node_modules', '.git', '.superpowers', 'dist', 'site', 'test-results', 'playwright-report']);
+const copies: string[] = [];
 let tmp = '';
 
 /** A copy of the repo's sources (no build output) with node_modules linked in. */
 function freshCopy(): string {
   const dir = mkdtempSync(join(tmpdir(), 'pb-ui-build-'));
-  cpSync(repo, dir, { recursive: true, filter: (src) => !SKIP.has(src.slice(repo.length).split('/')[0]) && !src.includes('/packages/ui/dist') && !/\/avalonia\/.*\/(bin|obj|Generated)$/.test(src) });
+  copies.push(dir);
+  cpSync(repo, dir, { recursive: true, filter: (src) => !SKIP.has(src.slice(repo.length).split('/')[0]) && !src.includes('/packages/ui/dist') && !/\/avalonia\/(artifacts|.*\/(bin|obj|Generated))$/.test(src) });
   for (const d of ['rules', 'components', 'assets', 'fonts']) rmSync(join(dir, 'packages/ui', d), { recursive: true, force: true });
   symlinkSync(join(repo, 'node_modules'), join(dir, 'node_modules'));
   return dir;
@@ -24,6 +26,8 @@ before(async () => {
   tmp = freshCopy();
   await build(tmp, { check: false });
 });
+
+after(() => copies.forEach((dir) => rmSync(dir, { recursive: true, force: true })));
 
 const ui = (p: string) => join(tmp, 'packages/ui', p);
 
