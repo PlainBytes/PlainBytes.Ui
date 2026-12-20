@@ -152,6 +152,16 @@ test.describe('Field', () => {
     }
   });
 
+  test('only a disabled select has the disabled chevron', async ({ page }) => {
+    const chevron = (markup: string) => page.evaluate((markup) => {
+      document.body.insertAdjacentHTML('beforeend', `<span class="pb-select">${markup}</span>`);
+      return getComputedStyle(document.body.lastElementChild!, '::after').borderRightColor;
+    }, markup);
+    const enabled = await chevron('<select class="pb-input"><option>iterate</option></select>');
+    expect(await chevron('<select class="pb-input"><option disabled selected>Choose</option><option>iterate</option></select>')).toBe(enabled);
+    expect(await chevron('<select class="pb-input" disabled><option>iterate</option></select>')).not.toBe(enabled);
+  });
+
   test('a disabled input keeps its look under the pointer', async ({ page }) => {
     const input = page.getByRole('textbox', { name: 'Repository' });
     const look = () => input.evaluate((el) => [getComputedStyle(el).borderColor, getComputedStyle(el).backgroundColor, getComputedStyle(el).opacity]);

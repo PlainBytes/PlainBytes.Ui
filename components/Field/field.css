@@ -15,7 +15,7 @@ textarea.pb-input { height: auto; min-height: var(--field-area-height); resize: 
 select.pb-input { appearance: none; padding-right: var(--control-m); }
 .pb-select { position: relative; display: block; }
 .pb-select::after { content: ""; position: absolute; right: var(--space-3); top: 50%; width: var(--chevron); height: var(--chevron); border: solid var(--ink-muted); border-width: 0 var(--icon-stroke) var(--icon-stroke) 0; transform: translateY(-70%) rotate(45deg); pointer-events: none; }
-.pb-select:has(:disabled)::after { border-color: var(--line-strong); }
+.pb-select:has(select:disabled)::after { border-color: var(--line-strong); }
 .pb-check { display: inline-flex; align-items: center; gap: var(--space-2); font-size: var(--type-app-body-size); }
 .pb-check { width: fit-content; line-height: var(--type-app-body-line-height); }
 .pb-check input { flex: none; }
