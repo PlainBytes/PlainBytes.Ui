@@ -254,25 +254,28 @@ public partial class SamplesTests
     }
 
     [AvaloniaFact]
-    public void The_gallery_shows_the_whole_focus_ring_of_a_sample()
+    public void The_gallery_shows_the_whole_focus_ring()
     {
         using var gallery = new Gallery();
         gallery.Choose("Light");
-        var button = Samples.Items(gallery.Sections.Single(section => section.Component == "AppButton").Sample)[0];
-        button.Focus(NavigationMethod.Tab);
-        // The ring joins the scene one frame after the focus change.
-        gallery.Window.CaptureRenderedFrame()?.Dispose();
-        using var frame = gallery.Window.CaptureRenderedFrame()!;
+        var sample = Samples.Items(gallery.Sections.Single(section => section.Component == "AppButton").Sample)[0];
+        foreach (var control in new[] { sample, gallery.ThemeSwitcher, gallery.Pages[0], gallery.Pages[^1] })
+        {
+            control.Focus(NavigationMethod.Tab);
+            // The ring joins the scene one frame after the focus change.
+            gallery.Window.CaptureRenderedFrame()?.Dispose();
+            using var frame = gallery.Window.CaptureRenderedFrame()!;
 
-        var area = new Rect(button.TranslatePoint(default, gallery.Window)!.Value, button.Bounds.Size);
-        Point[] sides = [new(area.Center.X, area.Top - 3), new(area.Right + 2, area.Center.Y), new(area.Center.X, area.Bottom + 2), new(area.Left - 3, area.Center.Y)];
-        Assert.All(sides, side => Assert.Equal(Resource<Color>("Indigo"), Pixel(frame, side)));
+            var area = new Rect(control.TranslatePoint(default, gallery.Window)!.Value, control.Bounds.Size);
+            Point[] sides = [new(area.Center.X, area.Top - 3), new(area.Right + 2, area.Center.Y), new(area.Center.X, area.Bottom + 2), new(area.Left - 3, area.Center.Y)];
+            Assert.All(sides, side => Assert.Equal(Resource<Color>("Indigo"), Pixel(frame, side)));
+        }
     }
 
     [AvaloniaFact]
     public void A_page_larger_than_the_window_scrolls()
     {
-        using var gallery = new Gallery(400, 200);
+        using var gallery = new Gallery(500, 400);
         var scroller = gallery.Window.FindControl<ScrollViewer>("Scroller")!;
         Assert.True(scroller.Extent.Width > scroller.Viewport.Width && scroller.Extent.Height > scroller.Viewport.Height);
         scroller.Offset = new Vector(10, 10);
