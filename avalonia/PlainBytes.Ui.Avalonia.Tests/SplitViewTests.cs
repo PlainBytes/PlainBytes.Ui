@@ -1,3 +1,5 @@
+using System.Diagnostics;
+using System.Text.RegularExpressions;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
@@ -10,7 +12,7 @@ using static PlainBytes.Ui.Tests.TestUi;
 
 namespace PlainBytes.Ui.Tests;
 
-public class SplitViewTests
+public partial class SplitViewTests
 {
     private const double Start = 280, Least = 180, LeastRest = 280, Whole = 801;
 
@@ -243,6 +245,64 @@ public class SplitViewTests
             Assert.Same(clips[1], grid.Clip);
         });
     }
+
+    /// <summary>Builds the two snippets of the README as they are, as the view of an app.</summary>
+    [Fact]
+    public async Task The_snippets_of_the_readme_compile()
+    {
+        var readme = await File.ReadAllTextAsync(Path.Combine(HardCodedValuesTests.AvaloniaFolder(), "PlainBytes.Ui.Avalonia", "README.md"), TestContext.Current.CancellationToken);
+        var section = Assert.Single(readme.Split("\n## "), part => part.StartsWith("Split views", StringComparison.Ordinal));
+        string Snippet(string language) => Assert.Single(Snippets().Matches(section), match => match.Groups[1].Value == language).Groups[2].Value;
+        var version = typeof(Control).Assembly.GetName().Version!.ToString(3);
+
+        var folder = Directory.CreateTempSubdirectory("plainbytes-ui-readme-").FullName;
+        try
+        {
+            Dictionary<string, string> files = new()
+            {
+                ["View.csproj"] = $"""
+                    <Project Sdk="Microsoft.NET.Sdk">
+                        <PropertyGroup><TargetFramework>net10.0</TargetFramework><ImplicitUsings>enable</ImplicitUsings></PropertyGroup>
+                        <ItemGroup><PackageReference Include="Avalonia" Version="{version}" /></ItemGroup>
+                    </Project>
+                    """,
+                ["View.axaml"] = $"""
+                    <UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" x:Class="App.View">
+                    {Snippet("xml")}
+                    </UserControl>
+                    """,
+                ["View.axaml.cs"] = $$"""
+                    using Avalonia.Controls;
+                    namespace App;
+                    public record Settings(double SideWidth);
+                    public partial class View : UserControl
+                    {
+                        public View(Settings settings)
+                        {
+                            InitializeComponent();
+                            {{Snippet("csharp")}}
+                        }
+                    }
+                    """,
+            };
+            foreach (var (name, text) in files) await File.WriteAllTextAsync(Path.Combine(folder, name), text, TestContext.Current.CancellationToken);
+
+            var start = new ProcessStartInfo("dotnet", ["build", folder, "-nodeReuse:false"]) { RedirectStandardOutput = true };
+            // What the dotnet test around this sets would point the inner one at the wrong MSBuild.
+            foreach (var name in start.Environment.Keys.Where(name => name.StartsWith("MSBUILD", StringComparison.OrdinalIgnoreCase)).ToList()) start.Environment.Remove(name);
+            using var build = Process.Start(start)!;
+            var output = await build.StandardOutput.ReadToEndAsync(TestContext.Current.CancellationToken);
+            await build.WaitForExitAsync(TestContext.Current.CancellationToken);
+            Assert.True(build.ExitCode == 0, output);
+        }
+        finally
+        {
+            Directory.Delete(folder, recursive: true);
+        }
+    }
+
+    [GeneratedRegex(@"```(\w+)\n(.*?)```", RegexOptions.Singleline)]
+    private static partial Regex Snippets();
 
     private static void InWindow(Control content, Action<Window> check)
     {

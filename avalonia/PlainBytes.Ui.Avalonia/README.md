@@ -207,9 +207,9 @@ Two panes side by side or stacked, with a divider that can be dragged. `split` m
 
 ```xml
 <Border Classes="split">
-    <Grid>
+    <Grid x:Name="Panes">
         <Grid.ColumnDefinitions>
-            <ColumnDefinition x:Name="SideColumn" Width="280" MinWidth="180" />
+            <ColumnDefinition Width="280" MinWidth="180" />
             <ColumnDefinition Width="Auto" />
             <ColumnDefinition Width="*" MinWidth="280" />
         </Grid.ColumnDefinitions>
@@ -229,10 +229,10 @@ Two panes side by side or stacked, with a divider that can be dragged. `split` m
 - The divider is the look of every `GridSplitter`, also without the frame: a 1px line with a grip, in a 9px grab area that takes 1px of the layout. Its `Background` is the colour of the line.
 - For stacked panes, use rows and set `ResizeDirection="Rows"` on the splitter. It needs that to be drawn across.
 - The arrow keys move the divider 16px, and with Shift 64px. Home and End move it to the limits, which are the `MinWidth` and `MaxWidth` of the columns. Enter and a double click put it back where it started.
-- To remember the width, store `SideColumn.Width` and set it in the `Loaded` event of the view. Enter goes back to the size that the divider had first, so a width from the XAML or the constructor would become that size:
+- To remember the width, store `Panes.ColumnDefinitions[0].Width` and set it in the `Loaded` event of the view. Enter goes back to the size that the divider had first, so a width from the XAML or the constructor would become that size:
 
 ```csharp
-Loaded += (_, _) => SideColumn.Width = new GridLength(settings.SideWidth);
+Loaded += (_, _) => Panes.ColumnDefinitions[0].Width = new GridLength(settings.SideWidth);
 ```
 
 Showing one pane at a time in a narrow window is up to the app.
