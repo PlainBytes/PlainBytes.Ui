@@ -29,7 +29,7 @@ Light and dark follow the app's theme variant, which follows the system unless y
 - The design tokens, as resources.
 - Archivo in weights 400, 500, 600 and 700, and JetBrains Mono in 400 and 500, as `FontSans` and `FontMono`. Both fonts are in the package.
 - The Fluent accent, corner radii and focus ring.
-- The look of buttons, icon buttons, fields, text inputs, selects, checkboxes, switches, radio buttons, number inputs, sliders, tabs, tooltips, menus, flyouts, dialogs, progress bars, scroll bars, expanders and trees, the parts of an app's layout, and classes for spinners, statuses, tags, versions, message bars, empty states, the steps of a run, install lines and terminal output, all below. Other controls keep their Fluent look, with the accent, radii and font above.
+- The look of buttons, icon buttons, fields, text inputs, selects, checkboxes, switches, radio buttons, number inputs, sliders, tabs, tooltips, menus, flyouts, dialogs, progress bars, scroll bars, expanders, trees and lists, the parts of an app's layout, and classes for spinners, statuses, tags, versions, message bars, empty states, the steps of a run, install lines and terminal output, all below. Other controls keep their Fluent look, with the accent, radii and font above.
 
 ## Buttons
 
@@ -737,6 +737,29 @@ Every `TreeView` has the rows of a file tree, without a class. For an icon, a na
 - The tree doesn't scroll sideways. Set `ScrollViewer.HorizontalScrollBarVisibility="Auto"` on it if yours has to. Names are then never cut.
 - Up, Down, Home and End go through the rows that are open. Shutting a folder round the selected row selects the folder, so Tab can still get past the tree.
 - A shut folder builds no rows, and an open one builds all of its rows at once. With thousands of files in one folder, load them in parts or use a list. To load a folder when it opens, give it one placeholder row and replace that when `IsExpanded` turns true.
+
+## Lists
+
+Every `ListBox` is a plain list without a box, and needs no class. Its rows are at least 32px high. A string is enough for a row, and the `row` grid of a [file tree](#file-trees) works here too:
+
+```xml
+<ListBox ItemsSource="{Binding Artifacts}" AutomationProperties.Name="Artifacts">
+    <ListBox.ItemTemplate>
+        <DataTemplate>
+            <Grid Classes="row" ColumnDefinitions="Auto,*,Auto">
+                <PathIcon Data="{Binding Icon}" />
+                <TextBlock Classes="file" Text="{Binding Name}" />
+                <TextBlock Classes="facts" Text="{Binding Size}" />
+            </Grid>
+        </DataTemplate>
+    </ListBox.ItemTemplate>
+</ListBox>
+```
+
+- Selecting is Avalonia's own. `SelectionMode="Multiple"` selects more than one row with Shift, Ctrl and Ctrl+A.
+- It builds only the rows in view, so a list can have many thousands.
+- There are no lines between the rows. For those, give the rows a `BorderBrush`, a `BorderThickness` and a `CornerRadius` of 0 in a style.
+- The suggestions of an `AutoCompleteBox` have these rows too. The date and time pickers keep theirs.
 
 ## Progress bars
 

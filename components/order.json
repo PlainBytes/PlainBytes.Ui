@@ -27,6 +27,7 @@
   "Dialog",
   "Menu",
   "DataTable",
+  "List",
   "EmptyState",
   "CodeView",
   "DiffView",

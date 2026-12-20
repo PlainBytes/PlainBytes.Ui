@@ -34,6 +34,7 @@
     "items": ".pb-iconbtn, .pb-tip"
   },
   "InstallLine": { "status": "matched", "items": ".pb-code" },
+  "List": { "status": "matched", "items": ".pb-list__row" },
   "Menu": { "status": "matched", "items": ".pb-menu, .pb-menu__item" },
   "MessageBar": { "status": "matched", "items": ".pb-msg" },
   "NumberInput": { "status": "matched", "items": ".pb-field" },

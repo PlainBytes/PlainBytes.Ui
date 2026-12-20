@@ -43,4 +43,5 @@
     <StyleInclude Source="/Components/Terminal.axaml" />
     <StyleInclude Source="/Components/Expander.axaml" />
     <StyleInclude Source="/Components/FileTree.axaml" />
+    <StyleInclude Source="/Components/List.axaml" />
 </Styles>
