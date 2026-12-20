@@ -1,0 +1,31 @@
+<StackPanel xmlns="https://github.com/avaloniaui"
+            xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <StackPanel.Styles>
+        <Style Selector="RadioButton">
+            <Setter Property="Width" Value="120" />
+            <Setter Property="Height" Value="24" />
+            <Setter Property="HorizontalAlignment" Value="Left" />
+            <Setter Property="FocusAdorner" Value="{x:Null}" />
+            <Setter Property="Template">
+                <ControlTemplate TargetType="RadioButton">
+                    <Panel Background="Transparent">
+                        <Border x:Name="Square" Width="16" Height="16" HorizontalAlignment="Left" VerticalAlignment="Top"
+                                CornerRadius="4" BorderThickness="1" BorderBrush="{DynamicResource LineStrongBrush}" Background="{DynamicResource SurfaceBrush}" />
+                    </Panel>
+                </ControlTemplate>
+            </Setter>
+        </Style>
+        <Style Selector="RadioButton:checked /template/ Border#Square">
+            <Setter Property="Background" Value="{DynamicResource IndigoBrush}" />
+        </Style>
+        <Style Selector="RadioButton:focus-visible /template/ Border#Square">
+            <Setter Property="BorderBrush" Value="{DynamicResource IndigoBrush}" />
+        </Style>
+    </StackPanel.Styles>
+    <RadioButton x:Name="Keep" GroupName="after" IsTabStop="False" />
+    <RadioButton x:Name="Merge" GroupName="after" IsChecked="True" />
+    <RadioButton x:Name="Open" GroupName="after" IsTabStop="False" />
+    <RadioButton x:Name="Same" GroupName="reviewer" IsEnabled="False" />
+    <RadioButton x:Name="Second" GroupName="reviewer" />
+    <RadioButton x:Name="Third" GroupName="reviewer" IsTabStop="False" />
+</StackPanel>

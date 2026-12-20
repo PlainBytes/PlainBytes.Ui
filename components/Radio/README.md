@@ -23,6 +23,7 @@ A short list of options where exactly one is chosen. A 16px square box with `rad
 - Tab goes to the chosen option, and from there out of the group.
 - The arrow keys move to the next or previous option and choose it.
 - Space chooses the focused option when none is chosen yet.
+- Another control between the options, such as a text input, keeps its own stop.
 
 Consumer provides: the legend, the options with the same `name`, and which one is chosen.
 Don't: use a radio for a single yes or no (that is a checkbox), use it for a long list (that is a select), or leave a group without a legend.

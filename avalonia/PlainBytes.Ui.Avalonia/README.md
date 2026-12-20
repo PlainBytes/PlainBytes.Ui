@@ -29,7 +29,7 @@ Light and dark follow the app's theme variant, which follows the system unless y
 - The design tokens, as resources.
 - Archivo in weights 400, 500, 600 and 700, and JetBrains Mono in 400 and 500, as `FontSans` and `FontMono`. Both fonts are in the package.
 - The Fluent accent, corner radii and focus ring.
-- The look of buttons, icon buttons, fields, text inputs, selects, checkboxes, switches and scroll bars. Other controls keep their Fluent look, with the accent, radii and font above.
+- The look of buttons, icon buttons, fields, text inputs, selects, checkboxes, switches, radio buttons and scroll bars. Other controls keep their Fluent look, with the accent, radii and font above.
 
 ## Buttons
 
@@ -159,6 +159,23 @@ The label stands to the right of the box or the track:
 ```
 
 With `IsThreeState`, a checkbox without a value shows a bar, for some of several items. A switch shows no "On" and "Off" unless you set `OnContent` and `OffContent`.
+
+## Radio buttons
+
+`radios` on a `StackPanel` makes a group. The label names it:
+
+```xml
+<StackPanel Classes="radios">
+    <Label>After the run</Label>
+    <RadioButton IsChecked="{Binding KeepWorktree}">Keep the worktree</RadioButton>
+    <RadioButton IsChecked="{Binding MergeIntoMain}">Merge into main</RadioButton>
+    <TextBlock Classes="error" Text="{Binding AfterRunError}" />
+</StackPanel>
+```
+
+Tab stops once, at the chosen option or else the first. The arrow keys choose the next or previous option and pass one that is disabled. Another control between the options, such as a `TextBox`, keeps its own stop. Set `GroupName` when the options are in more than one panel.
+
+An error text turns the edge of every option red. Avalonia has no data validation for `IsChecked`, so use the `TextBlock` with the class `error`. A `hint` works here too.
 
 ## Scroll bars
 

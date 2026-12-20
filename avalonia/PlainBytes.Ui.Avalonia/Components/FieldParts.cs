@@ -13,7 +13,8 @@ namespace PlainBytes.Ui;
 /// <summary>
 /// Connects the parts of a field, for the field class on a StackPanel. The label names the control and passes its
 /// clicks and access key to it, and the hint or the error is its help text. An error marks the panel and the control
-/// with :error. What the app sets on the control itself wins.
+/// with :error. What the app sets on the control itself wins. With the radios class, the panel itself is the control:
+/// the label names the group.
 /// </summary>
 internal static class FieldParts
 {
@@ -92,7 +93,7 @@ internal static class FieldParts
         ((IPseudoClasses)control.Classes).Set(":error", isError);
         if (label is not null)
         {
-            if (label.Target is null || label.Target == before) label.SetCurrentValue(Label.TargetProperty, control);
+            if (control != panel && (label.Target is null || label.Target == before)) label.SetCurrentValue(Label.TargetProperty, control);
             if (AutomationProperties.GetLabeledBy(control) is null) control.SetCurrentValue(AutomationProperties.LabeledByProperty, label);
         }
 
@@ -103,9 +104,10 @@ internal static class FieldParts
         control.SetCurrentValue(AutomationProperties.HelpTextProperty, help);
     }
 
-    /// <summary>The first control that takes focus, also in a panel beside a button. A button only when there is nothing else.</summary>
+    /// <summary>The group of radio buttons, or the first control that takes focus, also in a panel beside a button. A button only when there is nothing else.</summary>
     private static Control? ControlOf(StackPanel panel)
     {
+        if (panel.Classes.Contains("radios")) return panel;
         var controls = Controls(panel).ToList();
         return controls.Find(control => control is not Button) ?? controls.FirstOrDefault();
 

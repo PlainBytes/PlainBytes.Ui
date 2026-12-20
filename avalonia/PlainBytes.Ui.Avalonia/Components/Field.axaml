@@ -236,7 +236,7 @@
         <Setter Property="Spacing" Value="{DynamicResource Space1}" />
         <Setter Property="pb:FieldParts.IsWired" Value="True" />
     </Style>
-    <Style Selector="StackPanel.field > Label">
+    <Style Selector="StackPanel.field > Label, StackPanel.radios > Label">
         <Setter Property="Padding" Value="0" />
         <Setter Property="Foreground" Value="{DynamicResource InkBrush}" />
         <Setter Property="FontFamily" Value="{DynamicResource TypeAppLabelFamily}" />
@@ -266,7 +266,7 @@
             </Setter.Value>
         </Setter>
     </Style>
-    <Style Selector="StackPanel.field:error > TextBlock.hint">
+    <Style Selector="StackPanel.field:error > TextBlock.hint, StackPanel.radios:error > TextBlock.hint">
         <Setter Property="IsVisible" Value="False" />
     </Style>
     <Style Selector="TextBlock.mono">

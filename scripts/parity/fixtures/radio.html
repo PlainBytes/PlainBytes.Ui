@@ -1,0 +1,19 @@
+<!doctype html>
+<!-- Tab stops at one option of a radio group: the chosen one, or else the first that isn't off. -->
+<html><head><meta charset="utf-8"><title>Radio</title>
+<style>
+.fx-option { display: block; width: 120px; height: 24px; }
+.fx-option input { appearance: none; display: block; box-sizing: border-box; width: 16px; height: 16px; margin: 0; border: 1px solid var(--line-strong); border-radius: 4px; background: var(--surface); }
+.fx-option input:checked { background: var(--indigo); }
+.fx-option input:focus-visible { outline: none; border-color: var(--indigo); }
+</style></head>
+<body class="pb pb-app" style="margin:0;padding:24px">
+<form>
+  <label class="fx-option fx-item"><input type="radio" name="after"></label>
+  <label class="fx-option fx-item"><input type="radio" name="after" checked></label>
+  <label class="fx-option fx-item"><input type="radio" name="after"></label>
+</form>
+<label class="fx-option fx-item"><input type="radio" name="after" disabled></label>
+<label class="fx-option fx-item"><input type="radio" name="after"></label>
+<label class="fx-option fx-item"><input type="radio" name="after"></label>
+</body></html>

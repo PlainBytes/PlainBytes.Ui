@@ -30,5 +30,7 @@
   { "name": "two menus", "files": "menu", "expect": [] },
   { "name": "a hovered menu row", "files": "menu", "css": ".fx-menu .fx-row:enabled:hover { background: var(--magenta) }", "expect": ["box fill"] },
   { "name": "a focused menu row", "files": "menu", "css": ".fx-menu .fx-row:focus-visible { background: var(--magenta) }", "expect": ["box fill"] },
-  { "name": "a menu without rows on one side", "files": "menu", "html": "<script>for (const row of document.querySelectorAll('.fx-row')) row.removeAttribute('role');</script>", "expect": ["number of keyboard stops", "number of menu rows"] }
+  { "name": "a menu without rows on one side", "files": "menu", "html": "<script>for (const row of document.querySelectorAll('.fx-row')) row.removeAttribute('role');</script>", "expect": ["number of keyboard stops", "number of menu rows"] },
+  { "name": "radio groups with one stop", "files": "radio", "expect": [] },
+  { "name": "a radio group that stops at every option", "files": "radio", "html": "<script>for (const option of document.querySelectorAll('input')) option.name = '';</script>", "expect": ["number of keyboard stops"] }
 ]
