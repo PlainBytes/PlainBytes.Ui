@@ -43,6 +43,7 @@ export function compare(where: Where, web: Measurement, avalonia: Measurement): 
     const other = avalonia.items[i];
     if (item.enabled !== other.enabled) add(i, 'enabled', item.enabled ? 'yes' : 'no', other.enabled ? 'yes' : 'no');
     if (item.stops !== other.stops) add(i, 'number of keyboard stops', String(item.stops), String(other.stops));
+    if (item.rows !== other.rows) add(i, 'number of menu rows', String(item.rows), String(other.rows));
   });
   // Only names the web gives itself. Elsewhere the text is the name, and that is compared as text.
   for (const [item, labels, others] of [[null, web.labels, avalonia.labels] as const, ...web.items.map((item, i) => [i, item.labels, avalonia.items[i].labels] as const)]) {
@@ -51,16 +52,18 @@ export function compare(where: Where, web: Measurement, avalonia: Measurement): 
   // A part in another place has nothing to be measured from.
   if (differences.some((d) => d.property === 'place')) return [...problems, ...differences];
   const parents = web.items.map((item) => item.parent);
-  const atRest = new Set<string>();
+  /** What is said about the sample at rest, and about each item when the pointer is on it, also when a stop in it is what takes the pointer. */
+  const said = new Set<string>();
   for (const shot of web.shots) {
-    // A state that one side lacks is an item that can't take focus or isn't enabled there, which is reported above.
+    // A state that one side lacks is a stop or row that isn't there, which is reported above.
     const other = avalonia.shots.find((s) => s.item === shot.item && s.state === shot.state);
     if (!other) continue;
     for (const d of new ShotComparison(where, nameOf, parents, shot, other).differences()) {
-      const key = [d.item, d.property, d.web, d.avalonia].join('\n');
-      if (shot.item === null) atRest.add(key);
+      const keyIn = (state: string) => [state, d.item, d.property, d.web, d.avalonia].join('\n');
+      const isHover = shot.state.startsWith('hover');
       // Said once, not again for every state.
-      else if (atRest.has(key)) continue;
+      if (shot.item !== null && (said.has(keyIn('at rest')) || (isHover && said.has(keyIn('hover'))))) continue;
+      if (shot.item === null || isHover) said.add(keyIn(shot.item === null ? 'at rest' : 'hover'));
       differences.push(d);
     }
   }
@@ -262,8 +265,16 @@ type Placed<T extends Thing = Thing> = T & { order?: number; hidden?: boolean };
 
 /** Marks what an opaque box that is painted later covers completely. */
 function findHidden(things: Placed[], painted: Thing[]): Placed[] {
-  const covers = painted.flatMap((t, order) => (t.kind === 'box' && t.fill?.[3] === 1 && !t.cut ? [{ box: withRoundCorners(t), order }] : []));
-  return things.map((t) => ({ ...t, hidden: covers.some(({ box, order }) => order > t.order! && isCovered(extent(t), box)) }));
+  const covers = painted.flatMap((t, order) => (t.kind === 'box' && t.fill?.[3] === 1 ? [{ box: withRoundCorners(t), seen: inSight(t), order }] : []));
+  return things.map((t) => ({ ...t, hidden: covers.some(({ box, seen, order }) => order > t.order! && inside(inSight(t), seen) && isCovered(inSight(t), box)) }));
+}
+
+/** The part of a thing that isn't clipped. */
+function inSight(t: Thing): Rect {
+  const r = extent(t);
+  if (!t.clip) return r;
+  const [x, y] = [Math.max(r.x, t.clip.x), Math.max(r.y, t.clip.y)];
+  return { x, y, w: Math.max(0, Math.min(r.x + r.w, t.clip.x + t.clip.w) - x), h: Math.max(0, Math.min(r.y + r.h, t.clip.y + t.clip.h) - y) };
 }
 
 /** Whether a rectangle is inside a box, its round corners included. */

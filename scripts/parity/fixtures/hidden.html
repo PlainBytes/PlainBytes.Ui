@@ -9,11 +9,14 @@
 .fx-covered { position: relative; width: 40px; height: 24px; }
 .fx-covered span { position: absolute; inset: 4px; background: var(--magenta); }
 .fx-covered::after { content: ""; position: absolute; inset: 0; background: var(--surface-selected); }
+.fx-window { overflow: hidden; width: 100px; height: 32px; }
+.fx-wide { width: 160px; height: 32px; padding: 0 12px; background: var(--surface-selected); font: 400 14px/32px var(--font-sans); }
 </style></head>
 <body class="pb pb-app" style="margin:0;padding:24px">
 <div class="fx">
   <span class="fx-radio fx-item"><span class="fx-mark"></span></span>
   <div class="fx-label fx-item">Label</div>
   <div class="fx-covered fx-item"><span></span></div>
+  <div class="fx-window fx-item"><div class="fx-wide">Cut</div></div>
 </div>
 </body></html>

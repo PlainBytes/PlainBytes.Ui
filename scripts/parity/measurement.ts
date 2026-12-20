@@ -18,6 +18,8 @@ type Common = Rect & {
   source: string;
   /** Whether something around it clips part of it. */
   cut: boolean;
+  /** What everything around it leaves in sight. Missing when nothing clips. */
+  clip?: Rect | null;
 };
 
 /** A filled or outlined rectangle. Edges and corners go clockwise, edges from the top and corners from the top left. */
@@ -49,8 +51,10 @@ export type Item = {
   name: string;
   parent: number | null;
   enabled: boolean;
-  /** How many things in it the keyboard stops at, itself included. */
+  /** How many things in it the keyboard stops at, itself included, but not the rows of a menu. */
   stops: number;
+  /** How many rows of a menu it holds, itself included. The sides stop at those in another way: the arrow keys move in a menu on Avalonia. */
+  rows: number;
   /** The accessible names set on it and in it. */
   labels: string[];
 };

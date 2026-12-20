@@ -17,7 +17,7 @@ const text = (words: string, x: number, w: number, baseline: number, more: Parti
   ({ kind: 'text', item: 0, source: 'text', cut: false, text: words, x, w, y: baseline - 11, h: 15, baseline, colour: INK, size: 13, weight: 600, family: 'Archivo', italic: false, underline: false, block: 1, ...more });
 const icon = (x: number, y: number, size: number, colours: Rgba[] = [INK]): Icon => ({ kind: 'icon', item: 0, source: 'icon', cut: false, x, y, w: size, h: size, colours });
 
-const item = (name: string, more: Partial<Item> = {}): Item => ({ name, parent: null, enabled: true, stops: 0, labels: [], ...more });
+const item = (name: string, more: Partial<Item> = {}): Item => ({ name, parent: null, enabled: true, stops: 0, rows: 0, labels: [], ...more });
 
 /** A page with one item of 100 by 32 at 24, 24. */
 const page = (things: Thing[], frame = { x: 24, y: 24, w: 100, h: 32 }): Measurement =>
@@ -185,6 +185,18 @@ test('a part that a later opaque box covers is found', () => {
   assert.deepEqual(found(page([glass, mark]), page([mark, glass])), []);
   const wide = box(10, 28, 60, 8, { fill: INK });
   assert.deepEqual(found(page([cover, wide]), page([wide, cover])), []);
+});
+
+test('a box that is cut off covers with the part in sight', () => {
+  const clip = { x: 0, y: 0, w: 40, h: 100 };
+  const [mark, cover] = [box(28, 28, 8, 8, { fill: INK }), box(24, 24, 60, 16, { fill: INDIGO, cut: true, clip })];
+  assert.deepEqual(found(page([cover, mark]), page([mark, cover])), ['box 2 hidden behind another part: no / yes']);
+  // Past the clip nothing is covered.
+  const beside = box(50, 28, 8, 8, { fill: INK });
+  assert.deepEqual(found(page([cover, beside]), page([beside, cover])), []);
+  // What sticks out of the same clip is covered as far as it shows.
+  const under = box(28, 28, 80, 8, { fill: INK, cut: true, clip });
+  assert.deepEqual(found(page([cover, under]), page([under, cover])), ['box 2 hidden behind another part: no / yes']);
 });
 
 test('a corner that shows beside a round box is not hidden', () => {

@@ -41,9 +41,10 @@ export async function measureWeb(browser: Browser, root: string, page: Page, the
     const { items, labels } = await markItems(tab, page.items);
     const reader = new Reader(tab, await tab.context().newCDPSession(tab), page.items);
     const shots = [await reader.shot(null, 'at rest')];
+    for (const i of items.keys()) shots.push(await reader.hover(i, `[data-parity-item="${i}"]`, 'hover'));
+    await reader.rest();
     for (const [i, item] of items.entries()) {
-      if (!item.enabled) shots.push(await reader.hover(i, `[data-parity-item="${i}"]`, 'hover'));
-      for (let stop = 0; stop < item.stops; stop++) shots.push(...(await reader.use(i, stop)));
+      for (let part = 0; part < item.stops + item.rows; part++) shots.push(...(await reader.use(i, part)));
     }
     return { items, shots, labels, problems: [...reader.problems] };
   } finally {
@@ -51,7 +52,7 @@ export async function measureWeb(browser: Browser, root: string, page: Page, the
   }
 }
 
-/** Numbers the items and what the keyboard stops at in them, so a snapshot can tell them apart. Leaves out items that aren't shown. */
+/** Numbers the items, and what is used in them: the keyboard stops and the rows of menus. So a snapshot can tell them apart. Leaves out items that aren't shown. */
 function markItems(tab: BrowserPage, selector: string): Promise<{ items: Item[]; labels: string[] }> {
   return tab.evaluate((selector) => {
     const all = [...document.querySelectorAll<HTMLElement>(selector)].filter((e) => e.checkVisibility({ visibilityProperty: true }));
@@ -61,16 +62,21 @@ function markItems(tab: BrowserPage, selector: string): Promise<{ items: Item[];
     const inItem = (item: HTMLElement | null) => shown.filter((e) => e.closest('[data-parity-item]') === item);
     const labelsIn = (item: HTMLElement | null) => inItem(item).flatMap((e) => e.getAttribute('aria-label') || []);
     const items = all.map((e, i) => {
-      const stops = inItem(e).filter((s) => s.tabIndex >= 0 && !isOff(s));
-      stops.forEach((s, k) => s.setAttribute('data-parity-stop', `${i} ${k}`));
-      const enabled = !isOff(e) && (stops.length > 0 || !inItem(e).some(isOff));
+      const isRow = (s: Element) => s.matches('[role="menuitem"], [role="menuitemcheckbox"], [role="menuitemradio"]');
+      const used = inItem(e).filter((s) => (s.tabIndex >= 0 || isRow(s)) && !isOff(s));
+      used.forEach((s, k) => s.setAttribute('data-parity-use', `${i} ${k}`));
+      const rows = used.filter(isRow).length;
+      const enabled = !isOff(e) && (used.length > 0 || !inItem(e).some(isOff));
       const parent = e.parentElement?.closest('[data-parity-item]');
       const words = (e.getAttribute('aria-label') ?? e.innerText ?? '').replace(/\s+/g, ' ').trim();
-      return { name: `${e.classList[0] ?? e.localName}${words ? ` "${words.slice(0, 40)}"` : ''}`, parent: parent ? Number(parent.getAttribute('data-parity-item')) : null, enabled, stops: stops.length, labels: labelsIn(e) };
+      return { name: `${e.classList[0] ?? e.localName}${words ? ` "${words.slice(0, 40)}"` : ''}`, parent: parent ? Number(parent.getAttribute('data-parity-item')) : null, enabled, stops: used.length - rows, rows, labels: labelsIn(e) };
     });
     return { items, labels: labelsIn(null) };
   }, selector);
 }
+
+/** What every thing that one element paints has in common. */
+type Common = Pick<Thing, 'item' | 'source' | 'clip'>;
 
 type Field = { lines: (Rect & { text: string; baseline: number })[]; colour: string };
 
@@ -143,11 +149,13 @@ function readFields(): Field[] {
 }
 
 /**
- * The part of each svg that is drawn, in steps of a quarter pixel, or null when it can't be read. Runs in the page. The
+ * The part of each svg that is drawn, in steps of a quarter pixel. It is null when it can't be read, and has no size when
+ * nothing is drawn. Runs in the page. The
  * browser's own boxes leave out the stroke or count sharp corners that aren't there, so this asks for points.
  */
 function readInks(): (Rect | null)[] {
   const STEP = 0.25;
+  const isPaint = (colour: string, opacity: string) => colour !== 'none' && Number(opacity) > 0 && !/^rgba\(.*, 0\)$/.test(colour);
   return [...document.querySelectorAll<SVGSVGElement>('svg')].map((svg, i) => {
     svg.setAttribute('data-parity-svg', String(i));
     const parts = [...svg.querySelectorAll<SVGElement>('*')].filter((e) => !/^(g|title|desc)$/.test(e.localName));
@@ -155,7 +163,7 @@ function readInks(): (Rect | null)[] {
     const shapes = parts.flatMap((shape) => {
       const style = getComputedStyle(shape);
       const matrix = shape.getScreenCTM();
-      return matrix && style.display !== 'none' && style.visibility !== 'hidden' ? [{ shape, toShape: matrix.inverse(), fill: style.fill !== 'none', stroke: style.stroke !== 'none' }] : [];
+      return matrix && style.display !== 'none' && style.visibility !== 'hidden' ? [{ shape, toShape: matrix.inverse(), fill: isPaint(style.fill, style.fillOpacity), stroke: isPaint(style.stroke, style.strokeOpacity) }] : [];
     });
     const box = svg.getBoundingClientRect();
     const isDrawn = (x: number, y: number) => shapes.some(({ shape, toShape, fill, stroke }) => {
@@ -165,7 +173,7 @@ function readInks(): (Rect | null)[] {
     const [columns, rows] = [Math.round(box.width / STEP), Math.round(box.height / STEP)];
     const range = (n: number) => Array.from({ length: n + 1 }, (_, k) => k);
     const top = range(rows).find((y) => range(columns).some((x) => isDrawn(x, y)));
-    if (top === undefined) return null;
+    if (top === undefined) return { x: box.x, y: box.y, w: 0, h: 0 };
     const bottom = range(rows).findLast((y) => range(columns).some((x) => isDrawn(x, y)))!;
     const between = range(rows).slice(top, bottom + 1);
     const left = range(columns).find((x) => between.some((y) => isDrawn(x, y)))!;
@@ -201,25 +209,35 @@ class Reader {
     this.selector = selector;
   }
 
-  async hover(item: number, selector: string, state: string): Promise<Shot> {
+  /** Puts the pointer on the middle of something. False when something else is there. */
+  private async point(selector: string): Promise<boolean> {
     const box = (await this.tab.locator(selector).boundingBox())!;
     await this.tab.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
-    if (!(await this.tab.locator(selector).evaluate((e) => e.matches(':hover')))) this.problems.add(`the pointer can't reach ${selector}`);
+    return this.tab.locator(selector).evaluate((e) => e.matches(':hover'));
+  }
+
+  async hover(item: number, selector: string, state: string): Promise<Shot> {
+    await this.point(selector);
     return this.shot(item, state);
   }
 
-  /** The states of one thing the keyboard stops at, with real pointer and focus input. */
-  async use(item: number, stop: number): Promise<Shot[]> {
-    const selector = `[data-parity-stop="${item} ${stop}"]`;
-    const number = stop ? ` ${stop + 1}` : '';
-    const hover = await this.hover(item, selector, `hover${number}`);
+  /** The states of one keyboard stop or row of a menu, with real pointer and focus input. */
+  async use(item: number, part: number): Promise<Shot[]> {
+    const selector = `[data-parity-use="${item} ${part}"]`;
+    const number = part ? ` ${part + 1}` : '';
+    if (!(await this.point(selector))) this.problems.add(`the pointer can't reach ${selector}`);
+    const hover = await this.shot(item, `hover on part ${part + 1}`);
     await this.rest();
     // The same as arriving with the Tab key, which would stop at everything before it.
-    await this.tab.locator(selector).evaluate((e: HTMLElement) => e.focus({ focusVisible: true } as FocusOptions));
+    const takesFocus = await this.tab.locator(selector).evaluate((e: HTMLElement) => {
+      e.focus({ focusVisible: true } as FocusOptions);
+      return document.activeElement === e;
+    });
+    if (!takesFocus) this.problems.add(`${selector} doesn't take the focus`);
     const focused = await this.shot(item, `focused${number}`);
     await this.tab.evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
 
-    await this.hover(item, selector, `hover${number}`);
+    await this.point(selector);
     // Pressing a select opens a list that the browser draws, and pressing a slider moves it, so they are pressed without the pointer's own action.
     await this.tab.locator(selector).evaluate((e) => e.matches('select, input[type=range]') && e.addEventListener('mousedown', (event) => event.preventDefault(), { once: true }));
     await this.tab.mouse.down();
@@ -233,7 +251,7 @@ class Reader {
     return [hover, focused, pressed];
   }
 
-  private async rest(): Promise<void> {
+  async rest(): Promise<void> {
     const { width, height } = this.tab.viewportSize()!;
     await this.tab.mouse.move(width - 1, height - 1);
   }
@@ -388,7 +406,7 @@ class Reader {
       const clips = parents.filter((m) => tag(m) !== 'html' && tag(m) !== 'body' && styles.get(m) && styles.get(m)!['overflow-x'] !== 'visible').map((m) => bounds.get(m)!);
       const owner = chain.find((m) => nodes.nodeType[m] === 1 && !pseudo.has(m))!;
       const source = sourceOf(owner) + (pseudo.has(n) ? `::${pseudo.get(n)}` : '');
-      const common = { item, source };
+      const common = { item, source, clip: clipOf(clips) };
       const isCut = (r: Rect) => isClipped(r, clips);
 
       if (layout.text[i] >= 0) {
@@ -407,7 +425,9 @@ class Reader {
           const o = opacity * chainOpacity(m, n, nodes.parentIndex, styles);
           return tag(m) === 'g' ? [] : [s.fill, s.stroke].filter((c) => c !== 'none').map((c) => this.colour(c, o));
         });
-        things.push({ kind: 'icon', ...common, ...rect, cut: isCut(rect), colours: distinct(colours), ink: inks[Number(attribute(n, 'data-parity-svg') ?? -1)] ?? undefined });
+        const ink = inks[Number(attribute(n, 'data-parity-svg') ?? -1)] ?? undefined;
+        if (ink && !ink.w && !ink.h) this.problems.add(`${source} draws nothing`);
+        things.push({ kind: 'icon', ...common, ...rect, cut: isCut(rect), colours: distinct(colours), ink });
         return;
       }
       if (/^(img|canvas|video)$/.test(tag(n))) {
@@ -421,8 +441,8 @@ class Reader {
       if (!hasBox) return;
       const within = style['overflow-x'] === 'visible' ? clips : [...clips, rect];
       for (const part of built.get(attribute(n, 'data-parity-built') ?? '') ?? []) {
-        const at = { item, source: source + part.source };
         const partClips = [...within, ...part.clips];
+        const at = { item, source: source + part.source, clip: clipOf(partClips) };
         const visible = clip(part.rect, partClips);
         if (!visible.w || !visible.h) continue;
         if (part.style.appearance !== 'none') this.problems.add(`${at.source} is drawn by the browser, so it can't be measured. Set appearance to none and style it`);
@@ -433,7 +453,7 @@ class Reader {
       for (const [k, line] of (field?.lines ?? []).entries()) {
         const shownLine = clip({ x: line.x, y: line.y, w: line.w, h: line.h }, [...clips, rect]);
         things.push({
-          kind: 'text', ...common, ...line, x: shownLine.x, w: shownLine.w, cut: line.w - shownLine.w > 0.5, block: n * 1000 + k, underline: false,
+          kind: 'text', ...common, clip: clipOf([...clips, rect]), ...line, x: shownLine.x, w: shownLine.w, cut: line.w - shownLine.w > 0.5, block: n * 1000 + k, underline: false,
           ...fontParts(style), colour: this.colour(field.colour, opacity),
         });
       }
@@ -452,7 +472,7 @@ class Reader {
   }
 
   /** Adds what one element paints itself: a box, or an icon when it has another shape. False when it has no shape to draw in. */
-  private paint(things: Thing[], common: { item: number | null; source: string }, style: Styles, rect: Rect, opacity: number, clips: Rect[]): boolean {
+  private paint(things: Thing[], common: Common, style: Styles, rect: Rect, opacity: number, clips: Rect[]): boolean {
     const isCut = (r: Rect) => isClipped(r, clips);
     if (style.filter !== 'none') this.problems.add(`${common.source} has a filter, which can't be measured`);
     if (style['mask-image'] !== 'none') this.problems.add(`${common.source} has a mask, which can't be measured`);
@@ -479,7 +499,7 @@ class Reader {
   }
 
   /** A gradient of one colour is how the CSS fills part of a box. Any other counts as an icon with the colours in it. */
-  private gradients(style: Styles, rect: Rect, opacity: number, common: { item: number | null; source: string }, clips: Rect[]): Thing[] {
+  private gradients(style: Styles, rect: Rect, opacity: number, common: Common, clips: Rect[]): Thing[] {
     const css = style['background-image'];
     if (css === 'none') return [];
     const layers = css.split(/,\s*(?=[a-z-]+gradient\(|url\()/);
@@ -509,7 +529,7 @@ class Reader {
 
   /** One piece for each line of a text node, without the spaces at its ends. Cut text is as wide as what shows. */
   private texts(text: string, boxes: { rect: number[]; start: number; length: number }[], style: Styles, opacity: number,
-    line: { item: number | null; source: string; block: number; underline: boolean }, clips: Rect[]): Thing[] {
+    line: Common & { block: number; underline: boolean }, clips: Rect[]): Thing[] {
     const { ascent, space } = this.fonts.get(fontOf(style))!;
     const step = space + (Number.parseFloat(style['letter-spacing']) || 0);
     return boxes.flatMap(({ rect: [x, y, w, h], start, length }): Thing[] => {
@@ -600,6 +620,9 @@ function corner(css: string, rect: Rect): number {
 const distinct = (colours: Rgba[]) => colours.filter((c, i) => colours.findIndex((d) => d.join() === c.join()) === i);
 
 const grow = (r: Rect, by: number): Rect => ({ x: r.x - by, y: r.y - by, w: r.w + 2 * by, h: r.h + 2 * by });
+
+/** What is left in sight by everything that clips. */
+const clipOf = (clips: Rect[]) => (clips.length ? clip(clips[0], clips) : undefined);
 
 function clip(rect: Rect, clips: Rect[]): Rect {
   let { x, y } = rect;

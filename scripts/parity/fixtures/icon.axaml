@@ -13,4 +13,6 @@
     <!-- Without the frame, a PathIcon stretches its data. -->
     <PathIcon x:Name="Stretched" Data="M6 8H18V16H6Z" />
     <PathIcon x:Name="Empty" Data="" />
+    <!-- The stroke as the web has it. A PathIcon only fills, so nothing shows. -->
+    <PathIcon x:Name="Stroke" Data="M0 0M24 24M12 5V19" />
 </StackPanel>

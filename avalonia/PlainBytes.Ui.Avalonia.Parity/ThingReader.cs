@@ -77,7 +77,6 @@ internal sealed class ThingReader(Visual root, Func<Visual, int?> itemOf, ISet<s
         switch (visual)
         {
             case PathIcon icon:
-                if (icon.Data is null || icon.Data.Bounds is { Width: 0, Height: 0 }) problems.Add($"{place.Source} has no data, so it draws nothing");
                 AddIcon(place, [bounds], [Colour(icon.Foreground, opacity, place)], ink: InkOf(bounds, place, icon.GetVisualDescendants().OfType<Shape>()));
                 return false;
             case Rectangle shape:
@@ -145,7 +144,7 @@ internal sealed class ThingReader(Visual root, Func<Visual, int?> itemOf, ISet<s
         Edge Side(double width) => new(line is null ? 0 : width, line ?? [0, 0, 0, 0]);
         var rect = place.At(bounds);
         var box = new Box(
-            place.Item, place.Source, place.Cuts(bounds), rect.X, rect.Y, rect.Width, rect.Height, paint,
+            place.Item, place.Source, place.Cuts(bounds), place.Seen, rect.X, rect.Y, rect.Width, rect.Height, paint,
             line is null ? NoEdges : [Side(thickness.Top), Side(thickness.Right), Side(thickness.Bottom), Side(thickness.Left)],
             [radius.TopLeft, radius.TopRight, radius.BottomRight, radius.BottomLeft],
             [.. Enumerable.Range(0, shadows.Count).Select(i => shadows[i]).Select(shadow => new Shadow(
@@ -156,18 +155,19 @@ internal sealed class ThingReader(Visual root, Func<Visual, int?> itemOf, ISet<s
     private void AddIcon(Place place, IReadOnlyList<Rect> parts, double[]?[] colours, bool drawing = false, Frame? ink = null)
     {
         if (!parts.Any(place.Shows)) return;
+        if (ink is { W: 0, H: 0 }) problems.Add($"{place.Source} draws nothing. A PathIcon only fills its data, so a stroke has to be an outline or a Path control");
         var rect = parts.Select(place.At).Aggregate((all, part) => all.Union(part));
         double[][] painted = [.. colours.OfType<double[]>().DistinctBy(colour => string.Join(' ', colour))];
-        Things.Add(new Icon(place.Item, place.Source, parts.Any(place.Cuts), rect.X, rect.Y, rect.Width, rect.Height, painted, drawing, ink));
+        Things.Add(new Icon(place.Item, place.Source, parts.Any(place.Cuts), place.Seen, rect.X, rect.Y, rect.Width, rect.Height, painted, drawing, ink));
     }
 
     /// <summary>A path on its own is as large as what it paints, its stroke included.</summary>
     private void AddShape(Place place, Shape shape, double opacity)
     {
-        if (shape.RenderedGeometry?.GetRenderBounds(PenOf(shape)) is { Width: > 0, Height: > 0 } bounds) AddIcon(place, [bounds], ColoursOf(shape, opacity, place));
+        if (shape.RenderedGeometry?.GetRenderBounds(PenOf(shape)) is { Width: > 0, Height: > 0 } bounds) AddIcon(place, [bounds], ColoursOf(shape, opacity, place), ink: InkOf(bounds, place, [shape]));
     }
 
-    /// <summary>The part of an icon that its shapes draw, in quarter pixels. Data with an empty frame, such as M0 0M24 24, is larger than that.</summary>
+    /// <summary>The part of an icon that its shapes draw, in quarter pixels, without a size when they draw nothing. Data with an empty frame, such as M0 0M24 24, is larger than that.</summary>
     private Frame? InkOf(Rect bounds, Place place, IEnumerable<Shape> shapes)
     {
         if (!withInk) return null;
@@ -178,21 +178,23 @@ internal sealed class ThingReader(Visual root, Func<Visual, int?> itemOf, ISet<s
         bool IsDrawn(int x, int y) => drawn.Any(shape =>
         {
             var point = new Point(box.X + x * Step, box.Y + y * Step).Transform(shape.ToShape);
-            return (shape.Fill is not null && shape.Geometry.FillContains(point)) || (shape.Pen.Thickness > 0 && shape.Geometry.StrokeContains(shape.Pen, point));
+            return (IsPaint(shape.Fill) && shape.Geometry.FillContains(point)) || (shape.Pen.Thickness > 0 && shape.Geometry.StrokeContains(shape.Pen, point));
         });
 
         var columns = Enumerable.Range(0, (int)Math.Round(box.Width / Step) + 1).ToList();
         var rows = Enumerable.Range(0, (int)Math.Round(box.Height / Step) + 1).ToList();
         bool HasRow(int y) => columns.Any(x => IsDrawn(x, y));
         bool HasColumn(int x) => rows.Any(y => IsDrawn(x, y));
-        if (!rows.Any(HasRow)) return null;
+        if (!rows.Any(HasRow)) return new Frame(box.X, box.Y, 0, 0);
         var (top, bottom) = (rows.First(HasRow), rows.Last(HasRow));
         var (left, right) = (columns.First(HasColumn), columns.Last(HasColumn));
         return new Frame(box.X + left * Step, box.Y + top * Step, (right - left) * Step, (bottom - top) * Step);
     }
 
+    private static bool IsPaint(IBrush? brush) => brush is { Opacity: > 0 } and not ISolidColorBrush { Color.A: 0 };
+
     private static Pen PenOf(Shape shape) =>
-        new(shape.Stroke, shape.Stroke is null ? 0 : shape.StrokeThickness, null, shape.StrokeLineCap, shape.StrokeJoin, shape.StrokeMiterLimit);
+        new(shape.Stroke, !IsPaint(shape.Stroke) ? 0 : shape.StrokeThickness, null, shape.StrokeLineCap, shape.StrokeJoin, shape.StrokeMiterLimit);
 
     private double[]?[] ColoursOf(Shape shape, double opacity, Place place) =>
         [Colour(shape.Fill, opacity, place), shape.StrokeThickness > 0 ? Colour(shape.Stroke, opacity, place) : null];
@@ -222,7 +224,7 @@ internal sealed class ThingReader(Visual root, Func<Visual, int?> itemOf, ISet<s
 
                 var (whole, shown) = (place.At(area), place.Clipped(area));
                 Things.Add(new Text(
-                    place.Item, place.Source, whole.Width - shown.Width > 0.5, shown.X, whole.Y, shown.Width, whole.Height, words,
+                    place.Item, place.Source, whole.Width - shown.Width > 0.5, place.Seen, shown.X, whole.Y, shown.Width, whole.Height, words,
                     place.At(new Rect(0, top + line.Baseline, 0, 0)).Y, Colour(style.ForegroundBrush, opacity, place) ?? [0, 0, 0, 0], style.FontRenderingEmSize,
                     (int)style.Typeface.Weight, FamilyOf(style.Typeface.FontFamily.Name, families), style.Typeface.Style != FontStyle.Normal,
                     style.TextDecorations is { Count: > 0 }, block));
@@ -282,6 +284,8 @@ internal sealed class ThingReader(Visual root, Func<Visual, int?> itemOf, ISet<s
 
     private sealed record Place(int? Item, string Source, Matrix Matrix, Rect? Clip)
     {
+        public Frame? Seen => Clip is { } clip ? new Frame(clip.X, clip.Y, clip.Width, clip.Height) : null;
+
         public bool IsRotated => Math.Abs(Matrix.M12) > 1e-6 || Math.Abs(Matrix.M21) > 1e-6;
 
         public Rect At(Rect bounds) => bounds.TransformToAABB(Matrix);

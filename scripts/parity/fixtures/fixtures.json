@@ -22,8 +22,13 @@
   { "name": "a chevron", "files": "forms", "css": ".fx-chevron::before { width: 8px; height: 8px }", "expect": ["icon height", "icon width", "icon space on the right", "icon space below"] },
   { "name": "a gradient in other colours", "files": "forms", "css": ".fx-turning { background: conic-gradient(var(--magenta) 70%, var(--line) 0) }", "expect": ["icon colour"] },
   { "name": "an open tooltip", "files": "forms", "css": ".fx-tip { border-radius: 2px }", "expect": ["box 2 radius"] },
-  { "name": "parts behind a box", "files": "hidden", "expect": ["box 2 hidden behind another part", "text \"Label\" hidden behind another part"] },
+  { "name": "parts behind a box", "files": "hidden", "expect": ["box 2 hidden behind another part", "text \"Label\" hidden behind another part", "text \"Cut\" hidden behind another part"] },
   { "name": "icons that are stretched or empty", "files": "icon", "expect": ["measurement", "icon drawn area"] },
   { "name": "a tree with one stop", "files": "tree", "expect": [] },
-  { "name": "a tree that stops at every row", "files": "tree", "html": "<script>for (const row of document.querySelectorAll('.fx-row')) row.tabIndex = 0;</script>", "expect": ["number of keyboard stops"] }
+  { "name": "a tree that stops at every row", "files": "tree", "html": "<script>for (const row of document.querySelectorAll('.fx-row')) row.tabIndex = 0;</script>", "expect": ["number of keyboard stops"] },
+  { "name": "a row that Tab passes by, hovered", "files": "tree", "css": ".fx-row[tabindex=\"-1\"]:hover { background: #b0279f; height: 40px }", "expect": ["height", "an extra box of 200px by 40px filled with #b0279f"] },
+  { "name": "two menus", "files": "menu", "expect": [] },
+  { "name": "a hovered menu row", "files": "menu", "css": ".fx-menu .fx-row:enabled:hover { background: var(--magenta) }", "expect": ["box fill"] },
+  { "name": "a focused menu row", "files": "menu", "css": ".fx-menu .fx-row:focus-visible { background: var(--magenta) }", "expect": ["box fill"] },
+  { "name": "a menu without rows on one side", "files": "menu", "html": "<script>for (const row of document.querySelectorAll('.fx-row')) row.removeAttribute('role');</script>", "expect": ["number of keyboard stops", "number of menu rows"] }
 ]

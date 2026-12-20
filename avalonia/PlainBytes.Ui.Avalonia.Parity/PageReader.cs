@@ -70,42 +70,48 @@ internal sealed class PageReader : IDisposable
         List<Shot> shots = [rest.Shoot(null, "at rest")];
         for (var i = 0; i < rest.items.Count; i++)
         {
-            if (!rest.items[i].IsEffectivelyEnabled)
+            // A window of its own for each, because a control may select or open something when it is used.
+            var parts = rest.UsedIn(i);
+            if (!parts.Contains(rest.items[i]))
             {
                 using var hovered = new PageReader(page, theme, problems, stops);
                 hovered.window.MouseMove(hovered.CentreOf(hovered.items[i]));
                 shots.Add(hovered.Shoot(i, "hover"));
             }
-            for (var stop = 0; stop < rest.StopsOf(i).Count; stop++)
+            for (var part = 0; part < parts.Count; part++)
             {
-                // A window of its own for each, because a control may select or open something when it is used.
                 using var used = new PageReader(page, theme, problems, stops);
-                shots.AddRange(used.Use(i, stop));
+                shots.AddRange(used.Use(i, part));
             }
         }
         return new Measurement([.. rest.items.Select(rest.ItemOf)], shots, rest.LabelsOf(null), problems);
     }
 
     private Item ItemOf(Control item, int index) => new(
-        item.Name!, Index(ItemAround(item.GetLogicalParent())), item.IsEffectivelyEnabled, StopsOf(index).Count, LabelsOf(index));
+        item.Name!, Index(ItemAround(item.GetLogicalParent())), item.IsEffectivelyEnabled,
+        UsedIn(index).Count(control => !IsRow(control)), UsedIn(index).Count(IsRow), LabelsOf(index));
 
     private List<Shot> Use(int item, int index)
     {
-        var stop = StopsOf(item)[index];
+        var part = UsedIn(item)[index];
         var number = index == 0 ? "" : $" {index + 1}";
         var shots = new List<Shot>();
 
-        window.MouseMove(CentreOf(stop));
-        if (!stop.IsPointerOver) problems.Add($"the pointer can't reach {Name(stop)} in {items[item].Name}");
-        shots.Add(Shoot(item, $"hover{number}"));
+        window.MouseMove(CentreOf(part));
+        if (!part.IsPointerOver) problems.Add($"the pointer can't reach {Name(part)} in {items[item].Name}");
+        var hover = Shoot(item, $"hover on part {index + 1}");
+        shots.Add(hover);
+        if (part == items[item]) shots.Add(hover with { State = "hover" });
         window.MouseMove(Resting);
 
-        if (!stop.Focus(NavigationMethod.Tab)) problems.Add($"{Name(stop)} in {items[item].Name} does not take the focus");
+        // A row of an open menu takes the focus when the pointer is on it, and wouldn't take it again from the keyboard.
+        window.FocusManager?.Focus(null);
+        if (!part.Focus(NavigationMethod.Tab)) problems.Add($"{Name(part)} in {items[item].Name} does not take the focus");
         shots.Add(Shoot(item, $"focused{number}"));
         window.FocusManager?.Focus(null);
 
         // On its track, a slider would move.
-        var target = stop is RangeBase ? stop.GetVisualDescendants().OfType<Thumb>().FirstOrDefault() ?? stop : stop;
+        var target = part is RangeBase ? part.GetVisualDescendants().OfType<Thumb>().FirstOrDefault() ?? part : part;
         window.MouseMove(CentreOf(target));
         window.MouseDown(CentreOf(target), MouseButton.Left);
         shots.Add(Shoot(item, $"pressed{number}"));
@@ -120,9 +126,12 @@ internal sealed class PageReader : IDisposable
 
     private Point CentreOf(Control control) => control.TranslatePoint(new Rect(control.Bounds.Size).Center, window) ?? default;
 
-    /// <summary>What the keyboard stops at in an item, the item itself included, but not in an item inside it.</summary>
-    private List<Control> StopsOf(int item) =>
-        [.. controls.Where((control, i) => stops.Contains(i) && ItemAround(control) == items[item])];
+    /// <summary>The keyboard stops and the rows of menus in an item, the item itself included, but not in an item inside it.</summary>
+    private List<Control> UsedIn(int item) =>
+        [.. controls.Where((control, i) => (stops.Contains(i) || IsRow(control)) && ItemAround(control) == items[item])];
+
+    /// <summary>A row of a menu that can be used. The arrow keys go from one to the next, so Tab stops at one or none of them.</summary>
+    private static bool IsRow(Control control) => control is MenuItem { IsEffectivelyEnabled: true, IsEffectivelyVisible: true };
 
     /// <summary>
     /// The numbers of the controls that Tab reaches, found by pressing it in a window of its own. A list or a tree has a
