@@ -93,6 +93,62 @@ A plain button that sets only `Background` keeps its edge. `BorderThickness="0"`
 
 A `PathIcon` stretches its drawing to the full size. Start the path data with `M0 0M24 24` to keep the margin of an icon drawn on a 24px grid.
 
+## App shell
+
+The frame of an app: a sidebar beside the page. `app-shell` goes on Avalonia's own `SplitView`, which is another control than the [split view](#split-views) of this package. Use that one for a sidebar that people resize or that holds a tree.
+
+```xml
+<SplitView Classes="app-shell">
+    <SplitView.Pane>
+        <Grid RowDefinitions="*,Auto">
+            <StackPanel Spacing="{DynamicResource AppShellItemGap}">
+                <RadioButton Classes="nav" GroupName="pages" IsChecked="True"
+                             AutomationProperties.Name="Runs" ToolTip.Tip="Runs">
+                    <DockPanel>
+                        <PathIcon Data="{StaticResource RunsIcon}" />
+                        <TextBlock Classes="count" DockPanel.Dock="Right">12</TextBlock>
+                        <TextBlock>Runs</TextBlock>
+                    </DockPanel>
+                </RadioButton>
+            </StackPanel>
+            <StackPanel Grid.Row="1" Spacing="{DynamicResource AppShellItemGap}">
+                <Button Classes="nav" Click="CollapseSidebar"
+                        AutomationProperties.Name="Collapse sidebar" ToolTip.Tip="Collapse sidebar">
+                    <DockPanel>
+                        <PathIcon Data="{StaticResource CollapseIcon}" />
+                        <TextBlock>Collapse sidebar</TextBlock>
+                    </DockPanel>
+                </Button>
+            </StackPanel>
+        </Grid>
+    </SplitView.Pane>
+    <DockPanel>
+        <HeaderedContentControl DockPanel.Dock="Top" Classes="page-header">
+            <HeaderedContentControl.Header>
+                <DockPanel>
+                    <ToggleButton Classes="icon sidebar-toggle" IsChecked="{Binding $parent[SplitView].IsPaneOpen}"
+                                  AutomationProperties.Name="Show sidebar" ToolTip.Tip="Show sidebar">
+                        <PathIcon Data="{StaticResource MenuIcon}" />
+                    </ToggleButton>
+                    <TextBlock AutomationProperties.HeadingLevel="1">Runs</TextBlock>
+                    <TextBlock Classes="facts">12 runs</TextBlock>
+                </DockPanel>
+            </HeaderedContentControl.Header>
+            <Button Classes="primary">New run</Button>
+        </HeaderedContentControl>
+        <Border Classes="page-body" />
+    </DockPanel>
+</SplitView>
+```
+
+- The sidebar follows the width of the window. From 900px it's open, from 600px it's a rail of icons, and below that it's a drawer over the page. The shell sets `DisplayMode` and `IsPaneOpen` for this, so don't set `DisplayMode` yourself.
+- Set `IsPaneOpen` to `False` to show the rail in a wide window too, as "Collapse sidebar" does. The shell remembers it when the window gets narrow and wide again.
+- The button with `sidebar-toggle` shows only when there's a drawer. Opening the drawer moves the focus into it. Escape, a click outside it and any `nav` item close it, and the focus goes back.
+- Give each `nav` item `AutomationProperties.Name` and `ToolTip.Tip`. The rail hides the label, and then nothing else says what the icon is.
+- Use a `RadioButton` for a page and a `Button` for an action. Give the radio buttons one `GroupName`, also when they're in different panels.
+- For a context switcher, put a `Border` with `workspace` at the top, round a `Grid`. The rail shows only the first child of the grid. The `TextBlock` with `name` is the name, and any other is a path in mono.
+- For a status line, put a `StackPanel` with `note` above the actions. The rail hides it.
+
 ## Tabs
 
 A `TabStrip` is a row of 32px tabs on a hairline, with an `indigo` line under the selected one. A `TabControl` with its tabs at the top looks the same, and shows the content of the selected tab below. Its `Padding` is the space around that content, and is 0 unless you set it.

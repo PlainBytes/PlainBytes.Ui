@@ -1,0 +1,287 @@
+<!--
+    AppShell: the frame of an app. The class app-shell makes Avalonia's SplitView a sunken sidebar, in its Pane, beside
+    the page. In a window narrower than 900px the sidebar is a rail of icons, and below 600px it is a drawer over the page.
+    In the pane: a Border with the class workspace, round a Grid; RadioButtons with the class nav for the pages and
+    Buttons with it for actions, each round a DockPanel with an icon, an optional TextBlock with the class count and the
+    label; and a StackPanel with the class note. On the page: a HeaderedContentControl with the class page-header, a
+    Border with the class page-body, and a ToggleButton with the classes icon and sidebar-toggle, which opens the drawer.
+    Not our split view, which is a Border with the class split.
+-->
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:pb="using:PlainBytes.Ui">
+    <Styles.Resources>
+        <ControlTheme x:Key="AppShellTheme" TargetType="SplitView">
+            <Setter Property="Background" Value="{DynamicResource SurfaceBrush}" />
+            <Setter Property="PaneBackground" Value="{DynamicResource SurfaceSunkenBrush}" />
+            <Setter Property="OpenPaneLength" Value="{DynamicResource SidebarW}" />
+            <Setter Property="CompactPaneLength" Value="{DynamicResource AppShellRailWidth}" />
+            <Setter Property="pb:AppShellLayout.IsEnabled" Value="True" />
+            <Setter Property="Template">
+                <ControlTemplate>
+                    <Border Background="{TemplateBinding Background}"
+                            BorderBrush="{TemplateBinding BorderBrush}"
+                            BorderThickness="{TemplateBinding BorderThickness}">
+                        <!-- The pane comes first for Tab and is drawn over the page. -->
+                        <Grid ColumnDefinitions="Auto,*">
+                            <Panel x:Name="PART_PaneRoot" HorizontalAlignment="Left" ZIndex="2">
+                                <Border x:Name="Fill" Background="{TemplateBinding PaneBackground}" />
+                                <DockPanel>
+                                    <Border DockPanel.Dock="Right"
+                                            Width="{DynamicResource Hairline}"
+                                            Background="{DynamicResource LineBrush}" />
+                                    <ContentPresenter x:Name="PART_PanePresenter"
+                                                      Padding="{DynamicResource AppShellPanePadding}"
+                                                      Content="{TemplateBinding Pane}"
+                                                      ContentTemplate="{TemplateBinding PaneTemplate}" />
+                                </DockPanel>
+                            </Panel>
+                            <Border x:Name="Scrim"
+                                    Grid.ColumnSpan="2"
+                                    ZIndex="1"
+                                    Background="{DynamicResource ScrimBrush}"
+                                    IsVisible="False" />
+                            <ContentPresenter x:Name="PART_ContentPresenter"
+                                              Grid.Column="1"
+                                              Content="{TemplateBinding Content}"
+                                              ContentTemplate="{TemplateBinding ContentTemplate}"
+                                              HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                              VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}" />
+                        </Grid>
+                    </Border>
+                </ControlTemplate>
+            </Setter>
+
+            <Style Selector="^:open /template/ Panel#PART_PaneRoot">
+                <Setter Property="Width" Value="{Binding $parent[SplitView].OpenPaneLength}" />
+            </Style>
+            <Style Selector="^:closed /template/ Panel#PART_PaneRoot">
+                <Setter Property="Width" Value="{Binding $parent[SplitView].CompactPaneLength}" />
+            </Style>
+            <Style Selector="^:overlay /template/ Panel#PART_PaneRoot">
+                <Setter Property="Grid.ColumnSpan" Value="2" />
+                <Setter Property="KeyboardNavigation.TabNavigation" Value="Cycle" />
+            </Style>
+            <Style Selector="^:overlay:closed /template/ Panel#PART_PaneRoot">
+                <Setter Property="IsVisible" Value="False" />
+            </Style>
+            <Style Selector="^:overlay /template/ Border#Fill">
+                <Setter Property="BoxShadow" Value="{DynamicResource ShadowOverlay}" />
+            </Style>
+            <Style Selector="^:overlay:open /template/ Border#Scrim">
+                <Setter Property="IsVisible" Value="True" />
+            </Style>
+        </ControlTheme>
+
+        <!-- For both controls: a RadioButton is a Button, and only it is ever checked. -->
+        <ControlTheme x:Key="NavItemTheme" TargetType="Button">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="Foreground" Value="{DynamicResource InkBrush}" />
+            <Setter Property="CornerRadius" Value="{DynamicResource RadiusM}" />
+            <Setter Property="MinHeight" Value="{DynamicResource ControlM}" />
+            <Setter Property="Padding" Value="{DynamicResource Space2Inset}" />
+            <Setter Property="FontFamily" Value="{DynamicResource TypeAppLabelFamily}" />
+            <Setter Property="FontSize" Value="{DynamicResource TypeAppLabelSize}" />
+            <Setter Property="FontWeight" Value="{DynamicResource TypeAppLabelWeight}" />
+            <Setter Property="HorizontalAlignment" Value="Stretch" />
+            <Setter Property="Cursor" Value="Hand" />
+            <!-- A button clips by default, and its focus ring with it. -->
+            <Setter Property="ClipToBounds" Value="False" />
+            <Setter Property="Template">
+                <ControlTemplate>
+                    <ContentPresenter x:Name="PART_ContentPresenter"
+                                      Background="{TemplateBinding Background}"
+                                      CornerRadius="{TemplateBinding CornerRadius}"
+                                      Padding="{TemplateBinding Padding}"
+                                      Content="{TemplateBinding Content}"
+                                      ContentTemplate="{TemplateBinding ContentTemplate}"
+                                      VerticalContentAlignment="Center" />
+                </ControlTemplate>
+            </Setter>
+
+            <!-- In the order the CSS resolves them: the current page wins over hover. -->
+            <Style Selector="^:pointerover">
+                <Setter Property="Background" Value="{DynamicResource SurfaceHoverBrush}" />
+            </Style>
+            <Style Selector="^:checked">
+                <Setter Property="Background" Value="{DynamicResource SurfaceSelectedBrush}" />
+            </Style>
+            <Style Selector="^:disabled">
+                <Setter Property="Background" Value="Transparent" />
+                <Setter Property="Foreground" Value="{DynamicResource LineStrongBrush}" />
+            </Style>
+        </ControlTheme>
+
+        <ControlTheme x:Key="PageHeaderTheme" TargetType="HeaderedContentControl">
+            <Setter Property="BorderBrush" Value="{DynamicResource LineBrush}" />
+            <Setter Property="MinHeight" Value="{DynamicResource AppShellHeaderHeight}" />
+            <Setter Property="Padding" Value="{DynamicResource AppShellHeaderPadding}" />
+            <Setter Property="ClipToBounds" Value="False" />
+            <Setter Property="Template">
+                <ControlTemplate>
+                    <DockPanel Background="{TemplateBinding Background}">
+                        <Border DockPanel.Dock="Bottom"
+                                Height="{DynamicResource Hairline}"
+                                Background="{TemplateBinding BorderBrush}" />
+                        <!-- The header comes first, so Tab goes through it before the actions. They take their room first. -->
+                        <Grid Margin="{TemplateBinding Padding}" ColumnDefinitions="*,Auto" ColumnSpacing="{DynamicResource Space3}">
+                            <ContentPresenter x:Name="PART_HeaderPresenter"
+                                              VerticalAlignment="Center"
+                                              TextElement.FontFamily="{DynamicResource TypeAppTitleFamily}"
+                                              TextElement.FontSize="{DynamicResource TypeAppTitleSize}"
+                                              TextElement.FontWeight="{DynamicResource TypeAppTitleWeight}"
+                                              TextElement.LetterSpacing="{DynamicResource TypeAppTitleLetterSpacing}"
+                                              Content="{TemplateBinding Header}"
+                                              ContentTemplate="{TemplateBinding HeaderTemplate}" />
+                            <ContentPresenter x:Name="PART_ContentPresenter"
+                                              Grid.Column="1"
+                                              VerticalAlignment="Center"
+                                              Content="{TemplateBinding Content}"
+                                              ContentTemplate="{TemplateBinding ContentTemplate}" />
+                        </Grid>
+                    </DockPanel>
+                </ControlTemplate>
+            </Setter>
+        </ControlTheme>
+    </Styles.Resources>
+
+    <Style Selector="SplitView.app-shell">
+        <Setter Property="Theme" Value="{StaticResource AppShellTheme}" />
+    </Style>
+    <Style Selector="Button.nav, RadioButton.nav">
+        <Setter Property="Theme" Value="{StaticResource NavItemTheme}" />
+    </Style>
+    <Style Selector="HeaderedContentControl.page-header">
+        <Setter Property="Theme" Value="{StaticResource PageHeaderTheme}" />
+    </Style>
+
+    <!-- A control theme can't reach the content, so these are set from here. -->
+
+    <Style Selector=":is(Button).nav > DockPanel">
+        <Setter Property="HorizontalSpacing" Value="{DynamicResource AppShellIconGap}" />
+    </Style>
+    <Style Selector=":is(Button).nav > DockPanel > PathIcon">
+        <Setter Property="Width" Value="{DynamicResource IconM}" />
+        <Setter Property="Height" Value="{DynamicResource IconM}" />
+        <Setter Property="Foreground" Value="{DynamicResource InkMutedBrush}" />
+    </Style>
+    <Style Selector=":is(Button).nav:checked > DockPanel > PathIcon">
+        <Setter Property="Foreground" Value="{DynamicResource IndigoBrush}" />
+    </Style>
+    <Style Selector=":is(Button).nav > DockPanel > TextBlock">
+        <Setter Property="VerticalAlignment" Value="Center" />
+        <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+    </Style>
+    <Style Selector=":is(Button).nav > DockPanel > TextBlock.count">
+        <Setter Property="FontFamily" Value="{DynamicResource TypeAppMonoFamily}" />
+        <Setter Property="FontSize" Value="{DynamicResource TypeAppCaptionSize}" />
+        <Setter Property="FontWeight" Value="{DynamicResource AppShellCountWeight}" />
+        <Setter Property="Foreground" Value="{DynamicResource InkMutedBrush}" />
+    </Style>
+    <Style Selector=":is(Button).nav:disabled > DockPanel > PathIcon">
+        <Setter Property="Foreground" Value="{DynamicResource LineStrongBrush}" />
+    </Style>
+    <Style Selector=":is(Button).nav:disabled > DockPanel > TextBlock.count">
+        <Setter Property="Foreground" Value="{DynamicResource LineStrongBrush}" />
+    </Style>
+
+    <Style Selector="Border.workspace">
+        <Setter Property="Padding" Value="{DynamicResource AppShellContextPadding}" />
+        <Setter Property="Margin" Value="{DynamicResource AppShellContextMargin}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource LineBrush}" />
+        <Setter Property="BorderThickness" Value="{DynamicResource AppShellContextLine}" />
+    </Style>
+    <Style Selector="Border.workspace > Grid">
+        <Setter Property="ColumnSpacing" Value="{DynamicResource AppShellIconGap}" />
+        <Setter Property="RowSpacing" Value="{DynamicResource AppShellItemGap}" />
+    </Style>
+    <Style Selector="Border.workspace > Grid > :is(Control)">
+        <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+    <Style Selector="Border.workspace > Grid > PathIcon">
+        <Setter Property="Width" Value="{DynamicResource IconS}" />
+        <Setter Property="Height" Value="{DynamicResource IconS}" />
+        <Setter Property="Foreground" Value="{DynamicResource InkMutedBrush}" />
+    </Style>
+    <Style Selector="Border.workspace > Grid > TextBlock">
+        <Setter Property="FontFamily" Value="{DynamicResource TypeAppMonoFamily}" />
+        <Setter Property="FontSize" Value="{DynamicResource TypeAppCaptionSize}" />
+        <Setter Property="FontWeight" Value="{DynamicResource TypeAppMonoWeight}" />
+        <Setter Property="LineHeight" Value="{DynamicResource TypeAppCaptionLineHeight}" />
+        <Setter Property="Foreground" Value="{DynamicResource InkMutedBrush}" />
+        <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+    </Style>
+    <Style Selector="Border.workspace > Grid > TextBlock.name">
+        <Setter Property="FontFamily" Value="{DynamicResource FontSans}" />
+        <Setter Property="FontSize" Value="{DynamicResource TypeAppBodySize}" />
+        <Setter Property="FontWeight" Value="{DynamicResource TypeAppTitleWeight}" />
+        <Setter Property="LineHeight" Value="{DynamicResource AppShellContextNameLine}" />
+        <Setter Property="Foreground" Value="{DynamicResource InkBrush}" />
+    </Style>
+
+    <Style Selector="StackPanel.note">
+        <Setter Property="Orientation" Value="Horizontal" />
+        <Setter Property="Spacing" Value="{DynamicResource Space2}" />
+        <Setter Property="Margin" Value="{DynamicResource AppShellNotePadding}" />
+    </Style>
+    <Style Selector="StackPanel.note > :is(Control)">
+        <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+    <Style Selector="StackPanel.note TextBlock">
+        <Setter Property="FontFamily" Value="{DynamicResource FontSans}" />
+        <Setter Property="FontSize" Value="{DynamicResource TypeAppLabelSize}" />
+        <Setter Property="LineHeight" Value="{DynamicResource TypeAppLabelLineHeight}" />
+        <Setter Property="Foreground" Value="{DynamicResource InkMutedBrush}" />
+    </Style>
+
+    <!-- The rail: only the icons, and the first part of the workspace. -->
+    <Style Selector="SplitView.app-shell:compactinline:closed :is(Button).nav > DockPanel">
+        <Setter Property="HorizontalAlignment" Value="Center" />
+        <!-- A DockPanel leaves the space also after a part that is hidden. -->
+        <Setter Property="HorizontalSpacing" Value="0" />
+    </Style>
+    <Style Selector="SplitView.app-shell:compactinline:closed :is(Button).nav > DockPanel > TextBlock, SplitView.app-shell:compactinline:closed StackPanel.note">
+        <Setter Property="IsVisible" Value="False" />
+    </Style>
+    <Style Selector="SplitView.app-shell:compactinline:closed Border.workspace > Grid">
+        <Setter Property="HorizontalAlignment" Value="Center" />
+        <Setter Property="ColumnSpacing" Value="0" />
+        <Setter Property="RowSpacing" Value="0" />
+    </Style>
+    <Style Selector="SplitView.app-shell:compactinline:closed Border.workspace > Grid > :is(Control):not(:nth-child(1))">
+        <Setter Property="IsVisible" Value="False" />
+    </Style>
+
+    <Style Selector="ToggleButton.sidebar-toggle">
+        <Setter Property="IsVisible" Value="False" />
+    </Style>
+    <Style Selector="SplitView.app-shell:overlay ToggleButton.sidebar-toggle">
+        <Setter Property="IsVisible" Value="True" />
+    </Style>
+
+    <Style Selector="HeaderedContentControl.page-header > DockPanel">
+        <Setter Property="HorizontalSpacing" Value="{DynamicResource Space3}" />
+    </Style>
+    <Style Selector="HeaderedContentControl.page-header > StackPanel">
+        <Setter Property="Orientation" Value="Horizontal" />
+        <Setter Property="Spacing" Value="{DynamicResource Space1}" />
+    </Style>
+    <Style Selector="HeaderedContentControl.page-header > TextBlock, HeaderedContentControl.page-header > DockPanel > TextBlock">
+        <Setter Property="VerticalAlignment" Value="Center" />
+        <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+    </Style>
+    <Style Selector="HeaderedContentControl.page-header > DockPanel > TextBlock.facts">
+        <Setter Property="FontFamily" Value="{DynamicResource TypeAppMonoFamily}" />
+        <Setter Property="FontSize" Value="{DynamicResource TypeAppMonoSize}" />
+        <Setter Property="FontWeight" Value="{DynamicResource TypeAppMonoWeight}" />
+        <Setter Property="LetterSpacing" Value="0" />
+        <Setter Property="Foreground" Value="{DynamicResource InkMutedBrush}" />
+    </Style>
+
+    <Style Selector="Border.page-body">
+        <Setter Property="Padding" Value="{DynamicResource AppShellBodyPadding}" />
+    </Style>
+    <Style Selector="Border.page-body > StackPanel">
+        <Setter Property="Spacing" Value="{DynamicResource Space4}" />
+    </Style>
+</Styles>

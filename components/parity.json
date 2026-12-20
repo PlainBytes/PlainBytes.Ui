@@ -1,7 +1,16 @@
 {
   "AppButton": { "status": "matched", "theme": "Button", "items": ".pb-btn" },
   "AppExample": { "status": "skipped", "reason": "An example screen, not a component." },
-  "AppShell": { "status": "pending", "issue": 30, "reason": "Not on Avalonia yet." },
+  "AppShell": {
+    "status": "matched",
+    "items": ".pb-side__item, .pb-pagehead",
+    "notShown": [
+      {
+        "web": "is-open",
+        "reason": "The drawer is only there below 600px, and the preview is 900px wide. Tests of the Avalonia theme cover it."
+      }
+    ]
+  },
   "Button": { "status": "matched", "items": ".pb-btn" },
   "CodeView": { "status": "skipped", "reason": "Needs a code editor package, which the Avalonia package doesn't depend on." },
   "Cover": { "status": "skipped", "reason": "An example screen, not a component." },
