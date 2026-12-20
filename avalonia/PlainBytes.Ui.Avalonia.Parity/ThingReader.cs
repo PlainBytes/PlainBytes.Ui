@@ -114,10 +114,10 @@ internal sealed class ThingReader(Visual root, Func<Visual, int?> itemOf, ISet<s
                     ink: InkOf(bounds, place, panel.Children.Cast<Shape>()));
                 return false;
             case TextBlock text:
-                AddText(place, text.TextLayout, text.Padding, text.VerticalAlignment, text.Bounds, FamiliesOf(text), opacity);
+                AddText(place, text.Inlines is { Count: > 0 } ? text.Inlines.Text : text.Text, text.TextLayout, text.Padding, text.VerticalAlignment, text.Bounds, FamiliesOf(text), opacity);
                 break;
             case TextPresenter text:
-                AddText(place, text.TextLayout, default, text.VerticalAlignment, text.Bounds, [text.FontFamily.Name], opacity);
+                AddText(place, text.Text, text.TextLayout, default, text.VerticalAlignment, text.Bounds, [text.FontFamily.Name], opacity);
                 break;
         }
         return true;
@@ -200,7 +200,7 @@ internal sealed class ThingReader(Visual root, Func<Visual, int?> itemOf, ISet<s
         [Colour(shape.Fill, opacity, place), shape.StrokeThickness > 0 ? Colour(shape.Stroke, opacity, place) : null];
 
     /// <summary>One piece for each style on each line, without the spaces at its ends.</summary>
-    private void AddText(Place place, TextLayout layout, Thickness padding, VerticalAlignment alignment, Rect bounds, IReadOnlyList<string> families, double opacity)
+    private void AddText(Place place, string? source, TextLayout layout, Thickness padding, VerticalAlignment alignment, Rect bounds, IReadOnlyList<string> families, double opacity)
     {
         block++;
         // Where TextBlock and TextPresenter draw a text that is higher than they are.
@@ -210,6 +210,12 @@ internal sealed class ThingReader(Visual root, Func<Visual, int?> itemOf, ISet<s
 
         foreach (var line in layout.TextLines)
         {
+            if (line.HasCollapsed && source is not null)
+            {
+                AddCut(line);
+                top += line.Height;
+                continue;
+            }
             foreach (var piece in line.GetTextBounds(line.FirstTextSourceIndex, line.Length).SelectMany(part => part.TextRunBounds))
             {
                 if (piece.TextRun.Properties is not { } style) continue;
@@ -230,6 +236,21 @@ internal sealed class ThingReader(Visual root, Func<Visual, int?> itemOf, ISet<s
                     style.TextDecorations is { Count: > 0 }, block));
             }
             top += line.Height;
+        }
+
+        // A line that ends in an ellipsis is the whole text, cut off at the side, as the browser measures it.
+        void AddCut(TextLine line)
+        {
+            var words = source.Substring(line.FirstTextSourceIndex, Math.Min(line.Length, source.Length - line.FirstTextSourceIndex)).Trim();
+            var style = line.TextRuns.Select(run => run.Properties).OfType<TextRunProperties>().First();
+            var area = new Rect(padding.Left, top, bounds.Width - padding.Left - padding.Right, line.Height);
+            if (words.Length == 0 || !place.Shows(area)) return;
+            var (whole, shown) = (place.At(area), place.Clipped(area));
+            Things.Add(new Text(
+                place.Item, place.Source, true, place.Seen, shown.X, whole.Y, shown.Width, whole.Height, words,
+                place.At(new Rect(0, top + line.Baseline, 0, 0)).Y, Colour(style.ForegroundBrush, opacity, place) ?? [0, 0, 0, 0], style.FontRenderingEmSize,
+                (int)style.Typeface.Weight, FamilyOf(style.Typeface.FontFamily.Name, families), style.Typeface.Style != FontStyle.Normal,
+                style.TextDecorations is { Count: > 0 }, block));
         }
     }
 

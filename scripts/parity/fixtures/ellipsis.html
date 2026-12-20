@@ -1,0 +1,15 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Ellipsis</title>
+<style>
+.fx { display: grid; gap: 12px; justify-items: start; font: 400 14px/20px var(--font-sans); }
+.fx-item, .fx-in { display: block; width: 100px; }
+.fx-cut, .fx-in { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fx-padded { width: 120px; padding: 0 10px; background: var(--surface-selected); }
+</style></head>
+<body class="pb pb-app" style="margin:0;padding:24px">
+<div class="fx">
+  <span class="fx-item fx-cut">A text that is far too long</span>
+  <span class="fx-item fx-padded"><span class="fx-in">Another that is too long</span></span>
+  <span class="fx-item">It fits</span>
+</div>
+</body></html>

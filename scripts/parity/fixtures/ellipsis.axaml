@@ -1,0 +1,19 @@
+<!-- Text that ends in an ellipsis is the same text, cut off. The second one has a padding, and the third fits. -->
+<StackPanel xmlns="https://github.com/avaloniaui"
+            xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+            Spacing="12">
+    <StackPanel.Styles>
+        <Style Selector="TextBlock">
+            <Setter Property="Width" Value="100" />
+            <Setter Property="HorizontalAlignment" Value="Left" />
+            <Setter Property="FontSize" Value="14" />
+            <Setter Property="LineHeight" Value="20" />
+            <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+        </Style>
+    </StackPanel.Styles>
+    <TextBlock x:Name="Cut">A text that is far too long</TextBlock>
+    <Border x:Name="Padded" Width="120" Padding="10,0" HorizontalAlignment="Left" Background="{DynamicResource SurfaceSelectedBrush}">
+        <TextBlock>Another that is too long</TextBlock>
+    </Border>
+    <TextBlock x:Name="Whole">It fits</TextBlock>
+</StackPanel>
