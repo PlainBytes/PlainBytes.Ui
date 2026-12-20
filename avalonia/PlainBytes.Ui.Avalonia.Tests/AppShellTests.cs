@@ -314,6 +314,40 @@ public class AppShellTests
     }
 
     [AvaloniaFact]
+    public void A_shell_on_the_page_keeps_its_labels_when_the_sidebar_round_it_is_collapsed()
+    {
+        using var shell = new Shell(1000);
+        var (label, count) = (new TextBlock { Text = "Inner" }, new TextBlock { Classes = { "count" }, Text = "3" });
+        var name = new TextBlock { Classes = { "name" }, Text = "inner" };
+        var inner = new SplitView
+        {
+            Classes = { "app-shell" },
+            Pane = new StackPanel
+            {
+                Children =
+                {
+                    new Button { Classes = { "workspace" }, Content = new Grid { Children = { new Border(), name } } },
+                    new Button { Classes = { "nav" }, Content = new DockPanel { Children = { new PathIcon(), count, label } } },
+                },
+            },
+        };
+        shell.Page.Children.Add(inner);
+        Check(true, true);
+        shell.View.IsPaneOpen = false;
+        Check(false, true);
+        inner.IsPaneOpen = false;
+        Check(false, false);
+        shell.View.IsPaneOpen = true;
+        Check(true, false);
+
+        void Check(bool outside, bool inside)
+        {
+            Assert.All(shell.Texts, text => Assert.Equal(outside, text.IsEffectivelyVisible));
+            Assert.All([label, count, name], text => Assert.Equal(inside, text.IsEffectivelyVisible));
+        }
+    }
+
+    [AvaloniaFact]
     public void A_shell_without_the_class_is_left_alone()
     {
         using var shell = new Shell(1000);

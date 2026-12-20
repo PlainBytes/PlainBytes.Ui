@@ -9,7 +9,7 @@ This repo owns the PlainBytes design tokens, rules and components, and publishes
 - `components/<Name>/` holds a component's `README.md` (guidelines), `preview.html` (live preview) and `<kebab-name>.css`. `components/order.json` fixes the order the stylesheets are joined in; `styles/` holds the shared base rules it also lists.
 - `assets/` holds logos and project marks.
 - `packages/ui/` is the published package. Its `README.md` is the npm page and is edited by hand. `site/` is the catalogue site. `components/parity.json` says where each component stands on the web and Avalonia. `scripts/` holds the build, the contrast check, the parity check (`parity.ts` and `parity/`), the check of the packed packages (`check-packages.ts`) and their tests (Node 24, TypeScript run directly by node).
-- `avalonia/` is the .NET side. `PlainBytes.Ui.Avalonia/` is the NuGet package: hand-written themes in `Base/` and `Components/`, where a test rejects any value that doesn't come from a token, and a `README.md` that is the nuget.org page. `PlainBytes.Ui.Avalonia.Gallery/` is the sample app, with a sample for each matched `preview.html`. `PlainBytes.Ui.Avalonia.Parity/` measures the samples for the parity check. `PlainBytes.Ui.Avalonia.Tests/` holds the tests, and `consumer/` is an app that uses the packed package.
+- `avalonia/` is the .NET side. `PlainBytes.Ui.Avalonia/` is the NuGet package: hand-written themes in `Base/` and `Components/`, where a test rejects any value that doesn't come from a token, and a `README.md` that is the nuget.org page. `PlainBytes.Ui.Avalonia.Gallery/` is the sample app, with a sample for each matched `preview.html`, on the page of its group in `SampleGroup.cs`. `PlainBytes.Ui.Avalonia.Parity/` measures the samples for the parity check. `PlainBytes.Ui.Avalonia.Tests/` holds the tests, and `consumer/` is an app that uses the packed package.
 
 ## Generated files: never edit by hand
 
@@ -45,7 +45,7 @@ A new component, variant or state lands on both sides in one pull request. If it
 To add a component to Avalonia:
 
 1. Write its theme in `avalonia/PlainBytes.Ui.Avalonia/Components/`, and add a `StyleInclude` for it to `PlainBytesTheme.axaml`. Without that line the theme isn't used. Other branches add their line there too, so keep them all when you merge.
-2. Add `Samples/<Name>.axaml` to the gallery. Show what `preview.html` shows, in the same order, and give every part to compare an `x:Name`. The gallery lists the file by itself.
+2. Add `Samples/<Name>.axaml` to the gallery. Show what `preview.html` shows, in the same order, and give every part to compare an `x:Name`. Add the component to its group in `SampleGroup.cs`, which puts it on a page of the gallery. A test fails when the group differs from the one in `preview.html`.
 3. In `components/parity.json`, set the entry to `"status": "matched"` and `"items"` to a CSS selector that finds the same parts in the preview. Add `"theme"` when the theme file has another name.
 4. Run `node scripts/parity.ts` after `npm run build`, and look at the images in `avalonia/artifacts/parity/index.html`.
 
@@ -70,7 +70,7 @@ How to match parts that only the CSS draws:
 - **Focus ring round one part only**, such as the box of a checkbox: set `FocusAdorner` to `{x:Null}` on the control, and put a `Border` for the ring in the template, shown at `:focus-visible`. Its margin and corners have to match the outline on the web: the offset and the width outside the part, and the part's radius plus both. A control with the ring round all of it needs nothing, but must not clip.
 - **List or tree:** Tab stops at one row, the selected one, or else the first. In the sample, set `IsSelected` on the row that has `tabindex="0"` in the preview. Avalonia's `ListBox` and `TreeView` do the rest, so a row needs no setting of its own. Only that row is compared pressed and at focus; every row that is an item is compared at hover.
 - **Menu:** use `MenuItem` controls in a `Menu` or a `MenuFlyoutPresenter`, for elements with `role="menuitem"`. The arrow keys move in a menu on Avalonia, so its rows don't count as keyboard stops on either side. Each row is compared at hover, pressed and focus all the same, and the focus look has to be set at `:focus-visible`.
-- **Open tooltip:** put a `ToolTip` in a `Popup` with `IsOpen="True"`. `ToolTip.IsOpen` in a sample does nothing, because the window isn't shown yet. A tooltip that waits before it opens stays closed while the check hovers.
+- **Open tooltip:** put a `ToolTip` in a `Panel` with its button and move it there with margins, as `Samples/Tooltip.axaml` does. In a `Popup` it wouldn't scroll with the page of the gallery. `ToolTip.IsOpen` in a sample does nothing, because the window isn't shown yet. A tooltip that waits before it opens stays closed while the check hovers.
 
 ## Releasing
 

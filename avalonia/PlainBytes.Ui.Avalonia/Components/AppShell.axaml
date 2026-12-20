@@ -17,6 +17,7 @@
             <Setter Property="OpenPaneLength" Value="{DynamicResource SidebarW}" />
             <Setter Property="CompactPaneLength" Value="{DynamicResource AppShellRailWidth}" />
             <Setter Property="pb:AppShellLayout.IsEnabled" Value="True" />
+            <Setter Property="pb:AppShellLayout.IsRail" Value="False" />
             <Setter Property="Template">
                 <ControlTemplate>
                     <Border Background="{TemplateBinding Background}"
@@ -57,6 +58,9 @@
             </Style>
             <Style Selector="^:closed /template/ Panel#PART_PaneRoot">
                 <Setter Property="Width" Value="{Binding $parent[SplitView].CompactPaneLength}" />
+            </Style>
+            <Style Selector="^:compactinline:closed">
+                <Setter Property="pb:AppShellLayout.IsRail" Value="True" />
             </Style>
             <Style Selector="^:overlay /template/ Panel#PART_PaneRoot">
                 <Setter Property="Grid.ColumnSpan" Value="2" />
@@ -265,20 +269,20 @@
     </Style>
 
     <!-- The rail: only the icons, and the first part of the workspace. -->
-    <Style Selector="SplitView.app-shell:compactinline:closed :is(Button).nav > DockPanel">
+    <Style Selector=":is(Button).nav[(pb|AppShellLayout.IsRail)=True] > DockPanel">
         <Setter Property="HorizontalAlignment" Value="Center" />
         <!-- A DockPanel leaves the space also after a part that is hidden. -->
         <Setter Property="HorizontalSpacing" Value="0" />
     </Style>
-    <Style Selector="SplitView.app-shell:compactinline:closed :is(Button).nav > DockPanel > TextBlock, SplitView.app-shell:compactinline:closed StackPanel.note">
+    <Style Selector=":is(Button).nav[(pb|AppShellLayout.IsRail)=True] > DockPanel > TextBlock, StackPanel.note[(pb|AppShellLayout.IsRail)=True]">
         <Setter Property="IsVisible" Value="False" />
     </Style>
-    <Style Selector="SplitView.app-shell:compactinline:closed Button.workspace > Grid">
+    <Style Selector="Button.workspace[(pb|AppShellLayout.IsRail)=True] > Grid">
         <Setter Property="HorizontalAlignment" Value="Center" />
         <Setter Property="ColumnSpacing" Value="0" />
         <Setter Property="RowSpacing" Value="0" />
     </Style>
-    <Style Selector="SplitView.app-shell:compactinline:closed Button.workspace > Grid > :is(Control):not(:nth-child(1))">
+    <Style Selector="Button.workspace[(pb|AppShellLayout.IsRail)=True] > Grid > :is(Control):not(:nth-child(1))">
         <Setter Property="IsVisible" Value="False" />
     </Style>
 

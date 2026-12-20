@@ -19,6 +19,10 @@ internal sealed class AppShellLayout : AvaloniaObject
     public static readonly AttachedProperty<bool> IsEnabledProperty =
         AvaloniaProperty.RegisterAttached<AppShellLayout, SplitView, bool>("IsEnabled");
 
+    /// <summary>Whether the nearest shell shows its rail. Inherited, so a shell on the page of another one follows its own.</summary>
+    public static readonly AttachedProperty<bool> IsRailProperty =
+        AvaloniaProperty.RegisterAttached<AppShellLayout, Control, bool>("IsRail", inherits: true);
+
     private static readonly AttachedProperty<AppShellLayout?> LayoutProperty =
         AvaloniaProperty.RegisterAttached<AppShellLayout, SplitView, AppShellLayout?>("Layout");
 
@@ -58,6 +62,10 @@ internal sealed class AppShellLayout : AvaloniaObject
     public static bool GetIsEnabled(SplitView shell) => shell.GetValue(IsEnabledProperty);
 
     public static void SetIsEnabled(SplitView shell, bool value) => shell.SetValue(IsEnabledProperty, value);
+
+    public static bool GetIsRail(Control control) => control.GetValue(IsRailProperty);
+
+    public static void SetIsRail(Control control, bool value) => control.SetValue(IsRailProperty, value);
 
     private void Stop()
     {
