@@ -143,6 +143,7 @@ The frame of an app: a sidebar beside the page. `app-shell` goes on Avalonia's o
 
 - The sidebar follows the width of the window. From 900px it's open, from 600px it's a rail of icons, and below that it's a drawer over the page. The shell sets `DisplayMode` and `IsPaneOpen` for this, so don't set `DisplayMode` yourself.
 - Set `IsPaneOpen` to `False` to show the rail in a wide window too, as "Collapse sidebar" does. The shell remembers it when the window gets narrow and wide again.
+- The sidebar is always on the left. `PanePlacement="Right"` isn't supported.
 - The button with `sidebar-toggle` shows only when there's a drawer. Opening the drawer moves the focus into it. Escape, a click outside it and any `nav` item close it, and the focus goes back.
 - Give each `nav` item `AutomationProperties.Name` and `ToolTip.Tip`. The rail hides the label, and then nothing else says what the icon is.
 - Use a `RadioButton` for a page and a `Button` for an action. Give the radio buttons one `GroupName`, also when they're in different panels.

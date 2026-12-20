@@ -63,6 +63,66 @@ public class AppShellTests
         Assert.Equal(56, shell.Sidebar);
     }
 
+    [AvaloniaTheory]
+    [InlineData(700, true, 240)]
+    [InlineData(500, true, 240)]
+    [InlineData(700, false, 56)]
+    [InlineData(1000, true, 240)]
+    [InlineData(1000, false, 56)]
+    public void A_shell_that_is_shown_again_remembers_the_sidebar(double width, bool isOpen, double sidebar)
+    {
+        using var shell = new Shell(1000);
+        shell.View.IsPaneOpen = isOpen;
+        shell.Resize(width);
+        for (var i = 0; i < 2; i++)
+        {
+            shell.Window.Content = new TextBlock { Text = "Elsewhere" };
+            shell.Resize(width);
+            shell.Window.Content = shell.View;
+            shell.Resize(width);
+        }
+        shell.Resize(1000);
+        Assert.Equal(sidebar, shell.Sidebar);
+    }
+
+    [AvaloniaFact]
+    public void A_shell_first_shown_in_a_narrow_window_opens_its_sidebar_after_it_is_shown_again()
+    {
+        using var shell = new Shell(700);
+        shell.Window.Content = null;
+        shell.Resize(700);
+        shell.Window.Content = shell.View;
+        shell.Resize(1000);
+        Assert.Equal(240, shell.Sidebar);
+    }
+
+    [AvaloniaFact]
+    public void The_focus_is_kept_when_the_shell_changes_its_form()
+    {
+        using var shell = new Shell(500);
+        shell.Open();
+        shell.Press(PhysicalKey.Tab);
+        Assert.Same(shell.Settings, shell.Focused);
+        foreach (var width in new[] { 700, 1000, 700 })
+        {
+            shell.Resize(width);
+            Assert.Same(shell.Settings, shell.Focused);
+            Assert.Contains(":focus-visible", shell.Settings.Classes);
+        }
+
+        // The pane is hidden, so the focus goes to the button that opens it, and back.
+        shell.Resize(500);
+        Assert.Same(shell.Toggle, shell.Focused);
+        shell.Resize(1000);
+        Assert.Same(shell.Runs, shell.Focused);
+        shell.OnPage.Focus();
+        foreach (var width in new[] { 500, 700, 1000 })
+        {
+            shell.Resize(width);
+            Assert.Same(shell.OnPage, shell.Focused);
+        }
+    }
+
     [AvaloniaFact]
     public void An_app_can_start_with_the_sidebar_closed()
     {

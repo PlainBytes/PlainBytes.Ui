@@ -22,10 +22,13 @@ internal sealed class AppShellLayout : AvaloniaObject
     private static readonly AttachedProperty<AppShellLayout?> LayoutProperty =
         AvaloniaProperty.RegisterAttached<AppShellLayout, SplitView, AppShellLayout?>("Layout");
 
+    /// <summary>Whether the sidebar opens in a wide window. On the shell, because it gets a new layout when it is shown again.</summary>
+    private static readonly AttachedProperty<bool?> IsOpenWhenWideProperty =
+        AvaloniaProperty.RegisterAttached<AppShellLayout, SplitView, bool?>("IsOpenWhenWide");
+
     private readonly SplitView shell;
     private TopLevel? window;
     private Form? form;
-    private bool isOpenAsSidebar;
     private InputElement? focusedBefore;
     private bool hadRingBefore;
 
@@ -39,7 +42,7 @@ internal sealed class AppShellLayout : AvaloniaObject
     {
         this.shell = shell;
         // Open, unless the app says otherwise.
-        isOpenAsSidebar = shell.IsPaneOpen || !shell.IsSet(SplitView.IsPaneOpenProperty);
+        if (shell.GetValue(IsOpenWhenWideProperty) is null) shell.SetValue(IsOpenWhenWideProperty, shell.IsPaneOpen || !shell.IsSet(SplitView.IsPaneOpenProperty));
         shell.AttachedToVisualTree += OnAttached;
         shell.DetachedFromVisualTree += OnDetached;
         shell.PaneOpened += OnOpened;
@@ -64,6 +67,8 @@ internal sealed class AppShellLayout : AvaloniaObject
         shell.PaneClosed -= OnClosed;
         shell.RemoveHandler(Button.ClickEvent, OnClick);
         Follow(null);
+        // A whole sidebar says itself whether it is open.
+        if (form == Form.Sidebar) shell.SetValue(IsOpenWhenWideProperty, null);
     }
 
     private void OnAttached(object? sender, VisualTreeAttachmentEventArgs e) => Follow(TopLevel.GetTopLevel(shell));
@@ -88,27 +93,36 @@ internal sealed class AppShellLayout : AvaloniaObject
         if (width <= 0) return;
         var next = width < RailFrom ? Form.Drawer : width < SidebarFrom ? Form.Rail : Form.Sidebar;
         if (next == form) return;
-        if (form == Form.Sidebar) isOpenAsSidebar = shell.IsPaneOpen;
+        if (form == Form.Sidebar) shell.SetValue(IsOpenWhenWideProperty, shell.IsPaneOpen);
         form = next;
+        var focused = window?.FocusManager?.GetFocusedElement() as InputElement;
+        var hadRing = HasRing(focused);
         focusedBefore = null;
         // Closed first, so a pane is never open as a drawer that nobody opened.
         if (next != Form.Sidebar) shell.SetCurrentValue(SplitView.IsPaneOpenProperty, false);
         shell.SetCurrentValue(SplitView.DisplayModeProperty, next == Form.Drawer ? SplitViewDisplayMode.Overlay : SplitViewDisplayMode.CompactInline);
-        if (next == Form.Sidebar) shell.SetCurrentValue(SplitView.IsPaneOpenProperty, isOpenAsSidebar);
+        if (next == Form.Sidebar) shell.SetCurrentValue(SplitView.IsPaneOpenProperty, shell.GetValue(IsOpenWhenWideProperty) ?? true);
+        if (focused is not null && shell.IsVisualAncestorOf(focused)) KeepFocus(focused, hadRing);
+    }
+
+    /// <summary>Gives the focus back to a part that was hidden for a moment, or to what leads to it when it is hidden now.</summary>
+    private void KeepFocus(InputElement focused, bool hadRing)
+    {
+        var next = focused.IsEffectivelyVisible ? focused
+            : IsDrawer ? shell.GetVisualDescendants().OfType<ToggleButton>().FirstOrDefault(button => button.Classes.Contains("sidebar-toggle"))
+            : FirstIn(Pane);
+        if (next is { IsFocused: false }) next.Focus(MethodFor(hadRing));
     }
 
     private void OnOpened(object? sender, RoutedEventArgs e)
     {
         if (e.Source != shell || !IsDrawer) return;
         focusedBefore = window?.FocusManager?.GetFocusedElement() as InputElement;
-        hadRingBefore = focusedBefore?.Classes.Contains(":focus-visible") ?? false;
+        hadRingBefore = HasRing(focusedBefore);
         // After the layout, which puts the content in a pane that was never shown.
         Dispatcher.UIThread.Post(() =>
         {
-            if (!IsDrawer || !shell.IsPaneOpen || Pane is not { } pane) return;
-            var first = pane.GetVisualDescendants().OfType<InputElement>()
-                .FirstOrDefault(element => element is { Focusable: true, IsTabStop: true, IsEffectivelyVisible: true, IsEffectivelyEnabled: true });
-            first?.Focus(Method);
+            if (IsDrawer && shell.IsPaneOpen) FirstIn(Pane)?.Focus(MethodFor(hadRingBefore));
         }, DispatcherPriority.Loaded);
     }
 
@@ -118,7 +132,7 @@ internal sealed class AppShellLayout : AvaloniaObject
         focusedBefore = null;
         // Unless the app moved the focus to the page itself.
         var focused = window?.FocusManager?.GetFocusedElement() as Visual;
-        if (focused is null || focused == back || Pane?.IsVisualAncestorOf(focused) == true) back.Focus(Method);
+        if (focused is null || focused == back || Pane?.IsVisualAncestorOf(focused) == true) back.Focus(MethodFor(hadRingBefore));
     }
 
     private void OnClick(object? sender, RoutedEventArgs e)
@@ -127,7 +141,12 @@ internal sealed class AppShellLayout : AvaloniaObject
     }
 
     /// <summary>Shows the focus ring only when it was shown before, as after a key and not after a click.</summary>
-    private NavigationMethod Method => hadRingBefore ? NavigationMethod.Tab : NavigationMethod.Unspecified;
+    private static NavigationMethod MethodFor(bool hadRing) => hadRing ? NavigationMethod.Tab : NavigationMethod.Unspecified;
+
+    private static bool HasRing(InputElement? element) => element?.Classes.Contains(":focus-visible") ?? false;
+
+    private static InputElement? FirstIn(Visual? part) => part?.GetVisualDescendants().OfType<InputElement>()
+        .FirstOrDefault(element => element is { Focusable: true, IsTabStop: true, IsEffectivelyVisible: true, IsEffectivelyEnabled: true });
 
     private Panel? Pane => shell.GetVisualDescendants().OfType<Panel>().FirstOrDefault(panel => panel.Name == "PART_PaneRoot" && panel.TemplatedParent == shell);
 }
