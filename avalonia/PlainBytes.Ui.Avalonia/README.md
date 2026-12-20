@@ -369,7 +369,7 @@ The frame of an app: a sidebar beside the page. `app-shell` goes on Avalonia's o
 - The button with `sidebar-toggle` shows only when there's a drawer. Opening the drawer moves the focus into it. Escape, a click outside it and any `nav` item close it, and the focus goes back.
 - Give each `nav` item `AutomationProperties.Name` and `ToolTip.Tip`. The rail hides the label, and then nothing else says what the icon is.
 - Use a `RadioButton` for a page and a `Button` for an action. Give the radio buttons one `GroupName`, also when they're in different panels.
-- For a context switcher, put a `Border` with `workspace` at the top, round a `Grid`. The rail shows only the first child of the grid. The `TextBlock` with `name` is the name, and any other is a path in mono.
+- For a context switcher, put a `Button` with `workspace` at the top, round a `Grid`, and give it a `MenuFlyout` as its `Flyout`, with `AutomationProperties.Name` and `ToolTip.Tip`. The rail shows only the first child of the grid, such as a `swatch`. The `TextBlock` with `name` is the name, and any other is a path in mono.
 - For a status line, put a `StackPanel` with `note` above the actions. The rail hides it.
 
 ## Tabs

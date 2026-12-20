@@ -174,8 +174,9 @@
   --app-shell-item-gap: 2px;
   --app-shell-icon-gap: 10px;
   --app-shell-count-weight: 500;
-  --app-shell-context-padding: 6px var(--space-2) var(--space-3);
-  --app-shell-context-margin: 0 0 var(--space-2) 0;
+  --app-shell-context-padding: 6px var(--space-2);
+  --app-shell-context-margin: 0 0 15px 0;
+  --app-shell-context-line-offset: 0 0 -7px 0;
   --app-shell-context-line: 0 0 1px 0;
   --app-shell-context-name-line: 18px;
   --app-shell-note-padding: 6px var(--space-2);

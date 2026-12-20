@@ -6,14 +6,14 @@
     <SplitView.Pane>
         <Grid RowDefinitions="*,Auto">
             <StackPanel Spacing="{DynamicResource AppShellItemGap}">
-                <Border Classes="workspace">
+                <Button x:Name="Workspace" Classes="workspace" AutomationProperties.Name="Workspace, shop" ToolTip.Tip="Workspace">
                     <Grid ColumnDefinitions="Auto,*,Auto" RowDefinitions="Auto,Auto">
                         <Border Classes="swatch" Background="{DynamicResource Cat3Brush}" />
                         <TextBlock Grid.Column="1" Classes="name">shop</TextBlock>
                         <PathIcon Grid.Column="2" Data="M0 0M24 24M12 3.94L7.47 8.47L6.94 9L8 10.06L12 6.06L15.47 9.53L16 10.06L17.06 9L16.53 8.47L12 3.94ZM12 17.94L8.53 14.47L8 13.94L6.94 15L12 20.06L17.06 15L16 13.94L12 17.94Z" />
                         <TextBlock Grid.Row="1" Grid.Column="1">/tmp/whiphand/shop</TextBlock>
                     </Grid>
-                </Border>
+                </Button>
                 <RadioButton x:Name="RunsItem" Classes="nav" GroupName="pages" IsChecked="True"
                              AutomationProperties.Name="Runs" ToolTip.Tip="Runs">
                     <DockPanel>

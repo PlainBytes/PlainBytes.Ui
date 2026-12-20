@@ -3,7 +3,7 @@
   "AppExample": { "status": "skipped", "reason": "An example screen, not a component." },
   "AppShell": {
     "status": "matched",
-    "items": ".pb-side__item, .pb-pagehead",
+    "items": ".pb-side__ws, .pb-side__item, .pb-pagehead",
     "notShown": [
       {
         "web": "is-open",

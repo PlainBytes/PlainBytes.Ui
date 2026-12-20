@@ -102,6 +102,7 @@ public class AppShellTests
         using var shell = new Shell(500);
         shell.Open();
         shell.Press(PhysicalKey.Tab);
+        shell.Press(PhysicalKey.Tab);
         Assert.Same(shell.Settings, shell.Focused);
         foreach (var width in new[] { 700, 1000, 700 })
         {
@@ -114,7 +115,7 @@ public class AppShellTests
         shell.Resize(500);
         Assert.Same(shell.Toggle, shell.Focused);
         shell.Resize(1000);
-        Assert.Same(shell.Runs, shell.Focused);
+        Assert.Same(shell.Context, shell.Focused);
         shell.OnPage.Focus();
         foreach (var width in new[] { 500, 700, 1000 })
         {
@@ -166,6 +167,57 @@ public class AppShellTests
         }
     }
 
+    [AvaloniaTheory]
+    [InlineData("Light")]
+    [InlineData("Dark")]
+    public void The_context_switcher_is_filled_at_hover_and_while_its_menu_is_open(string variant)
+    {
+        using var shell = new Shell(1000, variant: variant);
+        Assert.Equal(Colors.Transparent, ColourOf(shell.Context.Background));
+        shell.Window.MouseMove(shell.Middle(shell.Context));
+        Assert.Equal(Resource<Color>("SurfaceHover", variant), ColourOf(shell.Context.Background));
+        shell.Window.MouseMove(shell.Middle(shell.OnPage));
+        Assert.Equal(Colors.Transparent, ColourOf(shell.Context.Background));
+
+        shell.Context.Focus(NavigationMethod.Tab);
+        shell.Press(PhysicalKey.Enter);
+        Assert.True(shell.Context.Flyout!.IsOpen);
+        Assert.Equal(Resource<Color>("SurfaceHover", variant), ColourOf(shell.Context.Background));
+        shell.Press(PhysicalKey.Escape);
+        Assert.False(shell.Context.Flyout.IsOpen);
+        Assert.Equal(Colors.Transparent, ColourOf(shell.Context.Background));
+        Assert.Same(shell.Context, shell.Focused);
+    }
+
+    [AvaloniaTheory]
+    [InlineData(1000)]
+    [InlineData(700)]
+    public void The_line_under_the_context_switcher_is_not_part_of_the_button(double width)
+    {
+        using var shell = new Shell(width);
+        var line = shell.Context.GetVisualDescendants().OfType<Border>().Single(border => border.BorderThickness.Bottom > 0);
+        var bottom = line.TranslatePoint(new Point(0, line.Bounds.Height), shell.Context)!.Value.Y;
+        Assert.Equal(shell.Context.Bounds.Height + 7, bottom);
+        shell.Window.MouseMove(shell.Context.TranslatePoint(new Point(shell.Context.Bounds.Width / 2, bottom - 1), shell.Window)!.Value);
+        Assert.False(shell.Context.IsPointerOver);
+    }
+
+    [AvaloniaFact]
+    public void The_drawer_stays_open_while_the_context_is_changed()
+    {
+        using var shell = new Shell(500);
+        shell.Open();
+        shell.Context.Focus(NavigationMethod.Tab);
+        shell.Press(PhysicalKey.Enter);
+        Assert.True(shell.Context.Flyout!.IsOpen);
+        shell.Press(PhysicalKey.Escape);
+        Assert.False(shell.Context.Flyout.IsOpen);
+        Assert.True(shell.View.IsPaneOpen);
+        shell.Press(PhysicalKey.Escape);
+        Assert.False(shell.View.IsPaneOpen);
+        Assert.Same(shell.Toggle, shell.Focused);
+    }
+
     [AvaloniaFact]
     public void The_drawer_lies_over_the_page_with_a_scrim_between_them()
     {
@@ -186,14 +238,14 @@ public class AppShellTests
     {
         using var shell = new Shell(500);
         shell.Open();
-        Assert.Same(shell.Runs, shell.Focused);
+        Assert.Same(shell.Context, shell.Focused);
         var visited = new List<object?>();
-        for (var i = 0; i < 3; i++)
+        for (var i = 0; i < 4; i++)
         {
             shell.Press(PhysicalKey.Tab);
             visited.Add(shell.Focused);
         }
-        Assert.Equal([shell.Settings, shell.Action, shell.Runs], visited);
+        Assert.Equal([shell.Runs, shell.Settings, shell.Action, shell.Context], visited);
         shell.Press(PhysicalKey.Tab, RawInputModifiers.Shift);
         Assert.Same(shell.Action, shell.Focused);
     }
@@ -229,8 +281,8 @@ public class AppShellTests
         using var shell = new Shell(500);
         shell.Click(shell.Middle(shell.Toggle));
         Assert.Equal(240, shell.Sidebar);
-        Assert.Same(shell.Runs, shell.Focused);
-        Assert.DoesNotContain(":focus-visible", shell.Runs.Classes);
+        Assert.Same(shell.Context, shell.Focused);
+        Assert.DoesNotContain(":focus-visible", shell.Context.Classes);
         shell.Click(new Point(450, 250));
         Assert.Same(shell.Toggle, shell.Focused);
         Assert.DoesNotContain(":focus-visible", shell.Toggle.Classes);
@@ -302,10 +354,11 @@ public class AppShellTests
             View = new SplitView
             {
                 Classes = { "app-shell" },
-                Pane = new StackPanel { Children = { new Border { Classes = { "workspace" }, Child = Workspace() }, Runs, Settings, Note(), Action } },
+                Pane = new StackPanel { Children = { Context, Runs, Settings, Note(), Action } },
                 Content = Page,
             };
             Toggle.Bind(ToggleButton.IsCheckedProperty, new Binding(nameof(SplitView.IsPaneOpen)) { Source = View, Mode = BindingMode.TwoWay });
+            Context.Content = Workspace();
             set?.Invoke(View);
             Page.Children.AddRange([Toggle, OnPage]);
             Window = Show(View, variant, width, 300);
@@ -319,6 +372,7 @@ public class AppShellTests
         public ToggleButton Toggle { get; } = new() { Classes = { "icon", "sidebar-toggle" }, Content = new PathIcon() };
         public RadioButton Runs { get; } = new() { Classes = { "nav" }, IsChecked = true, Content = Item("Runs", "12") };
         public RadioButton Settings { get; } = new() { Classes = { "nav" }, Content = Item("Settings") };
+        public Button Context { get; } = new() { Classes = { "workspace" }, Flyout = new MenuFlyout { Items = { new MenuItem { Header = "shop" }, new MenuItem { Header = "docs" } } } };
         public Button Action { get; } = new() { Classes = { "nav" }, Content = new DockPanel { Children = { new PathIcon() } } };
         public Border Square { get; } = new() { Width = 8, Height = 8 };
 
