@@ -29,7 +29,7 @@ Light and dark follow the app's theme variant, which follows the system unless y
 - The design tokens, as resources.
 - Archivo in weights 400, 500, 600 and 700, and JetBrains Mono in 400 and 500, as `FontSans` and `FontMono`. Both fonts are in the package.
 - The Fluent accent, corner radii and focus ring.
-- The look of buttons, icon buttons and scroll bars. Other controls keep their Fluent look, with the accent, radii and font above.
+- The look of buttons, icon buttons and scroll bars, and classes for spinners and statuses. Other controls keep their Fluent look, with the accent, radii and font above.
 
 ## Buttons
 
@@ -102,6 +102,65 @@ Scroll bars take their own space and never hide while there is something to scro
 ```
 
 The theme sets Fluent's `ScrollBarSize` to 8. Controls that size their bars from it, such as a `DataGrid`, change with it.
+
+## Spinners
+
+`spinner` makes a `PathIcon` without `Data` a 16px spinner, for work that lasts longer than about 300ms. The hexagon is for one thing that is running, and `rhombi` for background work. `m` is 20px, for toolbars, and `l` is 32px, for a panel that is loading:
+
+```xml
+<StackPanel Orientation="Horizontal" Spacing="{DynamicResource Space2}">
+    <PathIcon Classes="spinner" AutomationProperties.Name="Loading run" />
+    <PathIcon Classes="spinner rhombi m" AutomationProperties.Name="Syncing" />
+</StackPanel>
+```
+
+When the word is beside the spinner, set `AutomationProperties.AccessibilityView="Raw"` on it instead of a name, so a screen reader doesn't say it twice.
+
+A spinner redraws in every frame while it is visible, and stops when it or a parent is hidden. One that is only scrolled out of view keeps running, so hide spinners you don't need.
+
+It stands still when the system asks for less motion, which is when "Animation effects" is turned off on Windows or "Reduce motion" is turned on in macOS. The setting is read when a spinner appears. On Linux there is nothing to read, so offer your own setting there. `ReduceMotion` in the app's resources wins over the system on every platform:
+
+```xml
+<Application.Resources>
+    <x:Boolean x:Key="ReduceMotion">True</x:Boolean>
+</Application.Resources>
+```
+
+## Statuses
+
+`status` makes a `ContentControl` a mark and a word. The content is the word, because the colour alone isn't enough:
+
+| Class | Mark |
+|---|---|
+| `running` | the hexagon spinner |
+| `ok` | filled, green |
+| `fail` | filled, red |
+| `wait` | filled, amber |
+| `interrupted` | hollow, amber |
+| `cancelled`, `pending` | hollow, grey |
+| `unknown` | filled, grey |
+
+`chip` adds a fill, for a status that stands on its own:
+
+```xml
+<StackPanel Orientation="Horizontal" Spacing="{DynamicResource Space4}">
+    <ContentControl Classes="status ok">succeeded</ContentControl>
+    <ContentControl Classes="status chip running">running</ContentControl>
+</StackPanel>
+```
+
+To bind the state, bind one class for each state you use:
+
+```xml
+<ContentControl Classes="status" Classes.running="{Binding IsRunning}" Classes.ok="{Binding IsOk}"
+                Content="{Binding StatusText}" />
+```
+
+`mark` makes a `Border` the mark alone, with the same classes except `running`. A screen reader doesn't see it, so put the word beside it or in the accessible name of its parent:
+
+```xml
+<Border Classes="mark fail" />
+```
 
 ## Tokens in your own XAML
 

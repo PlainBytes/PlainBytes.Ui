@@ -1,0 +1,41 @@
+<!--
+    Spinner. The spinner class makes a PathIcon without Data the 16px hexagon of live work. Classes: rhombi for the
+    other shape, m for 20px and l for 32px. Set AutomationProperties.Name, or hide it from screen readers when the
+    word is beside it. SpinnerDrawing draws it, because the dash runs round corners.
+-->
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:ui="using:PlainBytes.Ui">
+    <Styles.Resources>
+        <ControlTheme x:Key="SpinnerTheme" TargetType="PathIcon">
+            <Setter Property="Foreground" Value="{DynamicResource IndigoBrush}" />
+            <Setter Property="Width" Value="{DynamicResource IconS}" />
+            <Setter Property="Height" Value="{DynamicResource IconS}" />
+            <!-- A PathIcon is hidden from screen readers. A spinner says what is running. -->
+            <Setter Property="AutomationProperties.AccessibilityView" Value="Content" />
+            <Setter Property="AutomationProperties.ControlTypeOverride" Value="Image" />
+            <Setter Property="Template">
+                <ControlTemplate>
+                    <!-- The theme has no ReduceMotion key. An app adds it to decide instead of the system. -->
+                    <ui:SpinnerDrawing x:Name="Drawing" ReduceMotion="{DynamicResource ReduceMotion}" />
+                </ControlTemplate>
+            </Setter>
+
+            <Style Selector="^.m">
+                <Setter Property="Width" Value="{DynamicResource IconM}" />
+                <Setter Property="Height" Value="{DynamicResource IconM}" />
+            </Style>
+            <Style Selector="^.l">
+                <Setter Property="Width" Value="{DynamicResource SpinnerLarge}" />
+                <Setter Property="Height" Value="{DynamicResource SpinnerLarge}" />
+            </Style>
+            <Style Selector="^.rhombi /template/ ui|SpinnerDrawing#Drawing">
+                <Setter Property="IsRhombi" Value="True" />
+            </Style>
+        </ControlTheme>
+    </Styles.Resources>
+
+    <Style Selector="PathIcon.spinner">
+        <Setter Property="Theme" Value="{StaticResource SpinnerTheme}" />
+    </Style>
+</Styles>

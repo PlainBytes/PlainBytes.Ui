@@ -116,6 +116,10 @@
   --slider-thumb-height: 20px;
   --slider-thumb-hover: color-mix(in oklab, var(--indigo) 86%, var(--ink));
   --progress-bar-height: 8px;
+  --spinner-large: 32px;
+  --status-badge-gap: 6px;
+  --status-badge-chip-padding: 3px var(--space-2);
+  --status-badge-hollow-edge: 1.5px;
 }
 
 :root, :root[data-theme="light"] {

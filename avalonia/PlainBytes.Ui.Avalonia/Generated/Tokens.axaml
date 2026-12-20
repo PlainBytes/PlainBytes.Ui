@@ -450,4 +450,8 @@
   <x:Double x:Key="SliderThumbWidth">12</x:Double>
   <x:Double x:Key="SliderThumbHeight">20</x:Double>
   <x:Double x:Key="ProgressBarHeight">8</x:Double>
+  <x:Double x:Key="SpinnerLarge">32</x:Double>
+  <x:Double x:Key="StatusBadgeGap">6</x:Double>
+  <Thickness x:Key="StatusBadgeChipPadding">8,3,8,3</Thickness>
+  <Thickness x:Key="StatusBadgeHollowEdge">1.5,1.5,1.5,1.5</Thickness>
 </ResourceDictionary>
