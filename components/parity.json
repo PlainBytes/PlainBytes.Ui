@@ -8,7 +8,7 @@
   "DataTable": { "status": "skipped", "reason": "Needs the DataGrid package, which the Avalonia package doesn't depend on." },
   "Dialog": { "status": "pending", "issue": 29, "reason": "Not on Avalonia yet." },
   "DiffView": { "status": "skipped", "reason": "Needs a code editor package, which the Avalonia package doesn't depend on." },
-  "EmptyState": { "status": "pending", "issue": 28, "reason": "Not on Avalonia yet." },
+  "EmptyState": { "status": "matched", "items": ".pb-empty" },
   "Expander": { "status": "pending", "issue": 31, "reason": "Not on Avalonia yet." },
   "Field": { "status": "pending", "issue": 27, "reason": "Not on Avalonia yet." },
   "FileTree": { "status": "pending", "issue": 31, "reason": "Not on Avalonia yet." },
@@ -28,7 +28,16 @@
   "MessageBar": { "status": "pending", "issue": 28, "reason": "Not on Avalonia yet." },
   "NumberInput": { "status": "pending", "issue": 27, "reason": "Not on Avalonia yet." },
   "PaneHeader": { "status": "pending", "issue": 30, "reason": "Not on Avalonia yet." },
-  "ProgressBar": { "status": "pending", "issue": 28, "reason": "Not on Avalonia yet." },
+  "ProgressBar": {
+    "status": "matched",
+    "items": ".pb-progress",
+    "notShown": [
+      {
+        "web": ":indeterminate",
+        "reason": "Its only rule clears the filled part that Firefox draws. The bar then looks like the empty one, which is shown."
+      }
+    ]
+  },
   "ProjectCard": { "status": "web only", "reason": "Part of the PlainBytes site, which is a web page." },
   "Radio": { "status": "pending", "issue": 27, "reason": "Not on Avalonia yet." },
   "ReleaseEntry": { "status": "web only", "reason": "Part of the PlainBytes site, which is a web page." },
@@ -41,8 +50,8 @@
   "StatusBadge": { "status": "matched", "items": ".pb-status" },
   "Stepper": { "status": "pending", "issue": 31, "reason": "Not on Avalonia yet." },
   "Tabs": { "status": "pending", "issue": 30, "reason": "Not on Avalonia yet." },
-  "Tag": { "status": "pending", "issue": 28, "reason": "Not on Avalonia yet." },
+  "Tag": { "status": "matched", "items": ".pb-tag, .pb-swatch" },
   "Terminal": { "status": "pending", "issue": 31, "reason": "Not on Avalonia yet." },
   "Tooltip": { "status": "pending", "issue": 29, "reason": "Not on Avalonia yet." },
-  "VersionChip": { "status": "pending", "issue": 28, "reason": "Not on Avalonia yet." }
+  "VersionChip": { "status": "matched", "items": ".pb-version" }
 }

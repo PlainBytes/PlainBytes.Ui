@@ -1,0 +1,41 @@
+<!--
+    EmptyState. The empty class centres the parts of a StackPanel: a PathIcon, a TextBlock with the title class, a
+    TextBlock with one sentence and at most one Button. Set AutomationProperties.HeadingLevel on the title, usually 2.
+-->
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <!-- A StackPanel has no padding. -->
+    <Style Selector="StackPanel.empty">
+        <Setter Property="Margin" Value="{DynamicResource EmptyStatePadding}" />
+        <Setter Property="Spacing" Value="{DynamicResource Space3}" />
+    </Style>
+    <Style Selector="StackPanel.empty > :is(Control)">
+        <Setter Property="HorizontalAlignment" Value="Center" />
+    </Style>
+
+    <Style Selector="StackPanel.empty > PathIcon">
+        <Setter Property="Width" Value="{DynamicResource EmptyStateGlyphSize}" />
+        <Setter Property="Height" Value="{DynamicResource EmptyStateGlyphSize}" />
+        <Setter Property="Foreground" Value="{DynamicResource LineStrongBrush}" />
+        <Setter Property="AutomationProperties.AccessibilityView" Value="Raw" />
+    </Style>
+
+    <Style Selector="StackPanel.empty > TextBlock">
+        <Setter Property="Foreground" Value="{DynamicResource InkMutedBrush}" />
+        <Setter Property="FontFamily" Value="{DynamicResource TypeAppBodyFamily}" />
+        <Setter Property="FontSize" Value="{DynamicResource TypeAppBodySize}" />
+        <Setter Property="FontWeight" Value="{DynamicResource TypeAppBodyWeight}" />
+        <Setter Property="LineHeight" Value="{DynamicResource EmptyStateLineHeight}" />
+        <Setter Property="MaxWidth" Value="{DynamicResource EmptyStateTextWidth}" />
+        <Setter Property="TextAlignment" Value="Center" />
+        <Setter Property="TextWrapping" Value="Wrap" />
+    </Style>
+    <Style Selector="StackPanel.empty > TextBlock.title">
+        <Setter Property="Foreground" Value="{DynamicResource InkBrush}" />
+        <Setter Property="FontFamily" Value="{DynamicResource TypeAppHeadingFamily}" />
+        <Setter Property="FontSize" Value="{DynamicResource TypeAppHeadingSize}" />
+        <Setter Property="FontWeight" Value="{DynamicResource TypeAppHeadingWeight}" />
+        <Setter Property="LineHeight" Value="{DynamicResource TypeAppHeadingLineHeight}" />
+        <Setter Property="MaxWidth" Value="{x:Static x:Double.PositiveInfinity}" />
+    </Style>
+</Styles>

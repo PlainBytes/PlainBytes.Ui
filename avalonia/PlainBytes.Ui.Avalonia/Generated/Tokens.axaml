@@ -454,4 +454,16 @@
   <x:Double x:Key="StatusBadgeGap">6</x:Double>
   <Thickness x:Key="StatusBadgeChipPadding">8,3,8,3</Thickness>
   <Thickness x:Key="StatusBadgeHollowEdge">1.5,1.5,1.5,1.5</Thickness>
+  <x:Double x:Key="TagHeight">20</x:Double>
+  <Thickness x:Key="TagSidePadding">6,0</Thickness>
+  <x:Double x:Key="VersionChipHeight">23</x:Double>
+  <Thickness x:Key="VersionChipSidePadding">10,0</Thickness>
+  <x:Double x:Key="VersionChipLatestGap">10</x:Double>
+  <x:Double x:Key="VersionChipGap">6</x:Double>
+  <x:Double x:Key="VersionChipGlyphWidth">10</x:Double>
+  <x:Double x:Key="VersionChipGlyphHeight">6</x:Double>
+  <Thickness x:Key="EmptyStatePadding">24,48,24,48</Thickness>
+  <x:Double x:Key="EmptyStateGlyphSize">40</x:Double>
+  <x:Double x:Key="EmptyStateTextWidth">360</x:Double>
+  <x:Double x:Key="EmptyStateLineHeight">20</x:Double>
 </ResourceDictionary>

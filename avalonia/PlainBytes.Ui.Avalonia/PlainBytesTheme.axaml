@@ -19,4 +19,8 @@
     <StyleInclude Source="/Components/ScrollBar.axaml" />
     <StyleInclude Source="/Components/Spinner.axaml" />
     <StyleInclude Source="/Components/StatusBadge.axaml" />
+    <StyleInclude Source="/Components/Tag.axaml" />
+    <StyleInclude Source="/Components/VersionChip.axaml" />
+    <StyleInclude Source="/Components/EmptyState.axaml" />
+    <StyleInclude Source="/Components/ProgressBar.axaml" />
 </Styles>

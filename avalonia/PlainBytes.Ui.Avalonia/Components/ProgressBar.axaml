@@ -1,0 +1,79 @@
+<!--
+    ProgressBar. An 8px bar as wide as its container. ShowProgressText puts the value beside it, because the bar is too
+    thin to hold text. Without a known amount of work it is an empty track that doesn't move: use a spinner instead.
+-->
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:converters="using:Avalonia.Controls.Converters">
+    <Styles.Resources>
+        <converters:StringFormatConverter x:Key="ProgressBarTextConverter" />
+
+        <ControlTheme x:Key="{x:Type ProgressBar}" TargetType="ProgressBar">
+            <Setter Property="Background" Value="{DynamicResource LineBrush}" />
+            <Setter Property="Foreground" Value="{DynamicResource IndigoBrush}" />
+            <Setter Property="CornerRadius" Value="{DynamicResource RadiusXs}" />
+            <Setter Property="FontFamily" Value="{DynamicResource TypeAppMonoFamily}" />
+            <Setter Property="FontSize" Value="{DynamicResource TypeAppMonoSize}" />
+            <Setter Property="FontWeight" Value="{DynamicResource TypeAppMonoWeight}" />
+            <Setter Property="Template">
+                <ControlTemplate>
+                    <DockPanel HorizontalSpacing="{DynamicResource Space3}" VerticalSpacing="{DynamicResource Space1}">
+                        <!-- Screen readers get the value from the bar itself. -->
+                        <TextBlock x:Name="ValueText"
+                                   DockPanel.Dock="Right"
+                                   HorizontalAlignment="Center" VerticalAlignment="Center"
+                                   Foreground="{DynamicResource InkBrush}"
+                                   LineHeight="{DynamicResource TypeAppMonoLineHeight}"
+                                   IsVisible="{TemplateBinding ShowProgressText}"
+                                   AutomationProperties.AccessibilityView="Raw">
+                            <TextBlock.Text>
+                                <MultiBinding Converter="{StaticResource ProgressBarTextConverter}">
+                                    <TemplateBinding Property="ProgressTextFormat" />
+                                    <Binding Path="Value" RelativeSource="{RelativeSource TemplatedParent}" />
+                                    <TemplateBinding Property="Percentage" />
+                                    <TemplateBinding Property="Minimum" />
+                                    <TemplateBinding Property="Maximum" />
+                                </MultiBinding>
+                            </TextBlock.Text>
+                        </TextBlock>
+                        <Border x:Name="Track"
+                                Background="{TemplateBinding Background}"
+                                CornerRadius="{TemplateBinding CornerRadius}"
+                                ClipToBounds="True">
+                            <Panel>
+                                <Border x:Name="PART_Indicator" Background="{TemplateBinding Foreground}" />
+                            </Panel>
+                        </Border>
+                    </DockPanel>
+                </ControlTemplate>
+            </Setter>
+
+            <Style Selector="^:horizontal">
+                <Setter Property="VerticalAlignment" Value="Center" />
+            </Style>
+            <Style Selector="^:horizontal /template/ Border#Track">
+                <Setter Property="Height" Value="{DynamicResource ProgressBarHeight}" />
+            </Style>
+            <Style Selector="^:horizontal /template/ Border#PART_Indicator">
+                <Setter Property="HorizontalAlignment" Value="Left" />
+            </Style>
+
+            <Style Selector="^:vertical">
+                <Setter Property="HorizontalAlignment" Value="Center" />
+            </Style>
+            <Style Selector="^:vertical /template/ Border#Track">
+                <Setter Property="Width" Value="{DynamicResource ProgressBarHeight}" />
+            </Style>
+            <Style Selector="^:vertical /template/ Border#PART_Indicator">
+                <Setter Property="VerticalAlignment" Value="Bottom" />
+            </Style>
+            <Style Selector="^:vertical /template/ TextBlock#ValueText">
+                <Setter Property="DockPanel.Dock" Value="Bottom" />
+            </Style>
+
+            <Style Selector="^:indeterminate /template/ Border#PART_Indicator, ^:indeterminate /template/ TextBlock#ValueText">
+                <Setter Property="IsVisible" Value="False" />
+            </Style>
+        </ControlTheme>
+    </Styles.Resources>
+</Styles>

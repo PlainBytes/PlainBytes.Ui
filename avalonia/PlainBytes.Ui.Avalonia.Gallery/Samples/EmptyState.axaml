@@ -1,0 +1,15 @@
+<!--
+    The glyph is the web preview's 1 wide stroke as an outline, because a PathIcon fills its data. The edge belongs to
+    the preview, not to the component, and is inside its size there.
+-->
+<Panel xmlns="https://github.com/avaloniaui"
+       xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <Border x:Name="NoRuns" BorderBrush="{DynamicResource LineBrush}" BorderThickness="{DynamicResource HairlineThickness}">
+        <StackPanel Classes="empty">
+            <PathIcon Data="M0 0M24 24M6.5 3.62L6.5 20.38L19.9 12ZM7.5 5.42L18.0 12L7.5 18.58Z" />
+            <TextBlock Classes="title" AutomationProperties.HeadingLevel="2">No runs in this workspace</TextBlock>
+            <TextBlock>Pick a workflow and give it a goal. Each run keeps its log and the files its steps wrote.</TextBlock>
+            <Button Classes="primary">New run</Button>
+        </StackPanel>
+    </Border>
+</Panel>

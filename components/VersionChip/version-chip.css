@@ -1,5 +1,7 @@
 /* Version chip */
-.pb-version { display: inline-flex; align-items: stretch; font: 500 13px/1 var(--font-mono); white-space: nowrap; }
-.pb-version__num { display: inline-flex; align-items: center; padding: 5px 10px; border-radius: var(--radius-s); background: var(--surface-sunken); color: var(--ink); }
-.pb-version__latest { display: inline-flex; align-items: center; gap: 6px; padding: 5px 0 5px 10px; font-family: var(--font-sans); font-weight: 600; color: var(--magenta); }
-.pb-version__latest::before { content: ""; width: 10px; height: 6px; background: currentColor; clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%); }
+.pb-version { display: inline-flex; align-items: stretch; font: var(--type-version-weight) var(--type-version-size)/1 var(--font-mono); white-space: nowrap; }
+.pb-version__num { display: inline-flex; align-items: center; padding: 5px var(--version-chip-side-padding); border-radius: var(--radius-s); background: var(--surface-sunken); color: var(--ink); }
+.pb-version__latest { display: inline-flex; align-items: center; gap: var(--version-chip-gap); padding: 5px 0 5px var(--version-chip-latest-gap); font-family: var(--font-sans); font-weight: var(--type-label-weight); color: var(--magenta); }
+.pb-version__latest::before { content: ""; width: var(--version-chip-glyph-width); height: var(--version-chip-glyph-height); background: currentColor; clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%); }
+/* A fixed height, which the Avalonia theme shares, instead of the space above and below. */
+.pb-version__num, .pb-version__latest { height: var(--version-chip-height); padding-block: 0; }

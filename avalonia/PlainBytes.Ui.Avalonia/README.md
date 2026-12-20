@@ -29,7 +29,7 @@ Light and dark follow the app's theme variant, which follows the system unless y
 - The design tokens, as resources.
 - Archivo in weights 400, 500, 600 and 700, and JetBrains Mono in 400 and 500, as `FontSans` and `FontMono`. Both fonts are in the package.
 - The Fluent accent, corner radii and focus ring.
-- The look of buttons, icon buttons and scroll bars, and classes for spinners and statuses. Other controls keep their Fluent look, with the accent, radii and font above.
+- The look of buttons, icon buttons, scroll bars and progress bars, and classes for spinners, statuses, tags, versions and empty states. Other controls keep their Fluent look, with the accent, radii and font above.
 
 ## Buttons
 
@@ -161,6 +161,66 @@ To bind the state, bind one class for each state you use:
 ```xml
 <Border Classes="mark fail" />
 ```
+
+## Tags
+
+`tag` makes a `ContentControl` a small label that names a kind. Without another class it is grey. `indigo` is for structure, `ok`, `fail` and `wait` are for an outcome, and `mono` is for ids and names from code:
+
+```xml
+<StackPanel Orientation="Horizontal" Spacing="{DynamicResource Space2}">
+    <ContentControl Classes="tag">agent</ContentControl>
+    <ContentControl Classes="tag indigo">loop</ContentControl>
+    <ContentControl Classes="tag mono">feature/tags</ContentControl>
+</StackPanel>
+```
+
+`swatch` makes a `Border` a small square in a colour from `Cat1Brush` to `Cat8Brush`, beside the name of a workspace or a series:
+
+```xml
+<StackPanel Orientation="Horizontal" Spacing="{DynamicResource Space2}">
+    <Border Classes="swatch" Background="{DynamicResource Cat2Brush}" />
+    <TextBlock>api</TextBlock>
+</StackPanel>
+```
+
+## Versions
+
+`version` makes a `ContentControl` a chip for a version, written as it was tagged. `latest` adds the word "Latest", for the newest entry only:
+
+```xml
+<ContentControl Classes="version latest">1.2.0</ContentControl>
+```
+
+To translate the word, add it to the app's resources as `VersionChipLatest`:
+
+```xml
+<x:String x:Key="VersionChipLatest">Neueste</x:String>
+```
+
+## Empty states
+
+`empty` lays out a `StackPanel` for a view without content: an icon, a title, one sentence and at most one button.
+
+```xml
+<StackPanel Classes="empty">
+    <PathIcon Data="M0 0M24 24M4 11H20V13H4Z" />
+    <TextBlock Classes="title" AutomationProperties.HeadingLevel="2">No runs in this workspace</TextBlock>
+    <TextBlock>Pick a workflow and give it a goal.</TextBlock>
+    <Button Classes="primary">New run</Button>
+</StackPanel>
+```
+
+`HeadingLevel` makes the title a heading for screen readers, which skip the icon. Use the level that fits the page. The space around the panel is its `Margin`.
+
+## Progress bars
+
+A `ProgressBar` is 8px thick and as wide as its container. `ShowProgressText` puts the value beside it. Give it a name:
+
+```xml
+<ProgressBar Value="62" ShowProgressText="True" AutomationProperties.Name="Indexing files" />
+```
+
+With `IsIndeterminate` it is an empty track that doesn't move, and a screen reader still reads the `Value`. Use a spinner when the amount of work isn't known. Set a `Height` on a vertical bar unless its container gives it one.
 
 ## Tokens in your own XAML
 
