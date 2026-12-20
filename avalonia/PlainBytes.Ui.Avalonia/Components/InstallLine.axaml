@@ -131,7 +131,6 @@
                             <ContentPresenter x:Name="PART_HeaderPresenter"
                                               VerticalAlignment="Center"
                                               Foreground="{DynamicResource InkMutedBrush}"
-                                              TextBlock.LineHeight="{DynamicResource TypeCodeLineHeight}"
                                               Content="{TemplateBinding Header}"
                                               ContentTemplate="{TemplateBinding HeaderTemplate}" />
                             <ScrollViewer Grid.Column="1"
@@ -142,8 +141,15 @@
                                 <SelectableTextBlock x:Name="Command"
                                                      Background="Transparent"
                                                      FocusAdorner="{x:Null}"
-                                                     LineHeight="{DynamicResource TypeCodeLineHeight}"
-                                                     Text="{TemplateBinding Content}" />
+                                                     Text="{TemplateBinding Content}">
+                                    <SelectableTextBlock.LineHeight>
+                                        <MultiBinding Converter="{x:Static ui:LineHeights.Scaled}">
+                                            <Binding Path="FontSize" RelativeSource="{RelativeSource Self}" />
+                                            <DynamicResource ResourceKey="TypeCodeSize" />
+                                            <DynamicResource ResourceKey="TypeCodeLineHeight" />
+                                        </MultiBinding>
+                                    </SelectableTextBlock.LineHeight>
+                                </SelectableTextBlock>
                             </ScrollViewer>
                             <Button Grid.Column="2"
                                     Theme="{StaticResource InstallLineCopyTheme}"
@@ -157,5 +163,15 @@
 
     <Style Selector="HeaderedContentControl.install-line">
         <Setter Property="Theme" Value="{StaticResource InstallLineTheme}" />
+    </Style>
+    <!-- The sign before the command. -->
+    <Style Selector="HeaderedContentControl.install-line > :is(TextBlock)">
+        <Setter Property="LineHeight">
+            <MultiBinding Converter="{x:Static ui:LineHeights.Scaled}">
+                <Binding Path="FontSize" RelativeSource="{RelativeSource Self}" />
+                <DynamicResource ResourceKey="TypeCodeSize" />
+                <DynamicResource ResourceKey="TypeCodeLineHeight" />
+            </MultiBinding>
+        </Setter>
     </Style>
 </Styles>

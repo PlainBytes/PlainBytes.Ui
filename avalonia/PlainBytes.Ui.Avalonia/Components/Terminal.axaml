@@ -49,7 +49,6 @@
             <Setter Property="FontFamily" Value="{DynamicResource TypeAppMonoFamily}" />
             <Setter Property="FontSize" Value="{DynamicResource TypeAppMonoSize}" />
             <Setter Property="FontWeight" Value="{DynamicResource TypeAppMonoWeight}" />
-            <Setter Property="TextBlock.LineHeight" Value="{DynamicResource TypeAppMonoLineHeight}" />
             <Setter Property="FlowDirection" Value="LeftToRight" />
             <Setter Property="ItemContainerTheme" Value="{StaticResource TerminalLineTheme}" />
             <Setter Property="ScrollViewer.HorizontalScrollBarVisibility" Value="Auto" />
@@ -91,12 +90,28 @@
         <Setter Property="FontFamily" Value="{DynamicResource TypeAppMonoFamily}" />
         <Setter Property="FontSize" Value="{DynamicResource TypeAppMonoSize}" />
         <Setter Property="FontWeight" Value="{DynamicResource TypeAppMonoWeight}" />
-        <Setter Property="LineHeight" Value="{DynamicResource TypeAppMonoLineHeight}" />
+        <Setter Property="LineHeight">
+            <MultiBinding Converter="{x:Static ui:LineHeights.Scaled}">
+                <Binding Path="FontSize" RelativeSource="{RelativeSource Self}" />
+                <DynamicResource ResourceKey="TypeAppMonoSize" />
+                <DynamicResource ResourceKey="TypeAppMonoLineHeight" />
+            </MultiBinding>
+        </Setter>
         <!-- The viewer shows the focus, round the part that is in view. -->
         <Setter Property="FocusAdorner" Value="{x:Null}" />
     </Style>
 
     <Style Selector="ListBox.terminal">
         <Setter Property="Theme" Value="{StaticResource TerminalListTheme}" />
+    </Style>
+    <!-- The text of a line, or texts beside each other in it. -->
+    <Style Selector="ListBox.terminal ListBoxItem > :is(TextBlock), ListBox.terminal ListBoxItem > :is(Panel) > :is(TextBlock)">
+        <Setter Property="LineHeight">
+            <MultiBinding Converter="{x:Static ui:LineHeights.Scaled}">
+                <Binding Path="FontSize" RelativeSource="{RelativeSource Self}" />
+                <DynamicResource ResourceKey="TypeAppMonoSize" />
+                <DynamicResource ResourceKey="TypeAppMonoLineHeight" />
+            </MultiBinding>
+        </Setter>
     </Style>
 </Styles>

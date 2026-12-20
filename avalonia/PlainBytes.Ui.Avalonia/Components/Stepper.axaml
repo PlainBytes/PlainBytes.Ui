@@ -6,7 +6,8 @@
     makes a Border the line between two steps, and loop a HeaderedContentControl the box round the steps that repeat.
 -->
 <Styles xmlns="https://github.com/avaloniaui"
-        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:ui="using:PlainBytes.Ui">
     <Styles.Resources>
         <ControlTheme x:Key="StepTheme" TargetType="Button">
             <Setter Property="Background" Value="{DynamicResource SurfaceBrush}" />
@@ -90,7 +91,6 @@
                                           FontFamily="{DynamicResource TypeAppMonoFamily}"
                                           FontSize="{DynamicResource StepperLabelSize}"
                                           FontWeight="{DynamicResource StepperLabelWeight}"
-                                          TextBlock.LineHeight="{DynamicResource StepperLabelLine}"
                                           Content="{TemplateBinding Header}"
                                           ContentTemplate="{TemplateBinding HeaderTemplate}" />
                         <ContentPresenter x:Name="PART_ContentPresenter"
@@ -129,6 +129,15 @@
 
     <!-- A control theme can't reach the content, so these are set from here. -->
 
+    <Style Selector="HeaderedContentControl.loop > :is(TextBlock)">
+        <Setter Property="LineHeight">
+            <MultiBinding Converter="{x:Static ui:LineHeights.Scaled}">
+                <Binding Path="FontSize" RelativeSource="{RelativeSource Self}" />
+                <DynamicResource ResourceKey="StepperLabelSize" />
+                <DynamicResource ResourceKey="StepperLabelLine" />
+            </MultiBinding>
+        </Setter>
+    </Style>
     <Style Selector="Button.step > Grid">
         <Setter Property="ColumnSpacing" Value="{DynamicResource Space2}" />
     </Style>
@@ -139,7 +148,13 @@
         <Setter Property="FontFamily" Value="{DynamicResource TypeAppBodyFamily}" />
         <Setter Property="FontSize" Value="{DynamicResource TypeAppBodySize}" />
         <Setter Property="FontWeight" Value="{DynamicResource TypeAppLabelWeight}" />
-        <Setter Property="LineHeight" Value="{DynamicResource StepperNameLine}" />
+        <Setter Property="LineHeight">
+            <MultiBinding Converter="{x:Static ui:LineHeights.Scaled}">
+                <Binding Path="FontSize" RelativeSource="{RelativeSource Self}" />
+                <DynamicResource ResourceKey="TypeAppBodySize" />
+                <DynamicResource ResourceKey="StepperNameLine" />
+            </MultiBinding>
+        </Setter>
     </Style>
     <Style Selector="Button.step > Grid > TextBlock.number">
         <Setter Property="Grid.Column" Value="0" />
@@ -154,7 +169,13 @@
         <Setter Property="Grid.Row" Value="1" />
         <Setter Property="FontSize" Value="{DynamicResource TypeAppCaptionSize}" />
         <Setter Property="FontWeight" Value="{DynamicResource TypeAppCaptionWeight}" />
-        <Setter Property="LineHeight" Value="{DynamicResource TypeAppCaptionLineHeight}" />
+        <Setter Property="LineHeight">
+            <MultiBinding Converter="{x:Static ui:LineHeights.Scaled}">
+                <Binding Path="FontSize" RelativeSource="{RelativeSource Self}" />
+                <DynamicResource ResourceKey="TypeAppCaptionSize" />
+                <DynamicResource ResourceKey="TypeAppCaptionLineHeight" />
+            </MultiBinding>
+        </Setter>
         <Setter Property="Foreground" Value="{DynamicResource InkMutedBrush}" />
     </Style>
 

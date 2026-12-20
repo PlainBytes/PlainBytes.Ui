@@ -4,7 +4,8 @@
     mirrors it with the rest.
 -->
 <Styles xmlns="https://github.com/avaloniaui"
-        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:ui="using:PlainBytes.Ui">
     <Styles.Resources>
         <!-- The two edges of the turned square that the CSS draws, in each direction. -->
         <StreamGeometry x:Key="ExpanderChevronRight">M0.739 -0.182L1.8 -1.243L6.043 3L1.8 7.243L0.739 6.182L3.921 3Z</StreamGeometry>
@@ -22,7 +23,6 @@
             <Setter Property="FontFamily" Value="{DynamicResource TypeAppLabelFamily}" />
             <Setter Property="FontSize" Value="{DynamicResource TypeAppLabelSize}" />
             <Setter Property="FontWeight" Value="{DynamicResource TypeAppLabelWeight}" />
-            <Setter Property="TextBlock.LineHeight" Value="{DynamicResource TypeAppLabelLineHeight}" />
             <Setter Property="DockPanel.Dock" Value="Top" />
             <Setter Property="HorizontalAlignment" Value="Stretch" />
             <Setter Property="Cursor" Value="Hand" />
@@ -68,7 +68,6 @@
             <Setter Property="FontFamily" Value="{DynamicResource TypeAppBodyFamily}" />
             <Setter Property="FontSize" Value="{DynamicResource TypeAppBodySize}" />
             <Setter Property="FontWeight" Value="{DynamicResource TypeAppBodyWeight}" />
-            <Setter Property="TextBlock.LineHeight" Value="{DynamicResource TypeAppBodyLineHeight}" />
             <Setter Property="HorizontalAlignment" Value="Stretch" />
             <Setter Property="HorizontalContentAlignment" Value="Stretch" />
             <Setter Property="VerticalContentAlignment" Value="Stretch" />
@@ -142,12 +141,37 @@
         </ControlTheme>
     </Styles.Resources>
 
+    <!-- Only on the text that is the title or the content, or stands in the grid of the title. -->
+    <Style Selector="Expander > :is(TextBlock)">
+        <Setter Property="LineHeight">
+            <MultiBinding Converter="{x:Static ui:LineHeights.Scaled}">
+                <Binding Path="FontSize" RelativeSource="{RelativeSource Self}" />
+                <DynamicResource ResourceKey="TypeAppBodySize" />
+                <DynamicResource ResourceKey="TypeAppBodyLineHeight" />
+            </MultiBinding>
+        </Setter>
+    </Style>
+    <Style Selector="Expander /template/ ToggleButton#ExpanderHeader > :is(TextBlock), Expander > Grid > TextBlock">
+        <Setter Property="LineHeight">
+            <MultiBinding Converter="{x:Static ui:LineHeights.Scaled}">
+                <Binding Path="FontSize" RelativeSource="{RelativeSource Self}" />
+                <DynamicResource ResourceKey="TypeAppLabelSize" />
+                <DynamicResource ResourceKey="TypeAppLabelLineHeight" />
+            </MultiBinding>
+        </Setter>
+    </Style>
     <!-- A short fact at the right of the title. The title's grid is the expander's own child, as the content is. -->
     <Style Selector="Expander > Grid > TextBlock.facts">
         <Setter Property="VerticalAlignment" Value="Center" />
         <Setter Property="Foreground" Value="{DynamicResource InkMutedBrush}" />
         <Setter Property="FontSize" Value="{DynamicResource TypeAppCaptionSize}" />
         <Setter Property="FontWeight" Value="{DynamicResource TypeAppCaptionWeight}" />
-        <Setter Property="LineHeight" Value="{DynamicResource TypeAppCaptionLineHeight}" />
+        <Setter Property="LineHeight">
+            <MultiBinding Converter="{x:Static ui:LineHeights.Scaled}">
+                <Binding Path="FontSize" RelativeSource="{RelativeSource Self}" />
+                <DynamicResource ResourceKey="TypeAppCaptionSize" />
+                <DynamicResource ResourceKey="TypeAppCaptionLineHeight" />
+            </MultiBinding>
+        </Setter>
     </Style>
 </Styles>
