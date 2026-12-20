@@ -16,7 +16,6 @@
             <Setter Property="FontFamily" Value="{DynamicResource TypeAppBodyFamily}" />
             <Setter Property="FontSize" Value="{DynamicResource TypeAppBodySize}" />
             <Setter Property="FontWeight" Value="{DynamicResource TypeAppBodyWeight}" />
-            <Setter Property="TextBlock.LineHeight" Value="{DynamicResource TypeAppBodyLineHeight}" />
             <Setter Property="AutomationProperties.AccessibilityView" Value="Control" />
             <Setter Property="AutomationProperties.ControlTypeOverride" Value="Group" />
             <Setter Property="AutomationProperties.LiveSetting" Value="Polite" />
@@ -96,5 +95,16 @@
         <Setter Property="Orientation" Value="Horizontal" />
         <Setter Property="Spacing" Value="{DynamicResource Space2}" />
         <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+
+    <!-- Only on its own text, so larger text that an app puts in isn't cut. -->
+    <Style Selector="HeaderedContentControl.message > :is(TextBlock), HeaderedContentControl.message > WrapPanel > :is(TextBlock)">
+        <Setter Property="LineHeight">
+            <MultiBinding Converter="{x:Static ui:LineHeights.Scaled}">
+                <Binding Path="FontSize" RelativeSource="{RelativeSource Self}" />
+                <DynamicResource ResourceKey="TypeAppBodySize" />
+                <DynamicResource ResourceKey="TypeAppBodyLineHeight" />
+            </MultiBinding>
+        </Setter>
     </Style>
 </Styles>

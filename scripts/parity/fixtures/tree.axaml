@@ -12,6 +12,11 @@
             <Setter Property="CornerRadius" Value="4" />
             <Setter Property="FontSize" Value="14" />
             <Setter Property="Foreground" Value="{DynamicResource InkBrush}" />
+            <Setter Property="FocusAdorner">
+                <FocusAdornerTemplate>
+                    <Border CornerRadius="4" BorderBrush="{DynamicResource IndigoBrush}" BorderThickness="2" />
+                </FocusAdornerTemplate>
+            </Setter>
             <Setter Property="Template">
                 <ControlTemplate TargetType="TreeViewItem">
                     <Border x:Name="Row" Height="32" Padding="8,0" CornerRadius="{TemplateBinding CornerRadius}" Background="Transparent">

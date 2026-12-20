@@ -18,7 +18,7 @@
   "Dialog": { "status": "matched", "items": ".pb-dialog, .pb-btn" },
   "DiffView": { "status": "skipped", "reason": "Needs a code editor package, which the Avalonia package doesn't depend on." },
   "EmptyState": { "status": "matched", "items": ".pb-empty" },
-  "Expander": { "status": "pending", "issue": 31, "reason": "Not on Avalonia yet." },
+  "Expander": { "status": "matched", "items": ".pb-expander" },
   "Field": {
     "status": "matched",
     "theme": ["Field", "Select", "Check"],
@@ -28,12 +28,13 @@
       { "avalonia": "revealPasswordButton", "reason": "Fluent's own class, which the web field doesn't have." }
     ]
   },
-  "FileTree": { "status": "pending", "issue": 31, "reason": "Not on Avalonia yet." },
+  "FileTree": { "status": "matched", "items": ".pb-tree__row:nth-child(-n+10)" },
   "IconButton": {
     "status": "matched",
     "items": ".pb-iconbtn, .pb-tip"
   },
-  "InstallLine": { "status": "pending", "issue": 31, "reason": "Not on Avalonia yet." },
+  "InstallLine": { "status": "matched", "items": ".pb-code" },
+  "List": { "status": "matched", "items": ".pb-list__row" },
   "Menu": { "status": "matched", "items": ".pb-menu, .pb-menu__item" },
   "MessageBar": { "status": "matched", "items": ".pb-msg" },
   "NumberInput": { "status": "matched", "items": ".pb-field" },
@@ -70,10 +71,10 @@
     "items": ".pb-pane, .pb-split__handle"
   },
   "StatusBadge": { "status": "matched", "items": ".pb-status" },
-  "Stepper": { "status": "pending", "issue": 31, "reason": "Not on Avalonia yet." },
+  "Stepper": { "status": "matched", "items": ".pb-step, .pb-steps__loop" },
   "Tabs": { "status": "matched", "items": ".pb-tab" },
   "Tag": { "status": "matched", "items": ".pb-tag, .pb-swatch" },
-  "Terminal": { "status": "pending", "issue": 31, "reason": "Not on Avalonia yet." },
+  "Terminal": { "status": "matched", "items": ".pb-term, [title^=ANSI]" },
   "Tooltip": {
     "status": "matched",
     "items": ".pb-iconbtn, .pb-btn, .pb-tip",

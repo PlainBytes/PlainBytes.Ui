@@ -29,7 +29,7 @@ Light and dark follow the app's theme variant, which follows the system unless y
 - The design tokens, as resources.
 - Archivo in weights 400, 500, 600 and 700, and JetBrains Mono in 400 and 500, as `FontSans` and `FontMono`. Both fonts are in the package.
 - The Fluent accent, corner radii and focus ring.
-- The look of buttons, icon buttons, fields, text inputs, selects, checkboxes, switches, radio buttons, number inputs, sliders, tabs, tooltips, menus, flyouts, dialogs, progress bars and scroll bars, the parts of an app's layout, and classes for spinners, statuses, tags, versions, message bars and empty states, all below. Other controls keep their Fluent look, with the accent, radii and font above.
+- The look of buttons, icon buttons, fields, text inputs, selects, checkboxes, switches, radio buttons, number inputs, sliders, tabs, tooltips, menus, flyouts, dialogs, progress bars, scroll bars, expanders, trees and lists, the parts of an app's layout, and classes for spinners, statuses, tags, versions, message bars, empty states, the steps of a run, install lines and terminal output, all below. Other controls keep their Fluent look, with the accent, radii and font above.
 
 ## Buttons
 
@@ -612,6 +612,154 @@ On Windows and macOS, a screen reader says the word and the sentence when the ba
 ```
 
 `HeadingLevel` makes the title a heading for screen readers, which skip the icon. Use the level that fits the page. The space around the panel is its `Margin`.
+
+## Steppers
+
+`steps` makes a `WrapPanel` the row of a run's steps. `step` makes a `Button` the tile of one step, `link` a `Border` the line between two, and `loop` a `HeaderedContentControl` the box round the steps that repeat:
+
+```xml
+<WrapPanel Classes="steps">
+    <Button Classes="step ok" AutomationProperties.Name="1 plan, agent · 4m 12s, succeeded">
+        <Grid ColumnDefinitions="Auto,Auto,*" RowDefinitions="Auto,Auto">
+            <TextBlock Classes="number">1</TextBlock>
+            <Border Classes="mark" />
+            <TextBlock>plan</TextBlock>
+            <TextBlock Classes="facts">agent · 4m 12s</TextBlock>
+        </Grid>
+    </Button>
+    <Border Classes="link" />
+    <HeaderedContentControl Classes="loop" Header="fix-cycle 2/3">
+        <WrapPanel>
+            <Button Classes="step running current" AutomationProperties.Name="2 tests, command · 41s, running">
+                <Grid ColumnDefinitions="Auto,Auto,*" RowDefinitions="Auto,Auto">
+                    <TextBlock Classes="number">2</TextBlock>
+                    <PathIcon Classes="spinner" />
+                    <TextBlock>tests</TextBlock>
+                    <TextBlock Classes="facts">command · 41s</TextBlock>
+                </Grid>
+            </Button>
+        </WrapPanel>
+    </HeaderedContentControl>
+</WrapPanel>
+```
+
+- The state is `ok`, `running`, `wait`, `fail` or `pending`, and colours the mark and the edge. `current` is the selected step and combines with each.
+- For a step whose state changes, put both a `mark` and a `spinner` in the grid. The one for the state shows. Bind one class for each state, such as `Classes.running="{Binding IsRunning}"`.
+- Give each step `AutomationProperties.Name` with its number, name, facts and state. A screen reader otherwise says only the number.
+- Steps that don't fit go on the next line, also in a loop that has a `WrapPanel`. The label of a loop stands 9px above it, so leave room there.
+
+## Install lines
+
+`install-line` makes a `HeaderedContentControl` a shell command with a Copy button:
+
+```xml
+<HeaderedContentControl Classes="install-line">dotnet add package PlainBytes.System.Extensions</HeaderedContentControl>
+```
+
+- The content is the command, as text. The prompt is the header, `$` unless you set another, and isn't copied.
+- The button says "Copied" for 1.4 seconds. Without a clipboard, or when it refuses, the button says "Select to copy". Screen readers say both.
+- Change the words with the resources `InstallLineCopyText`, `InstallLineCopiedText` and `InstallLineFailedText`.
+- A long command scrolls sideways: with the arrow keys, Home and End when it has the focus.
+
+## Terminal output
+
+`terminal` makes a `ScrollViewer` with a `SelectableTextBlock` the output of a command. Give the parts their colours as runs:
+
+```xml
+<ScrollViewer Classes="terminal" AutomationProperties.Name="Run log">
+    <SelectableTextBlock>
+        <Run Text="10:01:10 " Foreground="{DynamicResource AnsiBrightBlackBrush}" /><Run Text="✓" Foreground="{DynamicResource AnsiGreenBrush}" /><Run Text=" done, exit code 0" /><LineBreak />
+        <Run Text="10:04:00 " Foreground="{DynamicResource AnsiBrightBlackBrush}" /><Run Text="waiting on you" Foreground="{DynamicResource AnsiYellowBrush}" FontWeight="Medium" />
+    </SelectableTextBlock>
+</ScrollViewer>
+```
+
+- The theme doesn't read escape codes. Your app maps them to the 16 `Ansi…Brush` resources.
+- Two runs on separate lines of XAML get a space between them.
+- Give it a `MaxHeight` to have it scroll. The arrow keys, Home and End scroll it when it has the focus.
+
+For a log of more than a few hundred lines, use a `ListBox`. It builds only the lines in view:
+
+```xml
+<ListBox Classes="terminal" SelectionMode="Multiple" ItemsSource="{Binding Lines}" AutomationProperties.Name="Run log">
+    <ListBox.ItemTemplate>
+        <DataTemplate x:DataType="local:LogLine">
+            <TextBlock Text="{Binding Text}" Foreground="{Binding Level, Converter={x:Static local:LogLine.Brush}}" />
+        </DataTemplate>
+    </ListBox.ItemTemplate>
+</ListBox>
+```
+
+- It selects whole lines. With `SelectionMode="Multiple"`, which a theme can't set, Ctrl and Shift select more than one. The copy keys copy them from top to bottom, as the `ToString()` of each item, so override that when your items aren't strings.
+- While the reader is at the end, new lines keep it there, also when the oldest ones go or another `ItemsSource` comes. A new log starts at the top: call `ScrollIntoView` for the last line to start at the end.
+- Setting `SelectedIndex` doesn't scroll to the line. Call `ScrollIntoView` too.
+
+## Expanders
+
+An `Expander` needs no class. It is as wide as its place, and a title that is a string is enough. For a short fact at the right of the title, use a grid:
+
+```xml
+<Expander IsExpanded="True" AutomationProperties.Name="Advanced settings, 2 changed">
+    <Expander.Header>
+        <Grid ColumnDefinitions="*,Auto">
+            <TextBlock>Advanced settings</TextBlock>
+            <TextBlock Grid.Column="1" Classes="facts">2 changed</TextBlock>
+        </Grid>
+    </Expander.Header>
+    <TextBlock TextWrapping="Wrap">Runs stop after 30 minutes and keep their worktree.</TextBlock>
+</Expander>
+```
+
+- A screen reader says the first text of the title. Give the expander `AutomationProperties.Name` to have it say the fact too.
+- It opens at once. Set `ContentTransition` for a motion of your own.
+- Put 4px between several.
+
+## File trees
+
+Every `TreeView` has the rows of a file tree, without a class. For an icon, a name and a fact at the right, the header is a grid with the class `row`:
+
+```xml
+<TreeView ItemsSource="{Binding Nodes}" AutomationProperties.Name="Files">
+    <TreeView.ItemTemplate>
+        <TreeDataTemplate ItemsSource="{Binding Children}">
+            <Grid Classes="row" ColumnDefinitions="Auto,*,Auto" ToolTip.Tip="{Binding Name}">
+                <PathIcon Data="{Binding Icon}" />
+                <TextBlock Classes="file" Text="{Binding Name}" />
+                <TextBlock Classes="facts" Text="{Binding Change}" />
+            </Grid>
+        </TreeDataTemplate>
+    </TreeView.ItemTemplate>
+</TreeView>
+```
+
+- The icons are yours: 24 by 24 drawings with a single stroke. They turn indigo in the selected row.
+- A long name ends in an ellipsis. With `file`, a name of more than 16 characters is cut in its middle, so its last 10 characters and the extension stay. Put the full name in a tooltip.
+- The tree doesn't scroll sideways. Set `ScrollViewer.HorizontalScrollBarVisibility="Auto"` on it if yours has to. Names are then never cut.
+- Up, Down, Home and End go through the rows that are open. Shutting a folder round the selected row selects the folder, so Tab can still get past the tree.
+- A shut folder builds no rows, and an open one builds all of its rows at once. With thousands of files in one folder, load them in parts or use a list. To load a folder when it opens, give it one placeholder row and replace that when `IsExpanded` turns true.
+
+## Lists
+
+Every `ListBox` is a plain list without a box, and needs no class. Its rows are at least 32px high. A string is enough for a row, and the `row` grid of a [file tree](#file-trees) works here too:
+
+```xml
+<ListBox ItemsSource="{Binding Artifacts}" AutomationProperties.Name="Artifacts">
+    <ListBox.ItemTemplate>
+        <DataTemplate>
+            <Grid Classes="row" ColumnDefinitions="Auto,*,Auto">
+                <PathIcon Data="{Binding Icon}" />
+                <TextBlock Classes="file" Text="{Binding Name}" />
+                <TextBlock Classes="facts" Text="{Binding Size}" />
+            </Grid>
+        </DataTemplate>
+    </ListBox.ItemTemplate>
+</ListBox>
+```
+
+- Selecting is Avalonia's own. `SelectionMode="Multiple"` selects more than one row with Shift, Ctrl and Ctrl+A.
+- It builds only the rows in view, so a list can have many thousands.
+- There are no lines between the rows. For those, give the rows a `BorderBrush`, a `BorderThickness` and a `CornerRadius` of 0 in a style.
+- The suggestions of an `AutoCompleteBox` have these rows too. The date and time pickers keep theirs.
 
 ## Progress bars
 

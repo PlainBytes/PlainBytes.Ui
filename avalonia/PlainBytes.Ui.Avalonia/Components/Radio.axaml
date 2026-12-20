@@ -49,7 +49,6 @@
                                           Grid.Column="1"
                                           VerticalAlignment="Center"
                                           TextWrapping="Wrap"
-                                          TextBlock.LineHeight="{DynamicResource TypeAppBodyLineHeight}"
                                           RecognizesAccessKey="True"
                                           Content="{TemplateBinding Content}"
                                           ContentTemplate="{TemplateBinding ContentTemplate}" />
@@ -94,5 +93,16 @@
     </Style>
     <Style Selector="StackPanel.radios:error RadioButton:not(:disabled) /template/ Border#Box">
         <Setter Property="BorderBrush" Value="{DynamicResource SignalFailBrush}" />
+    </Style>
+
+    <!-- Only on its own text, so larger text that an app puts in isn't cut. -->
+    <Style Selector="RadioButton > :is(TextBlock)">
+        <Setter Property="LineHeight">
+            <MultiBinding Converter="{x:Static pb:LineHeights.Scaled}">
+                <Binding Path="FontSize" RelativeSource="{RelativeSource Self}" />
+                <DynamicResource ResourceKey="TypeAppBodySize" />
+                <DynamicResource ResourceKey="TypeAppBodyLineHeight" />
+            </MultiBinding>
+        </Setter>
     </Style>
 </Styles>

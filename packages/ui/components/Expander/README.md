@@ -7,6 +7,7 @@ A title that shows or hides the content below it, for settings and details that 
 - The body is `app-body`, in line with the title.
 - Hover: `surface-hover` on the head. Focus: the standard `indigo` ring round the head. It opens and closes at once, without motion.
 - There is no disabled state. Leave the expander out when it has nothing to show.
+- On Avalonia an app can disable it, which mutes the title, and it can open up, left or right too. The chevron then points to the content when open.
 
 ## Markup
 

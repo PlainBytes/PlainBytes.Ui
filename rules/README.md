@@ -71,6 +71,6 @@
 ## Components
 
 - **Site**: `SiteHeader`, `Button`, `ProjectCard`, `VersionChip`, `InstallLine` and `ReleaseEntry` cover the site: landing grid, project overview, docs and changelog.
-- **Apps**: `AppShell`, `SplitView`, `PaneHeader`, `FileTree`, `Tabs`, `Stepper`, `Expander`, `DataTable`, `AppButton`, `IconButton`, `Tooltip`, `Menu`, `Field`, `Radio`, `NumberInput`, `Slider`, `StatusBadge`, `Tag`, `Spinner`, `ProgressBar`, `MessageBar`, `Dialog`, `EmptyState`, `CodeView`, `DiffView` and `Terminal` cover desktop and web apps. `AppExample` puts them together as Whiphand's run view.
+- **Apps**: `AppShell`, `SplitView`, `PaneHeader`, `FileTree`, `Tabs`, `Stepper`, `Expander`, `List`, `DataTable`, `AppButton`, `IconButton`, `Tooltip`, `Menu`, `Field`, `Radio`, `NumberInput`, `Slider`, `StatusBadge`, `Tag`, `Spinner`, `ProgressBar`, `MessageBar`, `Dialog`, `EmptyState`, `CodeView`, `DiffView` and `Terminal` cover desktop and web apps. `AppExample` puts them together as Whiphand's run view.
 
 Their classes are in `components.css` (`@plainbytes/ui/components.css`); each folder's README says what to pass in. The rules for apps, terminal UIs and Fluent UI are in `apps.md`, next to this file.

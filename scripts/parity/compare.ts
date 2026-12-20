@@ -49,9 +49,8 @@ export function compare(where: Where, web: Measurement, avalonia: Measurement): 
   for (const [item, labels, others] of [[null, web.labels, avalonia.labels] as const, ...web.items.map((item, i) => [i, item.labels, avalonia.items[i].labels] as const)]) {
     for (const label of labels) if (!others.includes(label)) add(item, 'accessible name', `"${label}"`, others.map((l) => `"${l}"`).join(', ') || 'none');
   }
-  // A part in another place has nothing to be measured from.
-  if (differences.some((d) => d.property === 'place')) return [...problems, ...differences];
-  const parents = web.items.map((item) => item.parent);
+  // An item in another place on one side is measured from the page on both, so the rest of it is compared all the same.
+  const parents = web.items.map((item, i) => (item.parent === avalonia.items[i].parent ? item.parent : null));
   /** What is said about the sample at rest, and about each item when the pointer is on it, also when a stop in it is what takes the pointer. */
   const said = new Set<string>();
   for (const shot of web.shots) {
@@ -293,13 +292,13 @@ function tidy(things: Placed[]): Placed[] {
   return [...joinText(things.filter((t) => t.kind === 'text')), ...joinBoxes(things.filter((t) => t.kind === 'box')).flatMap(splitEdges), ...things.filter((t) => t.kind === 'icon')];
 }
 
-/** Pieces of a paragraph that follow each other on a line in one style are one text, however they were written. */
+/** Pieces of a paragraph that follow each other on a line in one style are one text, however they were written. So are pieces that touch, such as the two halves of a name that is cut in its middle. */
 function joinText(texts: Placed<Text>[]): Placed<Text>[] {
   const joined: Placed<Text>[] = [];
   for (const t of texts) {
     const last = joined.at(-1);
     const gap = last ? t.x - (last.x + last.w) : 0;
-    const same = last && last.block === t.block && near(last.baseline, t.baseline, 0.5) && gap > -0.5 && near(last.size, t.size, EXACT) && last.weight === t.weight
+    const same = last && (last.block === t.block || gap < 0.5) && near(last.baseline, t.baseline, 0.5) && gap > -0.5 && near(last.size, t.size, EXACT) && last.weight === t.weight
       && last.family === t.family && last.italic === t.italic && last.underline === t.underline && sameColour(last.colour, t.colour);
     if (same) joined[joined.length - 1] = { ...last, text: `${last.text}${gap > t.size / 10 ? ' ' : ''}${t.text}`, w: t.x + t.w - last.x, cut: last.cut || t.cut };
     else joined.push({ ...t, text: t.text.replace(/\s+/g, ' ') });

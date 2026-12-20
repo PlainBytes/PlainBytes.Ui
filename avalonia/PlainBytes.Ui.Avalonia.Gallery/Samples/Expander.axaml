@@ -1,0 +1,16 @@
+<StackPanel xmlns="https://github.com/avaloniaui"
+            xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+            MaxWidth="480"
+            HorizontalAlignment="Left"
+            Spacing="{DynamicResource Space1}">
+    <Expander x:Name="Advanced" Width="480" IsExpanded="True" AutomationProperties.Name="Advanced settings, 2 changed">
+        <Expander.Header>
+            <Grid ColumnDefinitions="*,Auto">
+                <TextBlock>Advanced settings</TextBlock>
+                <TextBlock Grid.Column="1" Classes="facts">2 changed</TextBlock>
+            </Grid>
+        </Expander.Header>
+        <TextBlock TextWrapping="Wrap">Runs stop after 30 minutes and keep their worktree.</TextBlock>
+    </Expander>
+    <Expander x:Name="Environment" Header="Environment">No variables set.</Expander>
+</StackPanel>

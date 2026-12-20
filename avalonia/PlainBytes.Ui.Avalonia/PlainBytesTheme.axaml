@@ -38,4 +38,10 @@
     <StyleInclude Source="/Components/Tabs.axaml" />
     <StyleInclude Source="/Components/PaneHeader.axaml" />
     <StyleInclude Source="/Components/SplitView.axaml" />
+    <StyleInclude Source="/Components/Stepper.axaml" />
+    <StyleInclude Source="/Components/InstallLine.axaml" />
+    <StyleInclude Source="/Components/Terminal.axaml" />
+    <StyleInclude Source="/Components/Expander.axaml" />
+    <StyleInclude Source="/Components/FileTree.axaml" />
+    <StyleInclude Source="/Components/List.axaml" />
 </Styles>

@@ -28,7 +28,7 @@ Site design at app density: smaller type, more hairlines, no cuts. The brand boo
 - Panels are separated by hairlines and space, not by cards. Use a bordered box only for something you can select or drag (a step, a file). Panes meet the window with square edges; only what sits inside them is rounded.
 - Two panes side by side (a file tree and its preview, a list and its detail) use `SplitView`: one hairline frame round both, a divider that is always visible with a grip, and a `PaneHeader` at the top of each pane. Only the pane bodies scroll. Never a gap or a rounded panel between the panes, and never a divider that appears only on hover.
 - Every pane and detail view starts with a `PaneHeader`: what it shows (a relative path, cut from the left, or a title), facts in muted mono, then view switch, icon actions and one labelled action on the right. View switches inside a pane are the segmented `pb-seg`, not underline tabs.
-- Below 900px the sidebar collapses to icons; below 600px it becomes a drawer, and the stepper and tables stack.
+- Below 900px the sidebar collapses to icons; below 600px it becomes a drawer, the stepper wraps, and tables stack.
 
 ## State and status
 

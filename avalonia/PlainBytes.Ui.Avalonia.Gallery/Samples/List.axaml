@@ -1,0 +1,30 @@
+<ListBox xmlns="https://github.com/avaloniaui"
+         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+         Width="280"
+         HorizontalAlignment="Left"
+         AutomationProperties.Name="Artifacts">
+    <ListBoxItem x:Name="PlanMd">
+        <Grid Classes="row" ColumnDefinitions="Auto,*,Auto">
+            <PathIcon Data="M0 0M24 24M13.25 2.25L5.25 2.25L5.25 21.75L18.75 21.75L18.75 6.25L18.31 6.25L14.75 2.69L14.75 2.25L13.25 2.25ZM13.25 3.75L6.75 3.75L6.75 20.25L17.25 20.25L17.25 7.75L13.25 7.75L13.25 3.75ZM16.19 6.25L14.75 4.81L14.75 6.25L16.19 6.25Z" />
+            <TextBlock>plan.md</TextBlock>
+        </Grid>
+    </ListBoxItem>
+    <ListBoxItem x:Name="ReviewMd" IsSelected="True">
+        <Grid Classes="row" ColumnDefinitions="Auto,*,Auto">
+            <PathIcon Data="M0 0M24 24M13.25 2.25L5.25 2.25L5.25 21.75L18.75 21.75L18.75 6.25L18.31 6.25L14.75 2.69L14.75 2.25L13.25 2.25ZM13.25 3.75L6.75 3.75L6.75 20.25L17.25 20.25L17.25 7.75L13.25 7.75L13.25 3.75ZM16.19 6.25L14.75 4.81L14.75 6.25L16.19 6.25Z" />
+            <TextBlock>review.md</TextBlock>
+        </Grid>
+    </ListBoxItem>
+    <ListBoxItem x:Name="TestsLog">
+        <Grid Classes="row" ColumnDefinitions="Auto,*,Auto">
+            <PathIcon Data="M0 0M24 24M13.25 2.25L5.25 2.25L5.25 21.75L18.75 21.75L18.75 6.25L18.31 6.25L14.75 2.69L14.75 2.25L13.25 2.25ZM13.25 3.75L6.75 3.75L6.75 20.25L17.25 20.25L17.25 7.75L13.25 7.75L13.25 3.75ZM16.19 6.25L14.75 4.81L14.75 6.25L16.19 6.25Z" />
+            <TextBlock>tests.log</TextBlock>
+        </Grid>
+    </ListBoxItem>
+    <ListBoxItem x:Name="CoverageJson">
+        <Grid Classes="row" ColumnDefinitions="Auto,*,Auto">
+            <PathIcon Data="M0 0M24 24M13.25 2.25L5.25 2.25L5.25 21.75L18.75 21.75L18.75 6.25L18.31 6.25L14.75 2.69L14.75 2.25L13.25 2.25ZM13.25 3.75L6.75 3.75L6.75 20.25L17.25 20.25L17.25 7.75L13.25 7.75L13.25 3.75ZM16.19 6.25L14.75 4.81L14.75 6.25L16.19 6.25Z" />
+            <TextBlock>coverage.json</TextBlock>
+        </Grid>
+    </ListBoxItem>
+</ListBox>

@@ -117,6 +117,25 @@ test('another number of items, or an item inside another, is found', () => {
   assert.deepEqual(found(two, { ...two, items: [two.items[0], item('b', { parent: 0 })] }), ['place: in outside the items / in a']);
 });
 
+test('an item in another place is still compared, from the page', () => {
+  const tree = (parent: number | null, x: number, fill: Rgba): Measurement => ({
+    items: [item('src', { parent: null }), item('cart.ts', { parent })],
+    shots: [{ item: null, state: 'at rest', frames: [{ x: 24, y: 24, w: 200, h: 28 }, { x, y: 52, w: 100, h: 28 }], things: [box(x, 52, 100, 28, { item: 1, fill })] }],
+    labels: [], problems: [],
+  });
+  const place = 'place: in outside the items / in src';
+  assert.deepEqual(found(tree(null, 24, INDIGO), tree(0, 24, INDIGO)), [place]);
+  assert.deepEqual(found(tree(null, 24, INDIGO), tree(0, 30, MAGENTA)), [place, 'box fill: #4f46d8 / #b0279f', 'space on the left: 24px / 30px']);
+});
+
+test('a name that is cut in its middle is one text', () => {
+  const halves = [text('PaymentMethod', 58, 40, 44, { cut: true }), text('Cards.tsx', 98, 50, 44, { block: 2 })];
+  const whole = [text('PaymentMethodCards.tsx', 58, 90, 44, { cut: true })];
+  assert.deepEqual(found(page(halves), page(whole)), []);
+  // Two texts with space between them stay two.
+  assert.notDeepEqual(found(page([halves[0], { ...halves[1], x: 102, w: 46 }]), page(whole)), []);
+});
+
 test('what a side could not measure is a difference', () => {
   assert.deepEqual(found(page([]), { ...page([]), problems: ['Chart draws itself'] }), ['measurement: measured / Chart draws itself']);
 });

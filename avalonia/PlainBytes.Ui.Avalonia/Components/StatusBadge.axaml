@@ -4,14 +4,14 @@
     mark alone, for places that say the state in another way. It takes the same states, except running.
 -->
 <Styles xmlns="https://github.com/avaloniaui"
-        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:pb="using:PlainBytes.Ui">
     <Styles.Resources>
         <ControlTheme x:Key="StatusTheme" TargetType="ContentControl">
             <Setter Property="Foreground" Value="{DynamicResource InkBrush}" />
             <Setter Property="FontFamily" Value="{DynamicResource TypeAppLabelFamily}" />
             <Setter Property="FontSize" Value="{DynamicResource TypeAppLabelSize}" />
             <Setter Property="FontWeight" Value="{DynamicResource TypeAppLabelWeight}" />
-            <Setter Property="TextBlock.LineHeight" Value="{DynamicResource TypeAppLabelLineHeight}" />
             <Setter Property="CornerRadius" Value="{DynamicResource RadiusS}" />
             <Setter Property="HorizontalAlignment" Value="Left" />
             <Setter Property="VerticalAlignment" Value="Center" />
@@ -95,5 +95,16 @@
         <Setter Property="BorderThickness" Value="{DynamicResource StatusBadgeHollowEdge}" />
         <!-- Rounding makes the 1.5px edge 2px. -->
         <Setter Property="UseLayoutRounding" Value="False" />
+    </Style>
+
+    <!-- Only on its own text, so larger text that an app puts in isn't cut. -->
+    <Style Selector="ContentControl.status > :is(TextBlock)">
+        <Setter Property="LineHeight">
+            <MultiBinding Converter="{x:Static pb:LineHeights.Scaled}">
+                <Binding Path="FontSize" RelativeSource="{RelativeSource Self}" />
+                <DynamicResource ResourceKey="TypeAppLabelSize" />
+                <DynamicResource ResourceKey="TypeAppLabelLineHeight" />
+            </MultiBinding>
+        </Setter>
     </Style>
 </Styles>

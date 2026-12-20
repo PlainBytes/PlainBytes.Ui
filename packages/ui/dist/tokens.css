@@ -199,6 +199,27 @@
   --dialog-inset: var(--space-6);
   --dialog-title-gap: 0 0 var(--space-4) 0;
   --dialog-actions-gap: var(--space-6) 0 0 0;
+  --stepper-padding: 6px var(--space-3) 6px 10px;
+  --stepper-name-line: 18.2px;
+  --stepper-selected-edge: 2px;
+  --stepper-loop-padding: 6px;
+  --stepper-label-size: 11px;
+  --stepper-label-weight: 500;
+  --stepper-label-line: 15.4px;
+  --stepper-label-margin: -9px 0 0 var(--space-2);
+  --install-line-padding: var(--space-3) var(--space-4);
+  --install-line-copy-padding: 4px 6px;
+  --install-line-copy-inset: 3px 6px;
+  --terminal-padding: var(--space-3) var(--space-4);
+  --terminal-list-padding: var(--space-3) 0;
+  --expander-body-padding: var(--space-2) var(--space-2) var(--space-3) 32px;
+  --expander-side-padding: var(--space-2);
+  --expander-chevron-inset: 5px;
+  --file-tree-padding: 4px 0;
+  --file-tree-row-height: 28px;
+  --file-tree-indent: 16px;
+  --file-tree-facts-margin: 0 0 0 var(--space-2);
+  --list-gap: 10px;
 }
 
 :root, :root[data-theme="light"] {
