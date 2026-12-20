@@ -20,9 +20,9 @@ type TypeStyle = {
 };
 /**
  * A value only one component uses. `inset` is left and right padding;
- * `color` is `color-mix(in oklab, {a} <n>%, {b})` of two colour tokens.
+ * `padding` is one to four sides as CSS writes them, each a length or `{a spacing token}`; `color` is `color-mix(in oklab, {a} <n>%, {b})` of two colour tokens.
  */
-type ComponentValue = { name: string; type: 'size' | 'inset' | 'number' | 'weight' | 'color'; value: string; usage?: string };
+type ComponentValue = { name: string; type: 'size' | 'inset' | 'padding' | 'number' | 'weight' | 'color'; value: string; usage?: string };
 export type Tokens = {
   name?: string;
   version?: number;
@@ -130,6 +130,20 @@ function xamlColor(hex: string): string {
   throw new Error(`Avalonia needs a 6 or 8 digit hex colour, got ${hex}`);
 }
 
+/** CSS padding of one to four sides, in the order Avalonia reads: left, top, right, bottom. */
+function xamlPadding(t: Tokens, v: ComponentValue): string {
+  const spaces = new Map((dimensionFamilies(t).find(([family]) => family === 'spacing')?.[1] ?? []).map((d) => [d.name, d.value]));
+  const sides = v.value.split(/\s+/).map((side) => {
+    const alias = aliasOf(side);
+    const length = alias ? spaces.get(alias) : side;
+    if (!length || !/^(0|-?[\d.]+px)$/.test(length)) throw new Error(`${v.name}: ${side} is neither a length in px nor a spacing token`);
+    return round(num(length));
+  });
+  if (sides.length > 4) throw new Error(`${v.name}: padding has one to four sides, got ${v.value}`);
+  const [top, right = top, bottom = top, left = right] = sides;
+  return [left, top, right, bottom].join(',');
+}
+
 type AvaloniaOptions = {
   intro: string;
   /** The key of the light theme dictionary. */
@@ -217,6 +231,7 @@ function avaloniaDictionary(t: Tokens, version: string, o: AvaloniaOptions): str
       case 'color': break;
       case 'weight': shared.push(`  <FontWeight x:Key="${key}">${v.value}</FontWeight>`); break;
       case 'inset': shared.push(`  <Thickness x:Key="${key}">${round(num(v.value))},0</Thickness>`); break;
+      case 'padding': shared.push(`  <Thickness x:Key="${key}">${xamlPadding(t, v)}</Thickness>`); break;
       case 'size':
       case 'number': shared.push(`  <x:Double x:Key="${key}">${round(num(v.value))}</x:Double>`); break;
       default: throw new Error(`${v.name}: unknown type ${v.type satisfies never}`);
