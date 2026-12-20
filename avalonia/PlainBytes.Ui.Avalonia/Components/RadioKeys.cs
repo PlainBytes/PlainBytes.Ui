@@ -89,6 +89,6 @@ internal static class RadioKeys
         if (next == from && next.IsChecked == true) return;
         // The focus first, so that a click that opens something keeps the focus there.
         next.Focus(NavigationMethod.Directional);
-        ((IToggleProvider)ControlAutomationPeer.CreatePeerForElement(next)).Toggle();
+        if (next.IsEffectivelyEnabled) ((IToggleProvider)ControlAutomationPeer.CreatePeerForElement(next)).Toggle();
     }
 }

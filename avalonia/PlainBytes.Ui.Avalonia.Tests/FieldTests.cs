@@ -630,6 +630,48 @@ public class FieldTests
         Assert.Equal(name, ToolTip.GetTip(button));
     }
 
+    [AvaloniaFact]
+    public void A_field_in_the_template_of_an_apps_own_control_follows_its_error()
+    {
+        var input = new TextBox();
+        var hint = Hint("Optional.");
+        var error = new TextBlock { Classes = { "error" } };
+        var field = Field("Run name", input, hint, error);
+        var host = new ContentControl { Template = new FuncControlTemplate((_, _) => field) };
+        WithWindow(host, _ =>
+        {
+            Assert.Same(host, input.TemplatedParent);
+            Assert.Equal("Run name", Peer(input).GetName());
+            Assert.Equal("Optional.", Peer(input).GetHelpText());
+
+            error.Text = "Taken";
+            Assert.Contains(":error", input.Classes);
+            Assert.Equal("Taken", Peer(input).GetHelpText());
+
+            error.Text = null;
+            Assert.DoesNotContain(":error", input.Classes);
+            Assert.Equal("Optional.", Peer(input).GetHelpText());
+        });
+    }
+
+    [AvaloniaFact]
+    public void A_field_leaves_the_controls_of_a_field_inside_it_alone()
+    {
+        var (outer, inner) = (new TextBox(), new TextBox());
+        var innerField = Field("Branch", inner, Hint("Optional."));
+        var field = Field("Run name", innerField, outer);
+        WithWindow(field, _ =>
+        {
+            Assert.Equal("Branch", Peer(inner).GetName());
+            Assert.Equal("Optional.", Peer(inner).GetHelpText());
+            Assert.Equal("Run name", Peer(outer).GetName());
+
+            field.Children.Add(new TextBlock { Classes = { "error" }, Text = "Taken" });
+            Assert.Contains(":error", outer.Classes);
+            Assert.DoesNotContain(":error", inner.Classes);
+        });
+    }
+
     private static void Click(Control control, Window window)
     {
         var at = control.TranslatePoint(new Rect(control.Bounds.Size).Center, window)!.Value;

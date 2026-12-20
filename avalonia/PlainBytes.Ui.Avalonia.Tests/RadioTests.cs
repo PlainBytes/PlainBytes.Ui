@@ -53,6 +53,21 @@ public class RadioTests
     }
 
     [AvaloniaFact]
+    public void An_option_that_is_disabled_as_the_focus_moves_to_it_is_not_chosen()
+    {
+        var options = Options(2);
+        options[0].IsChecked = true;
+        options[0].LostFocus += (_, _) => options[1].IsEnabled = false;
+        WithWindow(Group(options), window =>
+        {
+            options[0].Focus();
+            window.KeyPressQwerty(PhysicalKey.ArrowDown, RawInputModifiers.None);
+            Assert.True(options[0].IsChecked);
+            Assert.False(options[1].IsChecked);
+        });
+    }
+
+    [AvaloniaFact]
     public void The_arrows_choose_the_next_option_and_pass_one_that_is_off()
     {
         var options = Options(4);

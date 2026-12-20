@@ -37,13 +37,13 @@ internal static class FieldParts
         });
         FieldProperty.Changed.AddClassHandler<Control>((control, e) =>
         {
-            if (!IsPart(control)) return;
+            if (!IsPart(control, e.GetNewValue<StackPanel?>() ?? e.GetOldValue<StackPanel?>())) return;
             Update(e.GetOldValue<StackPanel?>());
             Update(e.GetNewValue<StackPanel?>());
         });
         Control.LoadedEvent.AddClassHandler<Control>((control, _) =>
         {
-            if (IsPart(control)) UpdateAround(control);
+            if (IsPart(control, control.GetValue(FieldProperty))) UpdateAround(control);
         });
         DataValidationErrors.HasErrorsProperty.Changed.AddClassHandler<Control>((control, _) => UpdateAround(control));
         DataValidationErrors.ErrorsProperty.Changed.AddClassHandler<Control>((control, _) => UpdateAround(control));
@@ -57,11 +57,11 @@ internal static class FieldParts
 
     private static void OnTextChanged(TextBlock text, AvaloniaPropertyChangedEventArgs e)
     {
-        if (IsPart(text)) UpdateAround(text);
+        if (IsPart(text, text.GetValue(FieldProperty))) UpdateAround(text);
     }
 
     /// <summary>Whether a control can be the label, the control or a text of a field. The parts of a control's own template aren't.</summary>
-    private static bool IsPart(Control control) => control.TemplatedParent is null && control switch
+    private static bool IsPart(Control control, StackPanel? field) => field is not null && control.TemplatedParent == field.TemplatedParent && control switch
     {
         Label => true,
         TextBlock => control.Classes.Contains("error") || control.Classes.Contains("hint"),
