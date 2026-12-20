@@ -8,6 +8,8 @@ Every release of `@plainbytes/ui` adds a `## <version>` section here, newest fir
 
 - `PlainBytes.Ui.Avalonia`, a NuGet package for Avalonia 12.2.1 or later: the tokens in light and dark, both fonts, the Fluent accent, corner radii and focus ring, and themes for buttons, icon buttons and scroll bars. Add `<pb:PlainBytesTheme />` after `<FluentTheme />`. (#25)
 - The sizes and colours that only the buttons and the scroll bar use are now custom properties, such as `--app-button-icon-gap`, and Avalonia resources of the same name. The focus ring has a `--focus-offset` token. (#25)
+- Six components: Radio (`pb-radio`), NumberInput (`pb-number`), Slider (`pb-slider`), ProgressBar (`pb-progress`), Tooltip (`pb-tooltip`, which opens the existing `pb-tip` on hover and keyboard focus) and Expander (`pb-expander`). They use native elements and ship no script; the READMEs have short ones to copy for the slider and the tooltip.
+- The `--icon-stroke` and `--chevron` size tokens.
 
 ### Changed
 
