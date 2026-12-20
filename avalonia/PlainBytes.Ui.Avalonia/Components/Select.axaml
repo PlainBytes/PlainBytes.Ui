@@ -1,0 +1,204 @@
+<!--
+    Select: a ComboBox, as wide as its container. IsEditable="True" lets the user type in it too.
+    The list has 32px rows and only builds the ones in view.
+-->
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:pb="using:PlainBytes.Ui">
+    <Styles.Resources>
+        <ControlTheme x:Key="{x:Type ComboBox}" TargetType="ComboBox">
+            <Setter Property="Background" Value="{DynamicResource SurfaceBrush}" />
+            <Setter Property="Foreground" Value="{DynamicResource InkBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource LineStrongBrush}" />
+            <Setter Property="BorderThickness" Value="{DynamicResource HairlineThickness}" />
+            <Setter Property="CornerRadius" Value="{DynamicResource RadiusS}" />
+            <Setter Property="MinHeight" Value="{DynamicResource ControlM}" />
+            <Setter Property="MinWidth" Value="{DynamicResource ComboBoxThemeMinWidth}" />
+            <Setter Property="MaxDropDownHeight" Value="{DynamicResource FieldListHeight}" />
+            <Setter Property="Padding" Value="{DynamicResource FieldSelectPadding}" />
+            <Setter Property="FontFamily" Value="{DynamicResource TypeAppBodyFamily}" />
+            <Setter Property="FontSize" Value="{DynamicResource TypeAppBodySize}" />
+            <Setter Property="FontWeight" Value="{DynamicResource TypeAppBodyWeight}" />
+            <Setter Property="PlaceholderForeground" Value="{DynamicResource InkMutedBrush}" />
+            <Setter Property="HorizontalAlignment" Value="Stretch" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+            <Setter Property="HorizontalContentAlignment" Value="Left" />
+            <Setter Property="VerticalContentAlignment" Value="Center" />
+            <!-- The ring is part of the template, so it leaves out the error below the box. -->
+            <Setter Property="FocusAdorner" Value="{x:Null}" />
+            <Setter Property="ClipToBounds" Value="False" />
+            <Setter Property="ScrollViewer.HorizontalScrollBarVisibility" Value="Disabled" />
+            <Setter Property="ScrollViewer.VerticalScrollBarVisibility" Value="Auto" />
+            <Setter Property="Template">
+                <ControlTemplate>
+                    <DataValidationErrors>
+                        <Panel x:Name="Box" MinHeight="{TemplateBinding MinHeight}">
+                            <Border x:Name="PART_BorderElement"
+                                    Background="{TemplateBinding Background}"
+                                    BorderBrush="{TemplateBinding BorderBrush}"
+                                    BorderThickness="{TemplateBinding BorderThickness}"
+                                    CornerRadius="{TemplateBinding CornerRadius}" />
+                            <Panel Margin="{TemplateBinding BorderThickness}">
+                                <TextBlock x:Name="PlaceholderTextBlock"
+                                           Margin="{TemplateBinding Padding}"
+                                           HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                           VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
+                                           TextTrimming="CharacterEllipsis"
+                                           Foreground="{TemplateBinding PlaceholderForeground}"
+                                           Text="{TemplateBinding PlaceholderText}">
+                                    <TextBlock.IsVisible>
+                                        <MultiBinding Converter="{x:Static BoolConverters.And}">
+                                            <Binding Path="SelectionBoxItem" RelativeSource="{RelativeSource TemplatedParent}" Converter="{x:Static ObjectConverters.IsNull}" />
+                                            <Binding Path="!IsEditable" RelativeSource="{RelativeSource TemplatedParent}" />
+                                        </MultiBinding>
+                                    </TextBlock.IsVisible>
+                                </TextBlock>
+                                <ContentPresenter x:Name="ContentPresenter"
+                                                  Margin="{TemplateBinding Padding}"
+                                                  IsVisible="{TemplateBinding IsEditable, Converter={x:Static BoolConverters.Not}}"
+                                                  VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
+                                                  HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                                  VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}"
+                                                  TextTrimming="CharacterEllipsis"
+                                                  Content="{TemplateBinding SelectionBoxItem}"
+                                                  ContentTemplate="{TemplateBinding SelectionBoxItemTemplate}" />
+                                <TextBox x:Name="PART_EditableTextBox"
+                                         Theme="{DynamicResource FieldInnerTextTheme}"
+                                         IsVisible="{TemplateBinding IsEditable}"
+                                         Padding="{TemplateBinding Padding}"
+                                         Foreground="{TemplateBinding Foreground}"
+                                         PlaceholderText="{TemplateBinding PlaceholderText}"
+                                         PlaceholderForeground="{TemplateBinding PlaceholderForeground}"
+                                         Text="{TemplateBinding Text, Mode=TwoWay}"
+                                         AutomationProperties.Name="{TemplateBinding (AutomationProperties.Name)}"
+                                         AutomationProperties.LabeledBy="{TemplateBinding (AutomationProperties.LabeledBy)}"
+                                         AutomationProperties.HelpText="{TemplateBinding (AutomationProperties.HelpText)}" />
+                            </Panel>
+                            <!-- The two edges of the turned square that the CSS draws. -->
+                            <Path x:Name="Chevron"
+                                  Width="{DynamicResource Chevron}"
+                                  Height="{DynamicResource Chevron}"
+                                  Margin="{DynamicResource Space3Inset}"
+                                  HorizontalAlignment="Right"
+                                  VerticalAlignment="Center"
+                                  UseLayoutRounding="False"
+                                  IsHitTestVisible="False"
+                                  Fill="{DynamicResource InkMutedBrush}"
+                                  Data="M6.182 0.739L7.243 1.8L3 6.043L-1.243 1.8L-0.182 0.739L3 3.921Z" />
+                            <Border x:Name="Ring"
+                                    IsVisible="False"
+                                    IsHitTestVisible="False"
+                                    Margin="{DynamicResource FocusWidthOutset}"
+                                    BorderBrush="{DynamicResource IndigoBrush}"
+                                    BorderThickness="{DynamicResource FocusWidthThickness}">
+                                <Border.CornerRadius>
+                                    <MultiBinding Converter="{x:Static pb:FocusRing.Corners}">
+                                        <Binding Path="CornerRadius" RelativeSource="{RelativeSource TemplatedParent}" />
+                                        <DynamicResource ResourceKey="FocusWidth" />
+                                    </MultiBinding>
+                                </Border.CornerRadius>
+                            </Border>
+                            <Popup x:Name="PART_Popup"
+                                   PlacementTarget="Box"
+                                   WindowManagerAddShadowHint="False"
+                                   IsLightDismissEnabled="True"
+                                   InheritsTransform="True"
+                                   IsOpen="{TemplateBinding IsDropDownOpen, Mode=TwoWay}"
+                                   MinWidth="{Binding Bounds.Width, RelativeSource={RelativeSource TemplatedParent}}">
+                                <!--
+                                    The gap is a margin inside the popup: an offset would push a list that opens upwards over the box,
+                                    and Avalonia takes back the margin of the popup's own child.
+                                -->
+                                <Panel>
+                                    <Border x:Name="PopupBorder"
+                                            Margin="{DynamicResource FieldListGap}"
+                                            MaxHeight="{TemplateBinding MaxDropDownHeight}"
+                                            ClipToBounds="True"
+                                            Background="{DynamicResource SurfaceRaisedBrush}"
+                                            BorderBrush="{DynamicResource LineBrush}"
+                                            BorderThickness="{DynamicResource HairlineThickness}"
+                                            CornerRadius="{DynamicResource RadiusL}">
+                                        <ScrollViewer HorizontalScrollBarVisibility="{TemplateBinding (ScrollViewer.HorizontalScrollBarVisibility)}"
+                                                      VerticalScrollBarVisibility="{TemplateBinding (ScrollViewer.VerticalScrollBarVisibility)}"
+                                                      IsScrollChainingEnabled="False"
+                                                      IsDeferredScrollingEnabled="{TemplateBinding (ScrollViewer.IsDeferredScrollingEnabled)}">
+                                            <ItemsPresenter x:Name="PART_ItemsPresenter"
+                                                            Margin="{DynamicResource FieldListPadding}"
+                                                            ItemsPanel="{TemplateBinding ItemsPanel}" />
+                                        </ScrollViewer>
+                                    </Border>
+                                </Panel>
+                            </Popup>
+                        </Panel>
+                    </DataValidationErrors>
+                </ControlTemplate>
+            </Setter>
+
+            <!-- In the order the CSS resolves them. -->
+            <Style Selector="^:pointerover">
+                <Setter Property="BorderBrush" Value="{DynamicResource InkMutedBrush}" />
+            </Style>
+            <Style Selector="^:focus-visible">
+                <Setter Property="BorderBrush" Value="{DynamicResource IndigoBrush}" />
+                <Style Selector="^ /template/ Border#Ring">
+                    <Setter Property="IsVisible" Value="True" />
+                </Style>
+            </Style>
+            <!-- Here the focus is in the TextBox, and typing shows the ring as in a TextBox. -->
+            <Style Selector="^[IsEditable=True]">
+                <Setter Property="IsTabStop" Value="False" />
+                <Setter Property="KeyboardNavigation.TabNavigation" Value="Local" />
+                <Style Selector="^:focus-within">
+                    <Setter Property="BorderBrush" Value="{DynamicResource IndigoBrush}" />
+                    <Style Selector="^ /template/ Border#Ring">
+                        <Setter Property="IsVisible" Value="True" />
+                    </Style>
+                </Style>
+            </Style>
+            <Style Selector="^:error">
+                <Setter Property="BorderBrush" Value="{DynamicResource SignalFailBrush}" />
+            </Style>
+            <Style Selector="^:disabled">
+                <Setter Property="Background" Value="{DynamicResource SurfaceSunkenBrush}" />
+                <Setter Property="BorderBrush" Value="{DynamicResource LineBrush}" />
+                <Setter Property="Foreground" Value="{DynamicResource InkMutedBrush}" />
+                <Style Selector="^ /template/ Path#Chevron">
+                    <Setter Property="Fill" Value="{DynamicResource LineStrongBrush}" />
+                </Style>
+            </Style>
+        </ControlTheme>
+
+        <ControlTheme x:Key="{x:Type ComboBoxItem}" TargetType="ComboBoxItem">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="Foreground" Value="{DynamicResource InkBrush}" />
+            <Setter Property="CornerRadius" Value="{DynamicResource RadiusS}" />
+            <Setter Property="MinHeight" Value="{DynamicResource ControlM}" />
+            <Setter Property="Padding" Value="{DynamicResource FieldTextPadding}" />
+            <Setter Property="VerticalContentAlignment" Value="Center" />
+            <!-- The focused row has a fill instead of a ring. -->
+            <Setter Property="FocusAdorner" Value="{x:Null}" />
+            <Setter Property="Template">
+                <ControlTemplate>
+                    <ContentPresenter x:Name="PART_ContentPresenter"
+                                      Background="{TemplateBinding Background}"
+                                      CornerRadius="{TemplateBinding CornerRadius}"
+                                      Padding="{TemplateBinding Padding}"
+                                      Content="{TemplateBinding Content}"
+                                      ContentTemplate="{TemplateBinding ContentTemplate}"
+                                      HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                      VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}" />
+                </ControlTemplate>
+            </Setter>
+
+            <Style Selector="^:pointerover, ^:focus-visible">
+                <Setter Property="Background" Value="{DynamicResource SurfaceHoverBrush}" />
+            </Style>
+            <Style Selector="^:selected">
+                <Setter Property="Background" Value="{DynamicResource SurfaceSelectedBrush}" />
+            </Style>
+            <Style Selector="^:disabled">
+                <Setter Property="Foreground" Value="{DynamicResource InkMutedBrush}" />
+            </Style>
+        </ControlTheme>
+    </Styles.Resources>
+</Styles>

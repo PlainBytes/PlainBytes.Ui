@@ -10,7 +10,15 @@
   "DiffView": { "status": "skipped", "reason": "Needs a code editor package, which the Avalonia package doesn't depend on." },
   "EmptyState": { "status": "pending", "issue": 28, "reason": "Not on Avalonia yet." },
   "Expander": { "status": "pending", "issue": 31, "reason": "Not on Avalonia yet." },
-  "Field": { "status": "pending", "issue": 27, "reason": "Not on Avalonia yet." },
+  "Field": {
+    "status": "matched",
+    "theme": ["Field", "Select", "Check"],
+    "items": ".pb-field, .pb-check",
+    "notShown": [
+      { "avalonia": "clearButton", "reason": "Fluent's own class, which the web field doesn't have." },
+      { "avalonia": "revealPasswordButton", "reason": "Fluent's own class, which the web field doesn't have." }
+    ]
+  },
   "FileTree": { "status": "pending", "issue": 31, "reason": "Not on Avalonia yet." },
   "IconButton": {
     "status": "matched",

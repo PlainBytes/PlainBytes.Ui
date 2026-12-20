@@ -118,6 +118,10 @@
   --progress-bar-height: 8px;
   --field-text-padding: 5px 10px;
   --field-area-height: 72px;
+  --field-select-padding: 5px 32px 5px 10px;
+  --field-list-height: 336px;
+  --field-list-padding: var(--space-1);
+  --field-list-gap: var(--space-1) 0;
   --field-selection: color-mix(in oklab, var(--indigo) 30%, var(--surface));
   --field-check-stroke: 2px;
   --field-switch-width: 32px;

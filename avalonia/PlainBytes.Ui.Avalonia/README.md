@@ -29,7 +29,7 @@ Light and dark follow the app's theme variant, which follows the system unless y
 - The design tokens, as resources.
 - Archivo in weights 400, 500, 600 and 700, and JetBrains Mono in 400 and 500, as `FontSans` and `FontMono`. Both fonts are in the package.
 - The Fluent accent, corner radii and focus ring.
-- The look of buttons, icon buttons, fields, text inputs and scroll bars. Other controls keep their Fluent look, with the accent, radii and font above.
+- The look of buttons, icon buttons, fields, text inputs, selects, checkboxes, switches and scroll bars. Other controls keep their Fluent look, with the accent, radii and font above.
 
 ## Buttons
 
@@ -134,6 +134,31 @@ The text classes `hint`, `error` and `mono` work on any `TextBlock`. `mono` is f
 The buttons are called "Clear" and "Show password". To translate them, set the string resources `FieldClearText` and `FieldShowPasswordText` in the app's resources.
 
 `UseFloatingPlaceholder` has no effect, because a label always stands above its control. An `AutoCompleteBox` and the date and time pickers keep their Fluent shape, with the fill and edge of a text input.
+
+## Select
+
+A `ComboBox` is as wide as its container and works as you know it from Avalonia: the arrow keys change the choice, Enter opens the list and typing finds an item.
+
+```xml
+<StackPanel Classes="field">
+    <Label>Workflow</Label>
+    <ComboBox ItemsSource="{Binding Workflows}" SelectedItem="{Binding Workflow}" />
+</StackPanel>
+```
+
+A long list scrolls and builds only the rows in view. `IsEditable="True"` lets the user type a value too. The list has no shadow.
+
+## Checkboxes and switches
+
+The label stands to the right of the box or the track:
+
+```xml
+<CheckBox IsChecked="{Binding KeepBranch}">Keep the branch</CheckBox>
+<CheckBox IsThreeState="True" IsChecked="{Binding AllChecks}">All checks</CheckBox>
+<ToggleSwitch IsChecked="{Binding RemoteAccess}">Remote access</ToggleSwitch>
+```
+
+With `IsThreeState`, a checkbox without a value shows a bar, for some of several items. A switch shows no "On" and "Off" unless you set `OnContent` and `OffContent`.
 
 ## Scroll bars
 

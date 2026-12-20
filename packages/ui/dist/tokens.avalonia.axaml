@@ -441,6 +441,10 @@
   <x:Double x:Key="ProgressBarHeight">8</x:Double>
   <Thickness x:Key="FieldTextPadding">10,5,10,5</Thickness>
   <x:Double x:Key="FieldAreaHeight">72</x:Double>
+  <Thickness x:Key="FieldSelectPadding">10,5,32,5</Thickness>
+  <x:Double x:Key="FieldListHeight">336</x:Double>
+  <Thickness x:Key="FieldListPadding">4,4,4,4</Thickness>
+  <Thickness x:Key="FieldListGap">0,4,0,4</Thickness>
   <x:Double x:Key="FieldCheckStroke">2</x:Double>
   <x:Double x:Key="FieldSwitchWidth">32</x:Double>
   <x:Double x:Key="FieldSwitchThumb">10</x:Double>
