@@ -1,4 +1,5 @@
 using Avalonia.Controls;
+using Avalonia.Controls.Presenters;
 using Avalonia.Controls.Primitives;
 using Avalonia.Controls.Templates;
 using Avalonia.Headless.XUnit;
@@ -24,6 +25,14 @@ public class LineHeightTests
         Check(texts, new Button { Classes = { "step" }, Content = new Grid { Children = { Deep() } } });
         Check(texts, new ListBox { Classes = { "terminal" }, Items = { new ListBoxItem { Content = Deep() } } });
         Check(texts, new TreeView { Items = { new TreeViewItem { Header = Deep() } } });
+        Check(texts, new CheckBox { Content = Deep() });
+        Check(texts, new ToggleSwitch { Content = Deep() });
+        Check(texts, new RadioButton { Content = Deep() });
+        Check(texts, new ToolTip { Content = Deep() });
+        Check(texts, new ContentControl { Classes = { "status" }, Content = Deep() });
+        Check(texts, new HeaderedContentControl { Classes = { "message", "ok" }, Header = Deep(), Content = Deep() });
+        Check(texts, new HeaderedContentControl { Classes = { "dialog" }, Header = "Title", Content = Deep() });
+        Check(texts, new StackPanel { Classes = { "field" }, Children = { new Label { Content = Deep() }, new TextBox() } });
 
         Control Deep()
         {
@@ -44,6 +53,15 @@ public class LineHeightTests
         Check(texts, new Button { Classes = { "step" }, Content = new Grid { Children = { Text(), Text("facts") } } });
         Check(texts, new ListBox { Classes = { "terminal" }, Items = { new ListBoxItem { Content = Text() }, new ListBoxItem { Content = new StackPanel { Children = { Text() } } } } });
         Check(texts, new ScrollViewer { Classes = { "terminal" }, Content = Text(new SelectableTextBlock()) });
+        Check(texts, new CheckBox { Content = Text() });
+        Check(texts, new ToggleSwitch { Content = Text() });
+        Check(texts, new RadioButton { Content = Text() });
+        Check(texts, new StackPanel { Children = { new ToolTip { Content = Text() } } });
+        Check(texts, new StackPanel { Children = { new ToolTip { Content = new StackPanel { Children = { Text(), Text("key") } } } } });
+        Check(texts, new ContentControl { Classes = { "status" }, Content = Text() });
+        Check(texts, new HeaderedContentControl { Classes = { "message", "ok" }, Header = Text(), Content = new WrapPanel { Children = { Text() } } });
+        Check(texts, new HeaderedContentControl { Classes = { "dialog" }, Header = "Title", Content = new StackPanel { Children = { Text() } } });
+        Check(texts, new StackPanel { Classes = { "field" }, Children = { new Label { Content = Text() }, new TextBox(), Text("hint") } });
 
         TextBlock Text(object? kind = null)
         {
@@ -91,6 +109,33 @@ public class LineHeightTests
         Dispatcher.UIThread.RunJobs();
         Assert.Equal(50, body.LineHeight);
         window.Close();
+    }
+
+    [AvaloniaFact]
+    public void Large_text_in_a_text_area_is_not_cut()
+    {
+        foreach (var classes in new[] { "", "mono" })
+        {
+            var area = new TextBox { AcceptsReturn = true, Text = "Large", FontSize = Large };
+            if (classes != "") area.Classes.Add(classes);
+            var window = Open(area);
+            var text = area.GetVisualDescendants().OfType<TextPresenter>().Single();
+            Assert.True(text.TextLayout.Height >= Large, $"'{classes}' is {text.TextLayout.Height} high");
+            window.Close();
+        }
+    }
+
+    [AvaloniaFact]
+    public void A_dialog_window_keeps_the_lines_of_its_text_and_does_not_cut_large_text()
+    {
+        var (body, large) = (new TextBlock { Text = "Body" }, new TextBlock { Text = "Large", FontSize = Large });
+        var dialog = new Window { Classes = { "dialog" }, Title = "Title", Content = new StackPanel { Children = { body, large } } };
+        dialog.Show();
+        Dispatcher.UIThread.RunJobs();
+        Assert.Equal(Resource<double>("DialogBodyLine"), body.LineHeight);
+        Assert.True(large.Bounds.Height >= Large);
+        Assert.Equal(Resource<double>("DialogTitleLine"), dialog.GetVisualDescendants().OfType<TextBlock>().Single(text => text.Text == "Title").LineHeight);
+        dialog.Close();
     }
 
     private static void Check(List<TextBlock> texts, Control control)

@@ -43,7 +43,6 @@
                                               Grid.Row="1"
                                               Content="{TemplateBinding Content}"
                                               ContentTemplate="{TemplateBinding ContentTemplate}"
-                                              TextBlock.LineHeight="{DynamicResource DialogBodyLine}"
                                               TextBlock.TextWrapping="Wrap" />
                         </Grid>
                     </Border>
@@ -105,5 +104,16 @@
         <Setter Property="HorizontalAlignment" Value="Right" />
         <Setter Property="Spacing" Value="{DynamicResource Space2}" />
         <Setter Property="Margin" Value="{DynamicResource DialogActionsGap}" />
+    </Style>
+
+    <!-- Only on its own text, so larger text that an app puts in isn't cut. -->
+    <Style Selector="Window.dialog > :is(TextBlock), Window.dialog > :is(Panel) > :is(TextBlock), HeaderedContentControl.dialog > :is(Panel) > :is(TextBlock)">
+        <Setter Property="LineHeight">
+            <MultiBinding Converter="{x:Static pb:LineHeights.Scaled}">
+                <Binding Path="FontSize" RelativeSource="{RelativeSource Self}" />
+                <DynamicResource ResourceKey="TypeAppBodySize" />
+                <DynamicResource ResourceKey="DialogBodyLine" />
+            </MultiBinding>
+        </Setter>
     </Style>
 </Styles>

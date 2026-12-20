@@ -155,12 +155,24 @@
             </Style>
             <Style Selector="^[AcceptsReturn=True]">
                 <Setter Property="MinHeight" Value="{DynamicResource FieldAreaHeight}" />
-                <Setter Property="LineHeight" Value="{DynamicResource TypeAppBodyLineHeight}" />
+                <Setter Property="LineHeight">
+                    <MultiBinding Converter="{x:Static pb:LineHeights.Scaled}">
+                        <Binding Path="FontSize" RelativeSource="{RelativeSource Self}" />
+                        <DynamicResource ResourceKey="TypeAppBodySize" />
+                        <DynamicResource ResourceKey="TypeAppBodyLineHeight" />
+                    </MultiBinding>
+                </Setter>
                 <Setter Property="TextWrapping" Value="Wrap" />
                 <Setter Property="VerticalAlignment" Value="Stretch" />
                 <Setter Property="VerticalContentAlignment" Value="Top" />
                 <Style Selector="^.mono">
-                    <Setter Property="LineHeight" Value="{DynamicResource TypeAppMonoLineHeight}" />
+                    <Setter Property="LineHeight">
+                        <MultiBinding Converter="{x:Static pb:LineHeights.Scaled}">
+                            <Binding Path="FontSize" RelativeSource="{RelativeSource Self}" />
+                            <DynamicResource ResourceKey="TypeAppMonoSize" />
+                            <DynamicResource ResourceKey="TypeAppMonoLineHeight" />
+                        </MultiBinding>
+                    </Setter>
                 </Style>
             </Style>
 
@@ -242,7 +254,6 @@
         <Setter Property="FontFamily" Value="{DynamicResource TypeAppLabelFamily}" />
         <Setter Property="FontSize" Value="{DynamicResource TypeAppLabelSize}" />
         <Setter Property="FontWeight" Value="{DynamicResource TypeAppLabelWeight}" />
-        <Setter Property="TextBlock.LineHeight" Value="{DynamicResource TypeAppLabelLineHeight}" />
     </Style>
 
     <Style Selector="TextBlock.hint, TextBlock.error">
@@ -251,7 +262,13 @@
         <Setter Property="FontFamily" Value="{DynamicResource TypeAppCaptionFamily}" />
         <Setter Property="FontSize" Value="{DynamicResource TypeAppCaptionSize}" />
         <Setter Property="FontWeight" Value="{DynamicResource TypeAppCaptionWeight}" />
-        <Setter Property="LineHeight" Value="{DynamicResource TypeAppCaptionLineHeight}" />
+        <Setter Property="LineHeight">
+            <MultiBinding Converter="{x:Static pb:LineHeights.Scaled}">
+                <Binding Path="FontSize" RelativeSource="{RelativeSource Self}" />
+                <DynamicResource ResourceKey="TypeAppCaptionSize" />
+                <DynamicResource ResourceKey="TypeAppCaptionLineHeight" />
+            </MultiBinding>
+        </Setter>
     </Style>
     <Style Selector="TextBlock.error">
         <Setter Property="Foreground" Value="{DynamicResource SignalFailBrush}" />
@@ -273,5 +290,16 @@
         <Setter Property="FontFamily" Value="{DynamicResource TypeAppMonoFamily}" />
         <Setter Property="FontSize" Value="{DynamicResource TypeAppMonoSize}" />
         <Setter Property="FontWeight" Value="{DynamicResource TypeAppMonoWeight}" />
+    </Style>
+
+    <!-- Only on its own text, so larger text that an app puts in isn't cut. -->
+    <Style Selector="StackPanel.field > Label > :is(TextBlock), StackPanel.radios > Label > :is(TextBlock)">
+        <Setter Property="LineHeight">
+            <MultiBinding Converter="{x:Static pb:LineHeights.Scaled}">
+                <Binding Path="FontSize" RelativeSource="{RelativeSource Self}" />
+                <DynamicResource ResourceKey="TypeAppLabelSize" />
+                <DynamicResource ResourceKey="TypeAppLabelLineHeight" />
+            </MultiBinding>
+        </Setter>
     </Style>
 </Styles>
