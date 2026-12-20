@@ -1,3 +1,4 @@
+using System.Collections.ObjectModel;
 using Avalonia;
 using Avalonia.Automation;
 using Avalonia.Controls;
@@ -8,6 +9,7 @@ using Avalonia.Headless.XUnit;
 using Avalonia.Input;
 using Avalonia.Layout;
 using Avalonia.Media;
+using Avalonia.Threading;
 using Avalonia.VisualTree;
 using static PlainBytes.Ui.Tests.TestUi;
 
@@ -29,6 +31,47 @@ public class TabsTests
             Assert.True(after.IsFocused);
             Press(window, PhysicalKey.Tab, RawInputModifiers.Shift);
             Assert.True(tabs.ContainerFromIndex(1)!.IsFocused);
+        });
+    }
+
+    public static TheoryData<string, string> ChangedTabs => new MatrixTheoryData<string, string>(
+        ["strip", "switch", "control"],
+        ["remove the first", "remove the selected", "remove the last", "insert first", "add last", "replace all"]);
+
+    [AvaloniaTheory]
+    [MemberData(nameof(ChangedTabs))]
+    public void Tab_stops_at_the_selected_tab_also_after_the_tabs_change(string kind, string change)
+    {
+        var items = new ObservableCollection<string> { "Runs", "Logs", "Diff", "Notes" };
+        SelectingItemsControl tabs = kind == "control" ? new TabControl() : new TabStrip();
+        if (kind == "switch") tabs.Classes.Add("segmented");
+        tabs.ItemsSource = items;
+        tabs.SelectedIndex = 1;
+        var (before, after) = (new Button { Content = "Before" }, new Button { Content = "After" });
+        InWindow(new StackPanel { Children = { before, tabs, after } }, window =>
+        {
+            switch (change)
+            {
+                case "remove the first": items.RemoveAt(0); break;
+                case "remove the selected": items.RemoveAt(1); break;
+                case "remove the last": items.RemoveAt(3); break;
+                case "insert first": items.Insert(0, "New"); break;
+                case "add last": items.Add("New"); break;
+                case "replace all": tabs.ItemsSource = new[] { "One", "Two" }; break;
+            }
+            Dispatcher.UIThread.RunJobs();
+            window.UpdateLayout();
+            var selected = tabs.ContainerFromIndex(tabs.SelectedIndex);
+            Assert.NotNull(selected);
+            before.Focus();
+            Press(window, PhysicalKey.Tab);
+            Assert.Same(selected, window.FocusManager!.GetFocusedElement());
+            Press(window, PhysicalKey.Tab);
+            Assert.True(after.IsFocused);
+            Press(window, PhysicalKey.Tab, RawInputModifiers.Shift);
+            Assert.Same(selected, window.FocusManager!.GetFocusedElement());
+            Press(window, PhysicalKey.Tab, RawInputModifiers.Shift);
+            Assert.True(before.IsFocused);
         });
     }
 

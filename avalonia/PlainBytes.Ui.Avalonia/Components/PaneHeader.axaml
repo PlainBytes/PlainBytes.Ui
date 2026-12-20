@@ -6,7 +6,8 @@
     The class segmented makes a TabStrip the switch between two or three views.
 -->
 <Styles xmlns="https://github.com/avaloniaui"
-        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:pb="using:PlainBytes.Ui">
     <Styles.Resources>
         <ControlTheme x:Key="PaneHeaderTheme" TargetType="HeaderedContentControl">
             <Setter Property="Background" Value="{DynamicResource SurfaceBrush}" />
@@ -102,6 +103,7 @@
             <Setter Property="UseLayoutRounding" Value="False" />
             <!-- One stop, at the selected option. -->
             <Setter Property="KeyboardNavigation.TabNavigation" Value="Once" />
+            <Setter Property="pb:SelectedTabStop.IsEnabled" Value="True" />
             <Setter Property="ItemContainerTheme" Value="{StaticResource SegmentedOptionTheme}" />
             <Setter Property="ItemsPanel">
                 <ItemsPanelTemplate>
