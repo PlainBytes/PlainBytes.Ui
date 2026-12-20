@@ -55,7 +55,28 @@
         </Border>
         <ScrollViewer x:Name="Scroller" HorizontalScrollBarVisibility="Auto">
             <StackPanel Margin="24" Spacing="{DynamicResource Space6}">
-                <TextBlock x:Name="Heading" Classes="heading" />
+                <DockPanel>
+                    <!-- Popups and dialogs are windows of their own, which a sample in the page can't show. -->
+                    <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="{DynamicResource Space2}">
+                        <Button Click="OpenDialog" ToolTip.Tip="A window over this one">Open a dialog</Button>
+                        <Button Content="Open a menu">
+                            <Button.Flyout>
+                                <MenuFlyout Placement="BottomEdgeAlignedRight">
+                                    <MenuItem Header="Run again" InputGesture="Ctrl+R" />
+                                    <MenuItem Header="Open in editor" IsEnabled="False" />
+                                    <MenuItem Header="Show timestamps" ToggleType="CheckBox" IsChecked="True" />
+                                    <MenuItem Header="Sort steps by">
+                                        <MenuItem Header="Start time" ToggleType="Radio" GroupName="sort" IsChecked="True" />
+                                        <MenuItem Header="Duration" ToggleType="Radio" GroupName="sort" />
+                                    </MenuItem>
+                                    <Separator />
+                                    <MenuItem Classes="danger" Header="Delete run" />
+                                </MenuFlyout>
+                            </Button.Flyout>
+                        </Button>
+                    </StackPanel>
+                    <TextBlock x:Name="Heading" Classes="heading" VerticalAlignment="Center" />
+                </DockPanel>
                 <!-- Clipped, a focus ring loses the side at the edge. -->
                 <ContentControl x:Name="Sample" ClipToBounds="False" />
             </StackPanel>

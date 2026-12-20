@@ -233,8 +233,9 @@ class ShotComparison {
     });
   }
 
+  /** The parts of a container in one row. Its own background fills it, so that is beside nothing. */
   private beside(part: Part, container: Part, at: 'x' | 'y'): Part[] {
-    return this.parts.filter((p) => p !== part && this.containers.get(p) === container && overlaps(p.web, part.web, at === 'x' ? 'y' : 'x'));
+    return this.parts.filter((p) => p !== part && this.containers.get(p) === container && !sameRect(p.web, container.web) && overlaps(p.web, part.web, at === 'x' ? 'y' : 'x'));
   }
 
   /** The space before or after a part, to the next part or else to the edge of the container. */

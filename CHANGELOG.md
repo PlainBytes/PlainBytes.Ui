@@ -14,6 +14,8 @@ Every release of `@plainbytes/ui` and `PlainBytes.Ui.Avalonia` adds a `## <versi
 - The Avalonia layout: `TabStrip` and `TabControl`, the classes `pane-header` and `segmented`, `split` with a themed `GridSplitter`, and `app-shell` on Avalonia's `SplitView`, whose sidebar becomes a rail of icons and then a drawer as the window gets narrow. (#30)
 - The Avalonia status components: the classes `spinner`, `status`, `mark`, `tag`, `swatch`, `version`, `message` and `empty`, and a theme for `ProgressBar`. Spinners stand still when Windows or macOS asks for reduced motion, or when an app sets the `ReduceMotion` resource. (#28)
 - The `--message-bar-text-width` token. (#28)
+- Avalonia tooltips, menus, flyouts and dialogs, with their shadows. Themes for `ToolTip`, `MenuFlyout`, `ContextMenu`, `Menu` and `Flyout` change every one in an app. A tooltip also opens on keyboard focus. The class `dialog` on a `Window` draws the frame and dims the owner. (#29)
+- The web menu has rows that are disabled, checked or open a submenu. (#29)
 - The `--icon-stroke` and `--chevron` size tokens.
 - One GitHub release publishes the npm and the NuGet package at the same version. (#32)
 
@@ -31,6 +33,7 @@ Every release of `@plainbytes/ui` and `PlainBytes.Ui.Avalonia` adds a `## <versi
 - The switch shows its track, thumb and focus ring in forced colours. (#27)
 - The divider of a split view no longer draws a second focus ring along its whole length. (#30)
 - In the previews, a screen reader no longer reads a spinner's name beside its status word. (#28)
+- The title of a dialog has the size, weight and spacing that it always showed in an app, also outside `pb-app`. (#29)
 
 ## 0.3.0
 

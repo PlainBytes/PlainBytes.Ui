@@ -1,0 +1,18 @@
+<!--
+    The panel in the page, as the preview shows it. An app puts the same content in a Window with the class dialog: the
+    gallery's button opens one.
+-->
+<Border xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Classes="scrim"
+        Width="640" MinHeight="260" Margin="-24">
+    <HeaderedContentControl x:Name="Dialog" Classes="dialog" Header="Delete this run?">
+        <StackPanel>
+            <TextBlock><Run FontWeight="Bold">one-page checkout</Run> and its log, artifacts and worktree branch <Run FontFamily="{DynamicResource TypeAppMonoFamily}" FontSize="{DynamicResource TypeAppMonoSize}">whiphand/checkout</Run> will be removed. This can't be undone.</TextBlock>
+            <StackPanel Classes="actions">
+                <Button x:Name="Keep" IsCancel="True">Keep run</Button>
+                <Button x:Name="Delete" Classes="danger-fill">Delete run</Button>
+            </StackPanel>
+        </StackPanel>
+    </HeaderedContentControl>
+</Border>

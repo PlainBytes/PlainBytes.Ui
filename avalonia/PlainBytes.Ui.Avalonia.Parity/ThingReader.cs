@@ -55,7 +55,7 @@ internal sealed class ThingReader(Visual root, Func<Visual, int?> itemOf, ISet<s
         }
 
         var matrix = visual.TransformToVisual(root) ?? Matrix.Identity;
-        var place = new Place(itemOf(visual), SourceOf(visual), matrix, clip);
+        var place = new Place(itemOf(visual), SourceOf(visual), matrix, clip, ClippedBy(visual, clip));
         if (visual.Effect is not null) problems.Add($"{place.Source} has an effect, which can't be measured");
         if (visual.OpacityMask is not null) problems.Add($"{place.Source} has an opacity mask, which can't be measured");
 
@@ -150,6 +150,15 @@ internal sealed class ThingReader(Visual root, Func<Visual, int?> itemOf, ISet<s
             [.. Enumerable.Range(0, shadows.Count).Select(i => shadows[i]).Select(shadow => new Shadow(
                 shadow.IsInset, shadow.OffsetX, shadow.OffsetY, shadow.Blur, shadow.Spread, Channels(shadow.Color, opacity)))]);
         if (paint is not null || line is not null || box.Shadows.Length > 0) Things.Add(box);
+        foreach (var shadow in box.Shadows) CheckShadow(place, rect, shadow);
+    }
+
+    /// <summary>A shadow that a clip cuts off has the right values, but can't be seen. The edge of the window may cut it.</summary>
+    private void CheckShadow(Place place, Rect box, Shadow shadow)
+    {
+        if (shadow.Inset || shadow.Colour[3] == 0 || place.OwnClip is not { } clip) return;
+        var all = box.Translate(new Vector(shadow.X, shadow.Y)).Inflate(shadow.Blur + shadow.Spread).Intersect(new Rect(root.Bounds.Size));
+        if (clip.X > all.X + 1 || clip.Y > all.Y + 1 || clip.Right < all.Right - 1 || clip.Bottom < all.Bottom - 1) problems.Add($"the shadow of {place.Source} is cut off");
     }
 
     private void AddIcon(Place place, IReadOnlyList<Rect> parts, double[]?[] colours, bool drawing = false, Frame? ink = null)
@@ -303,7 +312,9 @@ internal sealed class ThingReader(Visual root, Func<Visual, int?> itemOf, ISet<s
         return clip?.Intersect(own) ?? own;
     }
 
-    private sealed record Place(int? Item, string Source, Matrix Matrix, Rect? Clip)
+    /// <param name="Clip">What the visual's parents leave of it.</param>
+    /// <param name="OwnClip">What is left when it also clips itself, which cuts its shadow.</param>
+    private sealed record Place(int? Item, string Source, Matrix Matrix, Rect? Clip, Rect? OwnClip)
     {
         public Frame? Seen => Clip is { } clip ? new Frame(clip.X, clip.Y, clip.Width, clip.Height) : null;
 

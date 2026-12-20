@@ -51,7 +51,8 @@
     </Border>
     <Panel Height="80">
         <Popup IsOpen="True" ShouldUseOverlayLayer="True" Placement="AnchorAndGravity" PlacementAnchor="TopLeft" PlacementGravity="BottomRight">
-            <Border x:Name="Popup" Width="160" Height="60" Padding="4" CornerRadius="8" BorderThickness="1" BoxShadow="{DynamicResource ShadowOverlay}"
+            <!-- The margin is room for the shadow. A popup is placed without it, and cuts off what is outside. -->
+            <Border x:Name="Popup" Margin="20,12,20,28" Width="160" Height="60" Padding="4" CornerRadius="8" BorderThickness="1" BoxShadow="{DynamicResource ShadowOverlay}"
                     Background="{DynamicResource SurfaceRaisedBrush}" BorderBrush="{DynamicResource LineBrush}">
                 <Border x:Name="Row" Height="32" Padding="10,0" VerticalAlignment="Top" CornerRadius="4" Background="{DynamicResource SurfaceHoverBrush}">
                     <!-- A popup doesn't inherit the window's colour. -->

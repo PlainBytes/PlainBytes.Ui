@@ -52,6 +52,7 @@ To add a component to Avalonia:
 The check pairs the items by order. It compares sizes, spacing, colours, borders, corners, shadows, text, icon bounds, what is hidden behind an opaque box, and the accessible names that the web sets, in light and dark. Every item is also compared at hover, and what Tab stops at in pressed and keyboard focus too.
 
 - It allows less than 1px in sizes, spacing and text baselines, and 2 of 255 in a colour channel. Font sizes, corners, border widths and shadows must be equal. Weight 650 on the web may be 650 or 700 on Avalonia.
+- A shadow that its own control or a parent cuts off fails. Real popup and dialog windows are not covered, because the check only sees what is in the page, so open those from the gallery.
 - When the sides differ for a real reason, add the difference to the entry's `accepted` list with both values and an approved reason. Never loosen a tolerance. The check fails when an accepted difference no longer occurs.
 - `npm test` fails for a component without an entry, and for a variant or state that the CSS or a theme has and nothing shows. One that can't be shown goes in `notShown` under the name in the message, with an approved reason.
 - A control that draws itself, or a gradient, can't be measured on Avalonia. Set `gallery:Parity.IsDrawing="True"` on it in the sample, and it is compared by its bounds and colour: its `Foreground` has to be one of the colours on the web.
