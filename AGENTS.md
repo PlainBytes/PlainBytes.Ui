@@ -60,6 +60,7 @@ How to match parts that only the CSS draws:
 
 - **Chevron or tick made of borders:** a turned `Border` with the same edges, or a `Path`. Both are compared by the bounds of what they paint, so don't use a `PathIcon`, which counts as its whole box.
 - **SVG:** a `PathIcon` for one colour. Our web icons are strokes, and a `PathIcon` only fills its data, so a copied stroke draws nothing or a filled shape: turn it into an outline, or use a `Path` control with a `Stroke`. Put `M0 0M24 24` in front of the data. That is the frame of the 24px grid; without it the icon is stretched. The check fails for each of these. Use a `Panel` or `Viewbox` of `Path` controls for several. They are compared by the bounds of the whole icon, the part of it that is drawn, and its colours.
+- **Form controls:** put the label, the control and its hint or error in a `StackPanel` with the class `field`, and radio buttons in one with the class `radios`. A radio group counts as one Tab stop on both sides.
 - **Slider:** the whole track is one box and the filled part is a second box over it, which ends at the middle of the thumb. The check presses the thumb, so nothing moves.
 - **Progress bar:** the track and the filled part are two boxes.
 - **Spinner:** the web shows its still look for reduced motion. Mark the Avalonia control as a drawing, so its moment doesn't matter.
