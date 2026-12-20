@@ -29,7 +29,7 @@ internal sealed record Text(
     bool Italic, bool Underline, int Block) : Thing(Item, Source, Cut, X, Y, W, H);
 
 internal sealed record Icon(
-    int? Item, string Source, bool Cut, double X, double Y, double W, double H, double[][] Colours, bool Drawing) : Thing(Item, Source, Cut, X, Y, W, H);
+    int? Item, string Source, bool Cut, double X, double Y, double W, double H, double[][] Colours, bool Drawing, Frame? Ink) : Thing(Item, Source, Cut, X, Y, W, H);
 
 internal sealed record Item(string Name, int? Parent, bool Enabled, int Stops, IReadOnlyList<string> Labels);
 

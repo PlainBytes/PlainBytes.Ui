@@ -1,12 +1,14 @@
 // Compares what the web and Avalonia paint, part by part. Neither the pixels of a text nor the outline of an icon is
 // compared, because the two sides draw those differently.
 import type { Accepted } from './list.ts';
-import type { Box, Edge, Measurement, Rect, Rgba, Shadow, Shot, Text, Thing } from './measurement.ts';
+import type { Box, Edge, Icon, Measurement, Rect, Rgba, Shadow, Shot, Text, Thing } from './measurement.ts';
 
 /** Sizes, insets, baselines and text widths have to differ by less than this, because Avalonia rounds layout to whole pixels. */
 const SIZE = 1;
 /** Font sizes, radii, edge widths and shadows are the same values on both sides. This only covers how they are stored. */
 const EXACT = 0.01;
+/** How much of an icon is drawn is looked up in steps of a quarter pixel on each side. */
+const INK = 0.75;
 /** Channels of 255, because the sides round mixed and translucent colours differently. */
 const COLOUR = 2;
 /** Avalonia gets font files of fixed weights, and the package has no 650, so the web's 650 shows as 700. */
@@ -130,15 +132,17 @@ class ShotComparison {
   }
 
   private compareThings(item: number | null): void {
-    const of = (shot: Shot) => tidy(shot.things.filter((t) => t.item === item));
+    const of = (shot: Shot) => findHidden(tidy(shot.things.map((t, order) => ({ ...t, order })).filter((t) => t.item === item)), shot.things);
     const [web, avalonia] = [of(this.web), of(this.avalonia)];
     const origin = item === null ? { web: { x: 0, y: 0 }, avalonia: { x: 0, y: 0 } } : { web: this.web.frames[item], avalonia: this.avalonia.frames[item] };
     for (const kind of ['box', 'text', 'icon'] as const) {
       const { pairs, extra } = pair(web.filter((t) => t.kind === kind), avalonia.filter((t) => t.kind === kind), origin);
-      for (const t of extra.web) this.add(item, `an extra ${summary(t)}`, t.source, 'missing');
+      // What the web hides doesn't have to be on Avalonia.
+      for (const t of extra.web.filter((t) => !t.hidden)) this.add(item, `an extra ${summary(t)}`, t.source, 'missing');
       for (const t of extra.avalonia) this.add(item, `an extra ${summary(t)}`, 'missing', t.source);
       const numbered = pairs.filter((p) => !(p.web.kind === 'box' && p.web.ring));
       pairs.forEach((p) => {
+        if (p.web.hidden && p.avalonia.hidden) return;
         const ring = p.web.kind === 'box' && p.web.ring;
         const name = ring ? 'focus ring' : p.web.kind === 'text' ? `text "${p.web.text}"` : numbered.length > 1 ? `${kind} ${numbered.indexOf(p) + 1}` : kind;
         this.compareLook(item, name, p);
@@ -147,7 +151,7 @@ class ShotComparison {
     }
   }
 
-  private compareLook(item: number | null, name: string, { web, avalonia }: Pair<Thing>): void {
+  private compareLook(item: number | null, name: string, { web, avalonia }: Pair<Placed>): void {
     const check = (property: string, same: boolean, show: Pair<string>) => {
       if (!same) this.add(item, `${name} ${property}`, show.web, show.avalonia);
     };
@@ -155,6 +159,7 @@ class ShotComparison {
     const colour = (property: string, a: Rgba | null, b: Rgba | null) => check(property, sameColour(a, b), { web: colourName(a), avalonia: colourName(b) });
     const flag = (property: string, a: boolean, b: boolean) => check(property, a === b, { web: a ? 'yes' : 'no', avalonia: b ? 'yes' : 'no' });
 
+    flag('hidden behind another part', !!web.hidden, !!avalonia.hidden);
     flag('cut off', web.cut, avalonia.cut);
     if (web.kind === 'box' && avalonia.kind === 'box') {
       const [edge, other] = [web.edges[0], avalonia.edges[0]];
@@ -176,6 +181,10 @@ class ShotComparison {
       // What a drawing does with its colour is its own business, such as a paler track.
       const same = avalonia.drawing ? !web.colours.length || avalonia.colours.some((c) => web.colours.some((d) => sameColour(c, d))) : web.colours.every((c) => avalonia.colours.some((d) => sameColour(c, d))) && avalonia.colours.every((c) => web.colours.some((d) => sameColour(c, d)));
       check('colour', same, { web: web.colours.map(colourName).join(' and ') || 'none', avalonia: avalonia.colours.map(colourName).join(' and ') || 'none' });
+      if (web.ink && avalonia.ink) {
+        const [a, b] = [inkOf(web), inkOf(avalonia)];
+        check('drawn area', a.every((v, i) => near(v, b[i], INK)), { web: inkName(a), avalonia: inkName(b) });
+      }
     }
   }
 
@@ -248,14 +257,33 @@ class ShotComparison {
   }
 }
 
+/** A thing with its place in the order of painting, and whether something painted later covers it. */
+type Placed<T extends Thing = Thing> = T & { order?: number; hidden?: boolean };
+
+/** Marks what an opaque box that is painted later covers completely. */
+function findHidden(things: Placed[], painted: Thing[]): Placed[] {
+  const covers = painted.flatMap((t, order) => (t.kind === 'box' && t.fill?.[3] === 1 && !t.cut ? [{ box: withRoundCorners(t), order }] : []));
+  return things.map((t) => ({ ...t, hidden: covers.some(({ box, order }) => order > t.order! && isCovered(extent(t), box)) }));
+}
+
+/** Whether a rectangle is inside a box, its round corners included. */
+function isCovered(r: Rect, box: Box): boolean {
+  if (!inside(r, box)) return false;
+  const [left, top, right, bottom] = [r.x - box.x, r.y - box.y, box.x + box.w - r.x - r.w, box.y + box.h - r.y - r.h];
+  return [[left, top], [right, top], [right, bottom], [left, bottom]].every(([x, y], i) => {
+    const radius = box.radius[i];
+    return x >= radius || y >= radius || Math.hypot(radius - x, radius - y) <= radius + 0.5;
+  });
+}
+
 /** Joins and splits what one side paints, so that the two sides list the same things for the same look. */
-function tidy(things: Thing[]): Thing[] {
+function tidy(things: Placed[]): Placed[] {
   return [...joinText(things.filter((t) => t.kind === 'text')), ...joinBoxes(things.filter((t) => t.kind === 'box')).flatMap(splitEdges), ...things.filter((t) => t.kind === 'icon')];
 }
 
 /** Pieces of a paragraph that follow each other on a line in one style are one text, however they were written. */
-function joinText(texts: Text[]): Text[] {
-  const joined: Text[] = [];
+function joinText(texts: Placed<Text>[]): Placed<Text>[] {
+  const joined: Placed<Text>[] = [];
   for (const t of texts) {
     const last = joined.at(-1);
     const gap = last ? t.x - (last.x + last.w) : 0;
@@ -268,13 +296,14 @@ function joinText(texts: Text[]): Text[] {
 }
 
 /** Boxes of the same place and corners are one: Avalonia often draws the fill and the edge apart. */
-function joinBoxes(boxes: Box[]): Box[] {
-  const joined: Box[] = [];
+function joinBoxes(boxes: Placed<Box>[]): Placed<Box>[] {
+  const joined: Placed<Box>[] = [];
   for (const box of boxes.map(withRoundCorners).map(withInsetEdge)) {
     const i = joined.findIndex((b) => near(b.x, box.x, 0.1) && near(b.y, box.y, 0.1) && near(b.w, box.w, 0.1) && near(b.h, box.h, 0.1)
       && b.radius.every((r, k) => near(r, box.radius[k], EXACT)) && !(hasEdge(b) && hasEdge(box)));
     if (i < 0) joined.push(box);
-    else joined[i] = { ...joined[i], fill: over(box.fill, joined[i].fill), edges: hasEdge(box) ? box.edges : joined[i].edges, shadows: [...joined[i].shadows, ...box.shadows], cut: joined[i].cut || box.cut };
+    // A later box of the same size hides the edge under it.
+    else joined[i] = { ...joined[i], order: box.order, fill: over(box.fill, joined[i].fill), edges: hasEdge(box) || box.fill?.[3] === 1 ? box.edges : joined[i].edges, shadows: [...joined[i].shadows, ...box.shadows], cut: joined[i].cut || box.cut };
   }
   return joined.map(withoutHiddenEdge).filter((b) => b.fill || hasEdge(b) || b.shadows.length);
 }
@@ -283,13 +312,13 @@ const hasEdge = (box: Box) => box.edges.some(isDrawn);
 const isDrawn = (edge: Edge) => edge.width > 0 && edge.colour[3] > 0;
 
 /** A radius can't be larger than half of the box. */
-function withRoundCorners(box: Box): Box {
+function withRoundCorners<T extends Box>(box: T): T {
   const most = Math.min(box.w, box.h) / 2;
   return { ...box, radius: box.radius.map((r) => Math.min(r, most)) };
 }
 
 /** An inset shadow without offset or blur is how the CSS draws an edge that takes no space. */
-function withInsetEdge(box: Box): Box {
+function withInsetEdge<T extends Box>(box: T): T {
   const ring = box.shadows.find((s) => s.inset && !s.x && !s.y && !s.blur && s.spread > 0);
   if (!ring || hasEdge(box)) return box;
   const edge = { width: ring.spread, colour: ring.colour };
@@ -297,16 +326,16 @@ function withInsetEdge(box: Box): Box {
 }
 
 /** An edge in the colour of the fill under it can't be seen. */
-function withoutHiddenEdge(box: Box): Box {
+function withoutHiddenEdge<T extends Box>(box: T): T {
   return { ...box, edges: box.edges.map((e) => (box.fill?.[3] === 1 && sameColour(e.colour, box.fill) ? { ...e, width: 0 } : e)) };
 }
 
 /** Turns an edge that isn't the same all around into lines, because the other side may draw a line of its own. A box has one edge, or none, after this. */
-function splitEdges(box: Box): Box[] {
+function splitEdges(box: Placed<Box>): Placed<Box>[] {
   const [top, right, bottom, left] = box.edges;
   if (!hasEdge(box)) return [{ ...box, edges: [] }];
   if ([right, bottom, left].every((e) => isDrawn(e) && near(e.width, top.width, EXACT) && sameColour(e.colour, top.colour))) return [{ ...box, edges: [top] }];
-  const line = (edge: Edge, rect: Rect): Box[] => (isDrawn(edge) ? [{ ...box, ...rect, source: `${box.source} edge`, fill: edge.colour, edges: [], radius: [0, 0, 0, 0], shadows: [] }] : []);
+  const line = (edge: Edge, rect: Rect): Placed<Box>[] => (isDrawn(edge) ? [{ ...box, ...rect, source: `${box.source} edge`, fill: edge.colour, edges: [], radius: [0, 0, 0, 0], shadows: [] }] : []);
   return [
     ...(box.fill || box.shadows.length ? [{ ...box, edges: [] }] : []),
     ...line(top, { x: box.x, y: box.y, w: box.w, h: top.width }),
@@ -317,15 +346,15 @@ function splitEdges(box: Box): Box[] {
 }
 
 /** Pairs the things of one kind that are nearest to each other in place, size and words, whatever order they are painted in. */
-function pair(web: Thing[], avalonia: Thing[], origin: Pair<{ x: number; y: number }>): { pairs: Pair<Thing>[]; extra: { web: Thing[]; avalonia: Thing[] } } {
-  const distance = (a: Thing, b: Thing) => {
+function pair(web: Placed[], avalonia: Placed[], origin: Pair<{ x: number; y: number }>): { pairs: Pair<Placed>[]; extra: { web: Placed[]; avalonia: Placed[] } } {
+  const distance = (a: Placed, b: Placed) => {
     const [p, q] = [extent(a), extent(b)];
     return Math.abs(p.x - origin.web.x - (q.x - origin.avalonia.x)) + Math.abs(p.y - origin.web.y - (q.y - origin.avalonia.y)) + Math.abs(p.w - q.w) + Math.abs(p.h - q.h)
-      + (a.kind === 'text' && b.kind === 'text' && a.text !== b.text ? 1000 : 0);
+      + (a.kind === 'text' && b.kind === 'text' && a.text !== b.text ? 1000 : 0) + (a.hidden !== b.hidden ? 500 : 0);
   };
   const candidates = web.flatMap((a) => avalonia.map((b) => ({ web: a, avalonia: b, distance: distance(a, b) }))).sort((a, b) => a.distance - b.distance);
-  const partner = new Map<Thing, Thing>();
-  const taken = new Set<Thing>();
+  const partner = new Map<Placed, Placed>();
+  const taken = new Set<Placed>();
   for (const c of candidates) {
     if (partner.has(c.web) || taken.has(c.avalonia)) continue;
     partner.set(c.web, c.avalonia);
@@ -370,6 +399,9 @@ function sameShadows(a: Shadow[], b: Shadow[]): boolean {
   return a.length === b.length && a.every((s, i) => s.inset === b[i].inset && (['x', 'y', 'blur', 'spread'] as const).every((k) => near(s[k], b[i][k], EXACT)) && sameColour(s.colour, b[i].colour));
 }
 
+/** Where the drawing starts in its icon, and how large it is. */
+const inkOf = (icon: Icon) => [icon.ink!.x - icon.x, icon.ink!.y - icon.y, icon.ink!.w, icon.ink!.h];
+const inkName = ([x, y, w, h]: number[]) => `${size(w)} by ${size(h)} at ${size(x)}, ${size(y)}`;
 const size = (value: number) => `${Math.round(value * 100) / 100}px`;
 const corners = (radius: number[]) => (radius.every((r) => r === radius[0]) ? size(radius[0]) : radius.map(size).join(' '));
 const hex = (value: number) => Math.round(value).toString(16).padStart(2, '0');

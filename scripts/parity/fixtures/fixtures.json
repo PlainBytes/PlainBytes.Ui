@@ -21,5 +21,9 @@
   { "name": "lines that wrap elsewhere", "files": "forms", "css": ".fx-area { padding-right: 50px }", "expect": ["text \"Keep the worktree\" words", "text \"Keep the worktree\" width", "text \"after the run, so the\" words", "text \"after the run, so the\" width", "text \"changes can be read.\" words", "text \"changes can be read.\" width"] },
   { "name": "a chevron", "files": "forms", "css": ".fx-chevron::before { width: 8px; height: 8px }", "expect": ["icon height", "icon width", "icon space on the right", "icon space below"] },
   { "name": "a gradient in other colours", "files": "forms", "css": ".fx-turning { background: conic-gradient(var(--magenta) 70%, var(--line) 0) }", "expect": ["icon colour"] },
-  { "name": "an open tooltip", "files": "forms", "css": ".fx-tip { border-radius: 2px }", "expect": ["box 2 radius"] }
+  { "name": "an open tooltip", "files": "forms", "css": ".fx-tip { border-radius: 2px }", "expect": ["box 2 radius"] },
+  { "name": "parts behind a box", "files": "hidden", "expect": ["box 2 hidden behind another part", "text \"Label\" hidden behind another part"] },
+  { "name": "icons that are stretched or empty", "files": "icon", "expect": ["measurement", "icon drawn area"] },
+  { "name": "a tree with one stop", "files": "tree", "expect": [] },
+  { "name": "a tree that stops at every row", "files": "tree", "html": "<script>for (const row of document.querySelectorAll('.fx-row')) row.tabIndex = 0;</script>", "expect": ["number of keyboard stops"] }
 ]

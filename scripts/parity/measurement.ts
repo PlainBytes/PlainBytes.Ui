@@ -34,11 +34,13 @@ export type Text = Common & {
   block: number;
 };
 
-/** An icon: its box and the colours in it, never its shape. */
+/** An icon: its box, the colours in it and how much of it is drawn, never its shape. */
 export type Icon = Common & {
   kind: 'icon'; colours: Rgba[];
   /** A control that draws itself, so only the colour it was given is known. */
   drawing?: boolean;
+  /** The part of the box that the drawing covers. Missing when it can't be read, or in a state other than at rest. */
+  ink?: Rect;
 };
 
 export type Thing = Box | Text | Icon;
@@ -53,7 +55,7 @@ export type Item = {
   labels: string[];
 };
 
-/** Everything that is painted in one state, with where each item is. At rest it is about the page, and else about one item. */
+/** Everything that is painted in one state, in the order it is painted, with where each item is. At rest it is about the page, and else about one item. */
 export type Shot = { item: number | null; state: string; frames: Rect[]; things: Thing[] };
 
 export type Measurement = {

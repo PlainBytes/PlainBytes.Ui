@@ -153,8 +153,9 @@ test('pieces of a paragraph in one style are one text, and another style is anot
   assert.equal(found(page([text('one two', 24, 44, 40)]), page([pieces[0], { ...pieces[1], block: 2 }])).length, 3);
 });
 
-test('the order in which things are painted does not matter', () => {
-  assert.deepEqual(found(page(button()), page(button().reverse())), []);
+test('the order in which things beside each other are painted does not matter', () => {
+  const [edge, picture, label] = button();
+  assert.deepEqual(found(page([edge, picture, label]), page([edge, label, picture])), []);
 });
 
 test('a difference names the component, theme, state, item, property and both values', () => {
@@ -169,4 +170,30 @@ test('a listed difference is accepted while it is the same one', () => {
   assert.deepEqual(accept(differences, [{ ...listed, avalonia: '5px' }]), { left: differences, unused: [{ ...listed, avalonia: '5px' }] });
   assert.equal(accept(differences, [{ ...listed, theme: 'light' }]).left.length, 1);
   assert.deepEqual(accept([], [listed]).unused, [listed]);
+});
+
+test('a part that a later opaque box covers is found', () => {
+  const [mark, cover] = [box(28, 28, 8, 8, { fill: INK }), box(24, 24, 16, 16, { fill: INDIGO })];
+  const hidden = ['box 2 hidden behind another part: no / yes'];
+  assert.deepEqual(found(page([cover, mark]), page([mark, cover])), hidden);
+  assert.deepEqual(found(page([mark, cover]), page([mark, cover])), []);
+  // What can't be seen on the web doesn't have to be on Avalonia.
+  assert.deepEqual(found(page([mark, cover]), page([cover])), []);
+  assert.equal(found(page([cover]), page([mark, cover])).length, 1);
+  // Glass and a box that leaves some of it in sight hide nothing.
+  const glass = { ...cover, fill: [79, 70, 216, 0.5] as Rgba };
+  assert.deepEqual(found(page([glass, mark]), page([mark, glass])), []);
+  const wide = box(10, 28, 60, 8, { fill: INK });
+  assert.deepEqual(found(page([cover, wide]), page([wide, cover])), []);
+});
+
+test('a corner that shows beside a round box is not hidden', () => {
+  const [under, round] = [box(24, 24, 15, 15, { fill: INK }), box(24, 24, 16, 16, { fill: INDIGO, radius: [8, 8, 8, 8] })];
+  assert.deepEqual(found(page([round, under]), page([under, round])), []);
+});
+
+test('an icon draws the same part of its box', () => {
+  const drawn = (x: number, w: number) => page([{ ...icon(36, 32, 16), ink: { x: 36 + x, y: 34, w, h: 12 } }]);
+  assert.deepEqual(found(drawn(2, 12), drawn(2.5, 12.5)), []);
+  assert.deepEqual(found(drawn(2, 12), drawn(0, 16)), ['icon drawn area: 12px by 12px at 2px, 2px / 16px by 12px at 0px, 2px']);
 });

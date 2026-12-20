@@ -1,0 +1,15 @@
+<!-- What a later box covers can't be seen, although it is there. The last item hides nothing that the web shows. -->
+<StackPanel xmlns="https://github.com/avaloniaui"
+            xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+            Spacing="12">
+    <Panel x:Name="Radio" Width="16" Height="16" HorizontalAlignment="Left">
+        <Border Width="8" Height="8" CornerRadius="2" Background="{DynamicResource IndigoBrush}" />
+        <Border CornerRadius="4" Background="{DynamicResource SurfaceSelectedBrush}" />
+    </Panel>
+    <Panel x:Name="Label" Width="100" Height="32" HorizontalAlignment="Left">
+        <!-- First in the file, but painted last. -->
+        <Border ZIndex="1" CornerRadius="6" Background="{DynamicResource SurfaceRaisedBrush}" />
+        <TextBlock Margin="12,0" VerticalAlignment="Center" FontSize="14">Label</TextBlock>
+    </Panel>
+    <Border x:Name="Covered" Width="40" Height="24" HorizontalAlignment="Left" Background="{DynamicResource SurfaceSelectedBrush}" />
+</StackPanel>

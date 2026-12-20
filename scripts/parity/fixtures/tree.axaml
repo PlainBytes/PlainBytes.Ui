@@ -1,0 +1,30 @@
+<TreeView xmlns="https://github.com/avaloniaui"
+          xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+          Width="200" HorizontalAlignment="Left" ClipToBounds="False" AutomationProperties.Name="Files">
+    <TreeView.Template>
+        <ControlTemplate TargetType="TreeView">
+            <ItemsPresenter x:Name="PART_ItemsPresenter" ClipToBounds="False" ItemsPanel="{TemplateBinding ItemsPanel}" />
+        </ControlTemplate>
+    </TreeView.Template>
+    <TreeView.Styles>
+        <Style Selector="TreeViewItem">
+            <Setter Property="ClipToBounds" Value="False" />
+            <Setter Property="CornerRadius" Value="4" />
+            <Setter Property="FontSize" Value="14" />
+            <Setter Property="Foreground" Value="{DynamicResource InkBrush}" />
+            <Setter Property="Template">
+                <ControlTemplate TargetType="TreeViewItem">
+                    <Border x:Name="Row" Height="32" Padding="8,0" CornerRadius="{TemplateBinding CornerRadius}" Background="Transparent">
+                        <ContentPresenter x:Name="PART_HeaderPresenter" Content="{TemplateBinding Header}" VerticalAlignment="Center" />
+                    </Border>
+                </ControlTemplate>
+            </Setter>
+        </Style>
+        <Style Selector="TreeViewItem:selected /template/ Border#Row">
+            <Setter Property="Background" Value="{DynamicResource SurfaceSelectedBrush}" />
+        </Style>
+    </TreeView.Styles>
+    <TreeViewItem x:Name="Plan" Header="plan.md" />
+    <TreeViewItem x:Name="Review" Header="review.md" IsSelected="True" />
+    <TreeViewItem x:Name="Notes" Header="notes.md" />
+</TreeView>

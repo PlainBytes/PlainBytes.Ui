@@ -13,11 +13,14 @@ using PlainBytes.Ui.Gallery;
 namespace PlainBytes.Ui.ParityCheck;
 
 /// <summary>Walks what a window paints, and lists every box, text and icon with its place and colours.</summary>
-internal sealed class ThingReader(Visual root, Func<Visual, int?> itemOf, ISet<string> problems)
+internal sealed class ThingReader(Visual root, Func<Visual, int?> itemOf, ISet<string> problems, bool withInk)
 {
     // What paints in a way that is read below. Anything else with a Render method of its own can't be measured.
     private static readonly Type[] Readable =
         [typeof(Visual), typeof(Control), typeof(Border), typeof(ContentPresenter), typeof(Panel), typeof(TextBlock), typeof(TextPresenter), typeof(Shape)];
+
+    // How finely the drawn part of an icon is looked up, as in web.ts.
+    private const double Step = 0.25;
 
     private static readonly Edge[] NoEdges = [.. Enumerable.Repeat(new Edge(0, [0, 0, 0, 0]), 4)];
 
@@ -35,6 +38,9 @@ internal sealed class ThingReader(Visual root, Func<Visual, int?> itemOf, ISet<s
         }
         Walk(visual, opacity, clip);
     }
+
+    /// <summary>The order they are painted in.</summary>
+    public static IEnumerable<Visual> InOrder(IEnumerable<Visual> visuals) => visuals.OrderBy(visual => visual.ZIndex);
 
     private void Walk(Visual visual, double opacity, Rect? clip)
     {
@@ -55,7 +61,7 @@ internal sealed class ThingReader(Visual root, Func<Visual, int?> itemOf, ISet<s
 
         if (!Read(visual, place, opacity)) return;
         clip = ClippedBy(visual, clip);
-        foreach (var child in visual.GetVisualChildren()) Walk(child, opacity, clip);
+        foreach (var child in InOrder(visual.GetVisualChildren())) Walk(child, opacity, clip);
     }
 
     /// <summary>Adds what the visual itself paints. False when its children are part of that.</summary>
@@ -71,7 +77,8 @@ internal sealed class ThingReader(Visual root, Func<Visual, int?> itemOf, ISet<s
         switch (visual)
         {
             case PathIcon icon:
-                AddIcon(place, [bounds], [Colour(icon.Foreground, opacity, place)]);
+                if (icon.Data is null || icon.Data.Bounds is { Width: 0, Height: 0 }) problems.Add($"{place.Source} has no data, so it draws nothing");
+                AddIcon(place, [bounds], [Colour(icon.Foreground, opacity, place)], ink: InkOf(bounds, place, icon.GetVisualDescendants().OfType<Shape>()));
                 return false;
             case Rectangle shape:
                 AddBox(place, bounds, shape.Fill, shape.Stroke, new Thickness(shape.StrokeThickness), new CornerRadius(shape.RadiusX), default, opacity);
@@ -103,7 +110,9 @@ internal sealed class ThingReader(Visual root, Func<Visual, int?> itemOf, ISet<s
                 AddBox(place, bounds, panel.Background, null, default, default, default, opacity);
                 // Nothing but shapes: one drawing made of several paths, like an svg element, and as large as its panel.
                 if (panel.Children.Count == 0 || !panel.Children.All(child => child is Shape and not (Rectangle or Ellipse))) break;
-                AddIcon(place, [bounds], [.. panel.Children.Cast<Shape>().Where(shape => shape.IsVisible).SelectMany(shape => ColoursOf(shape, opacity * shape.Opacity, place))]);
+                AddIcon(
+                    place, [bounds], [.. panel.Children.Cast<Shape>().Where(shape => shape.IsVisible).SelectMany(shape => ColoursOf(shape, opacity * shape.Opacity, place))],
+                    ink: InkOf(bounds, place, panel.Children.Cast<Shape>()));
                 return false;
             case TextBlock text:
                 AddText(place, text.TextLayout, text.Padding, text.VerticalAlignment, text.Bounds, FamiliesOf(text), opacity);
@@ -144,20 +153,46 @@ internal sealed class ThingReader(Visual root, Func<Visual, int?> itemOf, ISet<s
         if (paint is not null || line is not null || box.Shadows.Length > 0) Things.Add(box);
     }
 
-    private void AddIcon(Place place, IReadOnlyList<Rect> parts, double[]?[] colours, bool drawing = false)
+    private void AddIcon(Place place, IReadOnlyList<Rect> parts, double[]?[] colours, bool drawing = false, Frame? ink = null)
     {
         if (!parts.Any(place.Shows)) return;
         var rect = parts.Select(place.At).Aggregate((all, part) => all.Union(part));
         double[][] painted = [.. colours.OfType<double[]>().DistinctBy(colour => string.Join(' ', colour))];
-        Things.Add(new Icon(place.Item, place.Source, parts.Any(place.Cuts), rect.X, rect.Y, rect.Width, rect.Height, painted, drawing));
+        Things.Add(new Icon(place.Item, place.Source, parts.Any(place.Cuts), rect.X, rect.Y, rect.Width, rect.Height, painted, drawing, ink));
     }
 
     /// <summary>A path on its own is as large as what it paints, its stroke included.</summary>
     private void AddShape(Place place, Shape shape, double opacity)
     {
-        var pen = new Pen(shape.Stroke, shape.Stroke is null ? 0 : shape.StrokeThickness, null, shape.StrokeLineCap, shape.StrokeJoin, shape.StrokeMiterLimit);
-        if (shape.RenderedGeometry?.GetRenderBounds(pen) is { Width: > 0, Height: > 0 } bounds) AddIcon(place, [bounds], ColoursOf(shape, opacity, place));
+        if (shape.RenderedGeometry?.GetRenderBounds(PenOf(shape)) is { Width: > 0, Height: > 0 } bounds) AddIcon(place, [bounds], ColoursOf(shape, opacity, place));
     }
+
+    /// <summary>The part of an icon that its shapes draw, in quarter pixels. Data with an empty frame, such as M0 0M24 24, is larger than that.</summary>
+    private Frame? InkOf(Rect bounds, Place place, IEnumerable<Shape> shapes)
+    {
+        if (!withInk) return null;
+        var box = place.At(bounds);
+        var drawn = shapes.Where(shape => shape.IsVisible && shape.RenderedGeometry is not null).Select(shape => (
+            Geometry: shape.RenderedGeometry!, shape.Fill, Pen: PenOf(shape),
+            ToShape: (shape.TransformToVisual(root) ?? Matrix.Identity).TryInvert(out var inverse) ? inverse : Matrix.Identity)).ToList();
+        bool IsDrawn(int x, int y) => drawn.Any(shape =>
+        {
+            var point = new Point(box.X + x * Step, box.Y + y * Step).Transform(shape.ToShape);
+            return (shape.Fill is not null && shape.Geometry.FillContains(point)) || (shape.Pen.Thickness > 0 && shape.Geometry.StrokeContains(shape.Pen, point));
+        });
+
+        var columns = Enumerable.Range(0, (int)Math.Round(box.Width / Step) + 1).ToList();
+        var rows = Enumerable.Range(0, (int)Math.Round(box.Height / Step) + 1).ToList();
+        bool HasRow(int y) => columns.Any(x => IsDrawn(x, y));
+        bool HasColumn(int x) => rows.Any(y => IsDrawn(x, y));
+        if (!rows.Any(HasRow)) return null;
+        var (top, bottom) = (rows.First(HasRow), rows.Last(HasRow));
+        var (left, right) = (columns.First(HasColumn), columns.Last(HasColumn));
+        return new Frame(box.X + left * Step, box.Y + top * Step, (right - left) * Step, (bottom - top) * Step);
+    }
+
+    private static Pen PenOf(Shape shape) =>
+        new(shape.Stroke, shape.Stroke is null ? 0 : shape.StrokeThickness, null, shape.StrokeLineCap, shape.StrokeJoin, shape.StrokeMiterLimit);
 
     private double[]?[] ColoursOf(Shape shape, double opacity, Place place) =>
         [Colour(shape.Fill, opacity, place), shape.StrokeThickness > 0 ? Colour(shape.Stroke, opacity, place) : null];

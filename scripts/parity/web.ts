@@ -142,6 +142,38 @@ function readFields(): Field[] {
   });
 }
 
+/**
+ * The part of each svg that is drawn, in steps of a quarter pixel, or null when it can't be read. Runs in the page. The
+ * browser's own boxes leave out the stroke or count sharp corners that aren't there, so this asks for points.
+ */
+function readInks(): (Rect | null)[] {
+  const STEP = 0.25;
+  return [...document.querySelectorAll<SVGSVGElement>('svg')].map((svg, i) => {
+    svg.setAttribute('data-parity-svg', String(i));
+    const parts = [...svg.querySelectorAll<SVGElement>('*')].filter((e) => !/^(g|title|desc)$/.test(e.localName));
+    if (!parts.every((e) => e instanceof SVGGeometryElement)) return null;
+    const shapes = parts.flatMap((shape) => {
+      const style = getComputedStyle(shape);
+      const matrix = shape.getScreenCTM();
+      return matrix && style.display !== 'none' && style.visibility !== 'hidden' ? [{ shape, toShape: matrix.inverse(), fill: style.fill !== 'none', stroke: style.stroke !== 'none' }] : [];
+    });
+    const box = svg.getBoundingClientRect();
+    const isDrawn = (x: number, y: number) => shapes.some(({ shape, toShape, fill, stroke }) => {
+      const point = new DOMPoint(box.x + x * STEP, box.y + y * STEP).matrixTransform(toShape);
+      return (fill && shape.isPointInFill(point)) || (stroke && shape.isPointInStroke(point));
+    });
+    const [columns, rows] = [Math.round(box.width / STEP), Math.round(box.height / STEP)];
+    const range = (n: number) => Array.from({ length: n + 1 }, (_, k) => k);
+    const top = range(rows).find((y) => range(columns).some((x) => isDrawn(x, y)));
+    if (top === undefined) return null;
+    const bottom = range(rows).findLast((y) => range(columns).some((x) => isDrawn(x, y)))!;
+    const between = range(rows).slice(top, bottom + 1);
+    const left = range(columns).find((x) => between.some((y) => isDrawn(x, y)))!;
+    const right = range(columns).findLast((x) => between.some((y) => isDrawn(x, y)))!;
+    return { x: box.x + left * STEP, y: box.y + top * STEP, w: (right - left) * STEP, h: (bottom - top) * STEP };
+  });
+}
+
 /** A part of something that the browser builds, with the opacity and the clips inside its host. */
 type Built = { source: string; style: Styles; rect: Rect; opacity: number; clips: Rect[] };
 type Node = { nodeId: number; nodeType: number; localName: string; attributes?: string[]; children?: Node[]; shadowRoots?: Node[] };
@@ -149,7 +181,7 @@ type Node = { nodeId: number; nodeType: number; localName: string; attributes?: 
 type Snapshot = {
   documents: {
     nodes: { parentIndex: number[]; nodeType: number[]; nodeName: number[]; backendNodeId: number[]; attributes: number[][]; pseudoType: { index: number[]; value: number[] } };
-    layout: { nodeIndex: number[]; styles: number[][]; bounds: number[][]; text: number[] };
+    layout: { nodeIndex: number[]; styles: number[][]; bounds: number[][]; text: number[]; paintOrders: number[] };
     textBoxes: { layoutIndex: number[]; bounds: number[][]; start: number[]; length: number[] };
   }[];
   strings: string[];
@@ -216,10 +248,11 @@ class Reader {
       if (Number(a.effect?.getTiming().delay) > 0) { a.pause(); a.currentTime = 0; } else a.finish();
     }));
     const fields = await this.tab.evaluate(readFields);
+    const inks = item === null ? await this.tab.evaluate(readInks) : [];
     const built = await this.readBuilt();
-    const snapshot = (await this.cdp.send('DOMSnapshot.captureSnapshot', { computedStyles: [...STYLES] })) as unknown as Snapshot;
+    const snapshot = (await this.cdp.send('DOMSnapshot.captureSnapshot', { computedStyles: [...STYLES], includePaintOrder: true })) as unknown as Snapshot;
     await this.learn(snapshot, fields, built);
-    return { item, state, frames, things: this.things(snapshot, fields, built) };
+    return { item, state, frames, things: this.things(snapshot, fields, built, inks) };
   }
 
   /** The elements that the browser builds an input or a progress bar from, in the order they are painted, by the number that marks their host. */
@@ -307,7 +340,7 @@ class Reader {
     return [r, g, b, a * opacity];
   }
 
-  private things(snapshot: Snapshot, fields: Field[], built: Map<string, Built[]>): Thing[] {
+  private things(snapshot: Snapshot, fields: Field[], built: Map<string, Built[]>, inks: (Rect | null)[]): Thing[] {
     const { nodes, layout, textBoxes } = snapshot.documents[0];
     const string = (i: number) => (i < 0 ? '' : snapshot.strings[i]);
     const tag = (n: number) => string(nodes.nodeName[n]).toLowerCase();
@@ -332,7 +365,7 @@ class Reader {
     };
     const sourceOf = (n: number) => `${tag(n).replace(/^::/, '')}${(attribute(n, 'class') ?? '').trim().replace(/^|\s+/g, '.').replace(/^\.$/, '')}`;
 
-    const things: Thing[] = [];
+    const painted: { order: number; things: Thing[] }[] = [];
     const pseudos = new Set<string>();
     layout.nodeIndex.forEach((n, i) => {
       if (pseudo.has(n)) {
@@ -341,6 +374,8 @@ class Reader {
         if (pseudos.has(key)) return;
         pseudos.add(key);
       }
+      const things: Thing[] = [];
+      painted.push({ order: layout.paintOrders[i], things });
       const parents = above(n);
       const chain = [n, ...parents];
       if (parents.some((m) => tag(m) === 'svg')) return;
@@ -372,7 +407,7 @@ class Reader {
           const o = opacity * chainOpacity(m, n, nodes.parentIndex, styles);
           return tag(m) === 'g' ? [] : [s.fill, s.stroke].filter((c) => c !== 'none').map((c) => this.colour(c, o));
         });
-        things.push({ kind: 'icon', ...common, ...rect, cut: isCut(rect), colours: distinct(colours) });
+        things.push({ kind: 'icon', ...common, ...rect, cut: isCut(rect), colours: distinct(colours), ink: inks[Number(attribute(n, 'data-parity-svg') ?? -1)] ?? undefined });
         return;
       }
       if (/^(img|canvas|video)$/.test(tag(n))) {
@@ -412,7 +447,8 @@ class Reader {
         things.push({ kind: 'box', ...common, ...ringRect, source: `${source} outline`, cut: isCut(ringRect), ring: true, fill: null, edges: [edge, edge, edge, edge], radius: radius.map((r) => (r ? r + out : 0)), shadows: [] });
       }
     });
-    return things;
+    // Elements of one layer have the same number, and are painted in the order of the document.
+    return painted.sort((a, b) => a.order - b.order).flatMap((p) => p.things);
   }
 
   /** Adds what one element paints itself: a box, or an icon when it has another shape. False when it has no shape to draw in. */

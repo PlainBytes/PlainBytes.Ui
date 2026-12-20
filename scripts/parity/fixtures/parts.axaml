@@ -10,7 +10,7 @@
         <StackPanel Orientation="Horizontal" Spacing="8" Margin="12,8">
             <Button x:Name="Nested" CornerRadius="4">Nested</Button>
             <Button x:Name="Disabled" Classes="icon" IsEnabled="False" AutomationProperties.Name="Disabled">
-                <PathIcon Data="M0 0M24 24M4 4H20V20H4Z" />
+                <PathIcon Data="M0 0M24 24M3.25 3.25H20.75V20.75H3.25Z" />
             </Button>
         </StackPanel>
     </DockPanel>

@@ -28,10 +28,13 @@ internal sealed class PageReader : IDisposable
     private readonly Control host;
     private readonly List<Control> items;
     private readonly ISet<string> problems;
+    private readonly List<Control> controls;
+    private readonly ISet<int> stops;
 
-    private PageReader(Page page, string theme, ISet<string> problems)
+    private PageReader(Page page, string theme, ISet<string> problems, ISet<int> stops)
     {
         this.problems = problems;
+        this.stops = stops;
         var sample = page.Fixture is null
             ? Samples.Load(page.Name)
             : (Control)AvaloniaXamlLoader.Load(new Uri($"avares://{typeof(PageReader).Assembly.GetName().Name}/Fixtures/{page.Fixture}"));
@@ -48,6 +51,7 @@ internal sealed class PageReader : IDisposable
         if (host.DesiredSize.Height > page.Height) window.Height = host.DesiredSize.Height + Park;
         items = [.. Samples.Items(sample)];
         Settle();
+        controls = [.. Shown().OfType<Control>()];
     }
 
     public void Dispose() => window.Close();
@@ -55,7 +59,8 @@ internal sealed class PageReader : IDisposable
     public static Measurement Measure(Page page, string theme, string? image)
     {
         var problems = new SortedSet<string>(StringComparer.Ordinal);
-        using var rest = new PageReader(page, theme, problems);
+        var stops = FindStops(page, theme);
+        using var rest = new PageReader(page, theme, problems, stops);
         if (image is not null)
         {
             using var frame = rest.window.CaptureRenderedFrame()!;
@@ -67,14 +72,14 @@ internal sealed class PageReader : IDisposable
         {
             if (!rest.items[i].IsEffectivelyEnabled)
             {
-                using var hovered = new PageReader(page, theme, problems);
+                using var hovered = new PageReader(page, theme, problems, stops);
                 hovered.window.MouseMove(hovered.CentreOf(hovered.items[i]));
                 shots.Add(hovered.Shoot(i, "hover"));
             }
             for (var stop = 0; stop < rest.StopsOf(i).Count; stop++)
             {
                 // A window of its own for each, because a control may select or open something when it is used.
-                using var used = new PageReader(page, theme, problems);
+                using var used = new PageReader(page, theme, problems, stops);
                 shots.AddRange(used.Use(i, stop));
             }
         }
@@ -117,8 +122,42 @@ internal sealed class PageReader : IDisposable
 
     /// <summary>What the keyboard stops at in an item, the item itself included, but not in an item inside it.</summary>
     private List<Control> StopsOf(int item) =>
-        [.. Shown().OfType<Control>().Where(control => control is { Focusable: true, IsEffectivelyEnabled: true, IsEffectivelyVisible: true }
-            && KeyboardNavigation.GetIsTabStop(control) && ItemAround(control) == items[item])];
+        [.. controls.Where((control, i) => stops.Contains(i) && ItemAround(control) == items[item])];
+
+    /// <summary>
+    /// The numbers of the controls that Tab reaches, found by pressing it in a window of its own. A list or a tree has a
+    /// say in that: Tab stops at one row only, the selected one. FindNextElement doesn't know that row.
+    /// </summary>
+    private static HashSet<int> FindStops(Page page, string theme)
+    {
+        using var reader = new PageReader(page, theme, new HashSet<string>(), new HashSet<int>());
+        var (window, controls) = (reader.window, reader.controls);
+        var reached = new HashSet<int>();
+        // Between two stops of its own, because from the last control Tab would go on to the first row of a list.
+        var (before, after) = (new Border { Focusable = true }, new Border { Focusable = true });
+        window.Content = null;
+        window.Content = new Panel { Children = { before, reader.host, after } };
+        reader.Settle();
+        before.Focus();
+        PressTab(reached);
+        // Tab doesn't go from the sample into an open popup, so start inside.
+        foreach (var layer in reader.Roots().Skip(1).ToList())
+        {
+            var inside = controls.Where(control => control is { Focusable: true, IsEffectivelyEnabled: true, IsEffectivelyVisible: true } && layer.IsVisualAncestorOf(control)).ToList();
+            if (inside.FirstOrDefault(control => control.Focus(NavigationMethod.Tab)) is not { } first) continue;
+            var found = new HashSet<int>();
+            PressTab(found);
+            if (!inside.Any(control => found.Contains(controls.IndexOf(control)))) found.Add(controls.IndexOf(first));
+            reached.UnionWith(found);
+        }
+        return reached;
+
+        void PressTab(HashSet<int> found)
+        {
+            do window.KeyPressQwerty(PhysicalKey.Tab, RawInputModifiers.None);
+            while (window.FocusManager?.GetFocusedElement() is Control control && controls.IndexOf(control) is >= 0 and var number && found.Add(number));
+        }
+    }
 
     private List<string> LabelsOf(int? item) =>
         [.. Shown().OfType<Control>().Where(control => control.IsEffectivelyVisible && Index(ItemAround(control)) == item)
@@ -128,13 +167,13 @@ internal sealed class PageReader : IDisposable
 
     /// <summary>The sample, and the layers over it that hold focus rings and popups.</summary>
     private IEnumerable<Visual> Roots() =>
-        host.GetVisualAncestors().OfType<VisualLayerManager>().SelectMany(layers => layers.GetVisualChildren())
+        host.GetVisualAncestors().OfType<VisualLayerManager>().SelectMany(layers => ThingReader.InOrder(layers.GetVisualChildren()))
             .Where(layer => !layer.IsVisualAncestorOf(host)).Prepend(host);
 
     private Shot Shoot(int? item, string state)
     {
         Settle();
-        var reader = new ThingReader(window, visual => Index(ItemAround(visual)), problems);
+        var reader = new ThingReader(window, visual => Index(ItemAround(visual)), problems, withInk: item is null);
         foreach (var root in Roots()) reader.Read(root);
         return new Shot(item, state, [.. items.Select(FrameOf)], reader.Things);
     }
