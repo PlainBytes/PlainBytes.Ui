@@ -103,17 +103,19 @@
                                    WindowManagerAddShadowHint="False"
                                    IsLightDismissEnabled="True"
                                    InheritsTransform="True"
-                                   IsOpen="{TemplateBinding IsDropDownOpen, Mode=TwoWay}"
-                                   MinWidth="{Binding Bounds.Width, RelativeSource={RelativeSource TemplatedParent}}">
+                                   IsOpen="{TemplateBinding IsDropDownOpen, Mode=TwoWay}">
                                 <!--
                                     The gap is a margin inside the popup: an offset would push a list that opens upwards over the box,
-                                    and Avalonia takes back the margin of the popup's own child.
+                                    and Avalonia takes back the margin of the popup's own child. That one is the room for the shadow.
                                 -->
-                                <Panel>
+                                <Panel MinWidth="{Binding Bounds.Width, RelativeSource={RelativeSource TemplatedParent}}"
+                                       pb:ShadowRoom.For="{DynamicResource ShadowOverlay}"
+                                       Margin="{Binding (pb:ShadowRoom.Room), RelativeSource={RelativeSource Self}}">
                                     <Border x:Name="PopupBorder"
                                             Margin="{DynamicResource FieldListGap}"
                                             MaxHeight="{TemplateBinding MaxDropDownHeight}"
-                                            ClipToBounds="True"
+                                            pb:InnerClip.IsEnabled="True"
+                                            BoxShadow="{DynamicResource ShadowOverlay}"
                                             Background="{DynamicResource SurfaceRaisedBrush}"
                                             BorderBrush="{DynamicResource LineBrush}"
                                             BorderThickness="{DynamicResource HairlineThickness}"

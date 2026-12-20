@@ -53,6 +53,20 @@ test('a place is measured from what is nearest, so a shift does not repeat', () 
   assert.deepEqual(found(row(40), row(43)), ['box 2 space on the left: 6px / 9px']);
 });
 
+test('the background of an item is not beside the items inside it', () => {
+  const row = (first: [x: number, w: number], second: [x: number, w: number]): Measurement => ({
+    items: [item('Dialog'), item('Keep', { parent: 0 }), item('Delete', { parent: 0 })],
+    shots: [{
+      item: null, state: 'at rest', things: [box(24, 24, 200, 60)],
+      frames: [{ x: 24, y: 24, w: 200, h: 60 }, ...[first, second].map(([x, w]) => ({ x, y: 40, w, h: 32 }))],
+    }],
+    labels: [], problems: [],
+  });
+  // At the right, so the rounded widths of both add up on the left, where nothing is.
+  assert.deepEqual(found(row([64, 40], [112, 92]), row([62.8, 40.6], [111.4, 92.6])), []);
+  assert.deepEqual(found(row([64, 40], [112, 92]), row([62, 40], [110, 92])), ['space on the right: 20px / 22px']);
+});
+
 test('the look of a box is compared', () => {
   const differs = (more: Partial<Box>, web: Partial<Box> = {}) => found(page(button(web)), page(button(more)));
   assert.deepEqual(differs({ fill: [79, 70, 219, 1] }), ['box fill: #4f46d8 / #4f46db']);

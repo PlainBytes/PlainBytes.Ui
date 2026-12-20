@@ -29,7 +29,7 @@ Light and dark follow the app's theme variant, which follows the system unless y
 - The design tokens, as resources.
 - Archivo in weights 400, 500, 600 and 700, and JetBrains Mono in 400 and 500, as `FontSans` and `FontMono`. Both fonts are in the package.
 - The Fluent accent, corner radii and focus ring.
-- The look of buttons, icon buttons, fields, text inputs, selects, checkboxes, switches, radio buttons, number inputs, sliders, tabs, progress bars and scroll bars, the parts of an app's layout, and classes for spinners, statuses, tags, versions, message bars, empty states, the steps of a run, install lines and terminal output, all below. Other controls keep their Fluent look, with the accent, radii and font above.
+- The look of buttons, icon buttons, fields, text inputs, selects, checkboxes, switches, radio buttons, number inputs, sliders, tabs, tooltips, menus, flyouts, dialogs, progress bars and scroll bars, the parts of an app's layout, and classes for spinners, statuses, tags, versions, message bars, empty states, the steps of a run, install lines and terminal output, all below. Other controls keep their Fluent look, with the accent, radii and font above.
 
 ## Buttons
 
@@ -93,6 +93,116 @@ A plain button that sets only `Background` keeps its edge. `BorderThickness="0"`
 
 A `PathIcon` stretches its drawing to the full size. Start the path data with `M0 0M24 24` to keep the margin of an icon drawn on a 24px grid.
 
+## Tooltips
+
+Set `ToolTip.Tip` on any control that can take the focus or the pointer:
+
+```xml
+<Button Classes="icon" AutomationProperties.Name="Run again">
+    <ToolTip.Tip>
+        <StackPanel Orientation="Horizontal">
+            <TextBlock>Run again</TextBlock>
+            <TextBlock Classes="key">Ctrl R</TextBlock>
+        </StackPanel>
+    </ToolTip.Tip>
+    <PathIcon Data="M0 0M24 24M11 4H13V11H20V13H13V20H11V13H4V11H11Z" />
+</Button>
+<Button ToolTip.Tip="Merges the worktree" ToolTip.Placement="Top">Sign off</Button>
+```
+
+- It opens below the control, centred and 8px away, 400ms after the pointer arrives and at once on keyboard focus. Escape closes it, and does nothing else then, so a second Escape closes the dialog or drawer it's in.
+- `ToolTip.Placement` puts it elsewhere, such as `Top`, or `BottomEdgeAlignedRight` for the last button of a toolbar. It keeps the 8px, also when there is no room and it opens on the other side. `Pointer` opens it at the pointer.
+- `key` is for a shortcut after the words.
+- Use a few words. A text longer than 320px, such as a path, wraps.
+- With `ToolTip.ServiceEnabled="False"`, your app opens and closes it, and the keyboard does neither.
+- A screen reader gets a tooltip that is only text as the help text of the control.
+
+## Menus
+
+`MenuFlyout`, `ContextMenu` and `Menu` need no class:
+
+```xml
+<Button Classes="icon" AutomationProperties.Name="More">
+    <Button.Flyout>
+        <MenuFlyout Placement="BottomEdgeAlignedRight">
+            <MenuItem Header="Run again" InputGesture="Ctrl+R">
+                <MenuItem.Icon>
+                    <PathIcon Data="{StaticResource RunIcon}" />
+                </MenuItem.Icon>
+            </MenuItem>
+            <MenuItem Header="Show timestamps" ToggleType="CheckBox" IsChecked="{Binding ShowTimestamps}" />
+            <MenuItem Header="Sort steps by">
+                <MenuItem Header="Start time" ToggleType="Radio" GroupName="sort" IsChecked="True" />
+                <MenuItem Header="Duration" ToggleType="Radio" GroupName="sort" />
+            </MenuItem>
+            <Separator />
+            <MenuItem Classes="danger" Header="Delete run" />
+        </MenuFlyout>
+    </Button.Flyout>
+    <PathIcon Data="{StaticResource MoreIcon}" />
+</Button>
+```
+
+- `danger` is for a destructive row. Put it last, after a `Separator`.
+- `InputGesture` only shows the shortcut. Add a `KeyBinding` to your window to make it work.
+- `ToggleType` and `IsChecked` make a choice: a tick for `CheckBox`, a square for `Radio`. Don't use both in one menu.
+- A row with rows inside opens a submenu. Keep to one level.
+- The arrow keys skip disabled rows. Escape closes a submenu first and then the menu, and the focus goes back to where it was.
+- A menu with many rows scrolls.
+- A `Menu` is the menu bar of a window, 32px high.
+
+## Flyouts
+
+A plain `Flyout` is a panel with the same edge, corners and shadow, and 12px round its content. Escape closes it.
+
+```xml
+<Button Content="Filter">
+    <Button.Flyout>
+        <Flyout Placement="BottomEdgeAlignedLeft">
+            <CheckBox>Only failed runs</CheckBox>
+        </Flyout>
+    </Button.Flyout>
+</Button>
+```
+
+## Dialogs
+
+The class `dialog` makes a `Window` a dialog. Its `Title` is the heading, and the `actions` class puts the buttons at the bottom right:
+
+```xml
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="MyApp.DeleteRunDialog"
+        Classes="dialog" Title="Delete this run?">
+    <StackPanel>
+        <TextBlock>Its log, artifacts and worktree branch will be removed. This can't be undone.</TextBlock>
+        <StackPanel Classes="actions">
+            <Button IsCancel="True" Click="Keep">Keep run</Button>
+            <Button Classes="danger-fill" Click="Delete">Delete run</Button>
+        </StackPanel>
+    </StackPanel>
+</Window>
+```
+
+```csharp
+var isDeleted = await new DeleteRunDialog().ShowDialog<bool>(this);
+```
+
+Each button closes it with a result, such as `Close(true)`. Closed in another way, the result is `false`.
+
+- Put the safe action first and the committing one last, and use three at most.
+- `IsCancel` makes a button the one for Escape, and `IsDefault` the one for Enter. Give every dialog a button with `IsCancel`, and never make a `danger-fill` button the default.
+- The focus starts on the `IsCancel` button when there is a `danger-fill` button. Otherwise it starts on the first field, or on the `IsDefault` button. To start elsewhere, call `Focus()` in `Opened`. When the dialog closes, the focus goes back to the control that opened it.
+- A scrim lies over the owner while the dialog is open. Drag the dialog by its title.
+- It is 480px wide and as high as its content. `Width` would include the room for the shadow, so set the `DialogWidth` resource in the window for another width: `<x:Double x:Key="DialogWidth">640</x:Double>`.
+- For a long body, use a `Grid` with `RowDefinitions="*,Auto"`, the body in a `ScrollViewer` in the first row and the actions in the second. It grows to the height of the screen and then scrolls, with the actions in view.
+- A screen reader says the title and then the body. Set `AutomationProperties.HelpText` to say something else.
+- A window doesn't take the theme of its owner. When you set `RequestedThemeVariant` on a window instead of the app, set it on its dialogs too.
+- On a system that can't show transparent windows, the dialog has square corners and no shadow.
+- A window that people resize, such as an editor, stays a plain `Window`.
+
+For a dialog inside the page, put a `HeaderedContentControl` with the class `dialog` and a `Header` in a `Border` with the class `scrim`. The keys and the focus are then up to your app.
+
 ## Fields
 
 `field` on a `StackPanel` puts a label, a control and a hint together:
@@ -146,7 +256,7 @@ A `ComboBox` is as wide as its container and works as you know it from Avalonia:
 </StackPanel>
 ```
 
-A long list scrolls and builds only the rows in view. `IsEditable="True"` lets the user type a value too. The list has no shadow.
+A long list scrolls and builds only the rows in view. `IsEditable="True"` lets the user type a value too.
 
 ## Checkboxes and switches
 

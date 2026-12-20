@@ -15,7 +15,7 @@
   "CodeView": { "status": "skipped", "reason": "Needs a code editor package, which the Avalonia package doesn't depend on." },
   "Cover": { "status": "skipped", "reason": "An example screen, not a component." },
   "DataTable": { "status": "skipped", "reason": "Needs the DataGrid package, which the Avalonia package doesn't depend on." },
-  "Dialog": { "status": "pending", "issue": 29, "reason": "Not on Avalonia yet." },
+  "Dialog": { "status": "matched", "items": ".pb-dialog, .pb-btn" },
   "DiffView": { "status": "skipped", "reason": "Needs a code editor package, which the Avalonia package doesn't depend on." },
   "EmptyState": { "status": "matched", "items": ".pb-empty" },
   "Expander": { "status": "matched", "items": ".pb-expander" },
@@ -34,7 +34,7 @@
     "items": ".pb-iconbtn, .pb-tip"
   },
   "InstallLine": { "status": "matched", "items": ".pb-code" },
-  "Menu": { "status": "pending", "issue": 29, "reason": "Not on Avalonia yet." },
+  "Menu": { "status": "matched", "items": ".pb-menu, .pb-menu__item" },
   "MessageBar": { "status": "matched", "items": ".pb-msg" },
   "NumberInput": { "status": "matched", "items": ".pb-field" },
   "PaneHeader": {
@@ -74,6 +74,12 @@
   "Tabs": { "status": "matched", "items": ".pb-tab" },
   "Tag": { "status": "matched", "items": ".pb-tag, .pb-swatch" },
   "Terminal": { "status": "matched", "items": ".pb-term, [title^=ANSI]" },
-  "Tooltip": { "status": "pending", "issue": 29, "reason": "Not on Avalonia yet." },
+  "Tooltip": {
+    "status": "matched",
+    "items": ".pb-iconbtn, .pb-btn, .pb-tip",
+    "notShown": [
+      { "web": "is-dismissed", "reason": "Set by the script when Escape closes the tip. A browser test covers it." }
+    ]
+  },
   "VersionChip": { "status": "matched", "items": ".pb-version" }
 }

@@ -31,6 +31,9 @@
     <StyleInclude Source="/Components/EmptyState.axaml" />
     <StyleInclude Source="/Components/ProgressBar.axaml" />
     <StyleInclude Source="/Components/MessageBar.axaml" />
+    <StyleInclude Source="/Components/Tooltip.axaml" />
+    <StyleInclude Source="/Components/Menu.axaml" />
+    <StyleInclude Source="/Components/Dialog.axaml" />
     <StyleInclude Source="/Components/AppShell.axaml" />
     <StyleInclude Source="/Components/Tabs.axaml" />
     <StyleInclude Source="/Components/PaneHeader.axaml" />

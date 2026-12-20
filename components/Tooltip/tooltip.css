@@ -1,5 +1,5 @@
 /* Tooltip */
-.pb-tip { display: inline-block; padding: var(--space-1) var(--space-2); border-radius: var(--radius-s); box-shadow: var(--shadow-overlay); background: var(--ink); color: var(--surface); font: var(--type-app-caption-weight) var(--type-app-caption-size)/var(--type-app-caption-line-height) var(--font-sans); white-space: nowrap; }
+.pb-tip { display: inline-block; padding: var(--tooltip-padding); border-radius: var(--radius-s); box-shadow: var(--shadow-overlay); background: var(--ink); color: var(--surface); font: var(--type-app-caption-weight) var(--type-app-caption-size)/var(--type-app-caption-line-height) var(--font-sans); white-space: nowrap; }
 .pb-tip kbd { font: var(--tooltip-key-weight) var(--tooltip-key-size)/1 var(--font-mono); margin-left: var(--tooltip-key-gap); opacity: var(--tooltip-key-opacity); }
 /* Wrapper: opens the tip below its control, 400ms after the pointer arrives or at once on keyboard focus.
    A closed tip has no box, so it never makes its container scroll. */

@@ -1,0 +1,5 @@
+<!-- The values of the shadow are right, but the box around it clips. -->
+<Border xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" HorizontalAlignment="Left" ClipToBounds="True">
+    <Border x:Name="Panel" Width="120" Height="40"
+            Background="{DynamicResource SurfaceRaisedBrush}" BoxShadow="{DynamicResource ShadowOverlay}" />
+</Border>

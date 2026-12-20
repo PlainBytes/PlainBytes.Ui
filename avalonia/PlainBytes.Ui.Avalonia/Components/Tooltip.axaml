@@ -1,0 +1,57 @@
+<!--
+    Tooltip: ToolTip.Tip on any control. It opens below the control, after 400ms or at once on keyboard focus, and has no
+    fade. A shortcut goes after the words in a TextBlock with the class key, both in a horizontal StackPanel.
+-->
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:pb="using:PlainBytes.Ui">
+    <Styles.Resources>
+        <ControlTheme x:Key="{x:Type ToolTip}" TargetType="ToolTip">
+            <Setter Property="Background" Value="{DynamicResource InkBrush}" />
+            <Setter Property="Foreground" Value="{DynamicResource SurfaceBrush}" />
+            <Setter Property="FontFamily" Value="{DynamicResource TypeAppCaptionFamily}" />
+            <Setter Property="FontSize" Value="{DynamicResource TypeAppCaptionSize}" />
+            <Setter Property="FontWeight" Value="{DynamicResource TypeAppCaptionWeight}" />
+            <Setter Property="TextBlock.LineHeight" Value="{DynamicResource TypeAppCaptionLineHeight}" />
+            <Setter Property="CornerRadius" Value="{DynamicResource RadiusS}" />
+            <Setter Property="Padding" Value="{DynamicResource TooltipPadding}" />
+            <Setter Property="MaxWidth" Value="{DynamicResource TooltipMaxWidth}" />
+            <!-- The shadow is outside the control. -->
+            <Setter Property="ClipToBounds" Value="False" />
+            <Setter Property="pb:ShadowRoom.For" Value="{DynamicResource ShadowOverlay}" />
+            <Setter Property="pb:ShadowRoom.Gap" Value="{DynamicResource Space2}" />
+            <Setter Property="Margin" Value="{Binding (pb:ShadowRoom.Room), RelativeSource={RelativeSource Self}}" />
+            <Setter Property="Template">
+                <ControlTemplate>
+                    <Border Background="{TemplateBinding Background}"
+                            BorderBrush="{TemplateBinding BorderBrush}"
+                            BorderThickness="{TemplateBinding BorderThickness}"
+                            CornerRadius="{TemplateBinding CornerRadius}"
+                            BoxShadow="{TemplateBinding pb:ShadowRoom.For}"
+                            Padding="{TemplateBinding Padding}">
+                        <ContentPresenter x:Name="PART_ContentPresenter"
+                                          Content="{TemplateBinding Content}"
+                                          ContentTemplate="{TemplateBinding ContentTemplate}"
+                                          TextBlock.TextWrapping="Wrap" />
+                    </Border>
+                </ControlTemplate>
+            </Setter>
+        </ControlTheme>
+    </Styles.Resources>
+
+    <!-- A popup's window is left out, because its keys and focus go through the window it belongs to. -->
+    <Style Selector=":is(TopLevel):not(PopupRoot)">
+        <Setter Property="pb:TooltipKeys.IsEnabled" Value="True" />
+    </Style>
+
+    <Style Selector="ToolTip > StackPanel[Orientation=Horizontal]">
+        <Setter Property="Spacing" Value="{DynamicResource TooltipKeyGap}" />
+    </Style>
+    <Style Selector="ToolTip TextBlock.key">
+        <Setter Property="FontFamily" Value="{DynamicResource FontMono}" />
+        <Setter Property="FontSize" Value="{DynamicResource TooltipKeySize}" />
+        <Setter Property="FontWeight" Value="{DynamicResource TooltipKeyWeight}" />
+        <Setter Property="Opacity" Value="{DynamicResource TooltipKeyOpacity}" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+</Styles>
