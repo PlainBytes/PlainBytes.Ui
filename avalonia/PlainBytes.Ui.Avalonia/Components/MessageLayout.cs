@@ -59,7 +59,8 @@ internal sealed class MessageLayout : Panel
 
     protected override Size MeasureOverride(Size availableSize)
     {
-        Content.UpdateChild();
+        // Not UpdateChild: it builds the content again each time when the template does not recycle.
+        Content.ApplyTemplate();
         Watch((Content.Child as WrapPanel)?.Children.FirstOrDefault(child => child.Classes.Contains("actions")));
         _actions?.Measure(Size.Infinity);
         Word.Measure(Size.Infinity);

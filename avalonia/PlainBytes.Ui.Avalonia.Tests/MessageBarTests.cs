@@ -43,6 +43,41 @@ public class MessageBarTests
     }
 
     [AvaloniaFact]
+    public void Content_from_a_template_is_built_once_and_stays_at_every_width()
+    {
+        var (built, sentence, button) = (0, new TextBlock(), new Button());
+        // Without recycling, as a view locator does.
+        var template = new FuncDataTemplate<string>((text, _) =>
+        {
+            built++;
+            (sentence, button) = (new TextBlock { Text = text }, new Button { Content = "Restart agent" });
+            return new WrapPanel { Children = { sentence, new StackPanel { Classes = { "actions" }, Children = { button } } } };
+        });
+        var bar = new HeaderedContentControl
+        {
+            Classes = { "message", "fail" }, Header = "Agent stopped", Content = "Runs are paused until it restarts.", ContentTemplate = template, Width = 600,
+        };
+        var window = new Window { Content = bar, Width = 700, Height = 300 };
+        window.Show();
+        try
+        {
+            button.Focus();
+            foreach (var width in new[] { 600, 400, 300, 600 })
+            {
+                bar.Width = width;
+                window.UpdateLayout();
+                Assert.Equal(1, built);
+                Assert.True(sentence.Bounds is { Width: > 0, Height: > 0 }, $"The sentence is gone at {width}.");
+                Assert.True(button.IsFocused);
+            }
+        }
+        finally
+        {
+            window.Close();
+        }
+    }
+
+    [AvaloniaFact]
     public void It_is_said_once_when_it_appears_and_again_when_it_comes_back()
     {
         using var scene = new Scene("fail", isVisible: false);
