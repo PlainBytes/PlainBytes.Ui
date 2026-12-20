@@ -195,6 +195,50 @@ public partial class SamplesTests
     }
 
     [AvaloniaFact]
+    public void Tab_reaches_the_components_before_the_theme()
+    {
+        var window = new MainWindow();
+        window.Show();
+        try
+        {
+            window.KeyPressQwerty(PhysicalKey.Tab, RawInputModifiers.None);
+            Assert.True(List(window, "Components").IsKeyboardFocusWithin);
+            window.KeyPressQwerty(PhysicalKey.Tab, RawInputModifiers.None);
+            Assert.True(List(window, "Themes").IsKeyboardFocusWithin);
+        }
+        finally
+        {
+            window.Close();
+        }
+    }
+
+    [AvaloniaFact]
+    public void The_gallery_shows_the_whole_focus_ring_of_a_sample()
+    {
+        var window = new MainWindow();
+        window.Show();
+        try
+        {
+            List(window, "Themes").SelectedIndex = 1;
+            List(window, "Components").SelectedItem = "AppButton";
+            window.UpdateLayout();
+            var button = Samples.Items((Control)window.FindControl<ContentControl>("Sample")!.Content!)[0];
+            button.Focus(NavigationMethod.Tab);
+            // The ring joins the scene one frame after the focus change.
+            window.CaptureRenderedFrame()?.Dispose();
+            using var frame = window.CaptureRenderedFrame()!;
+
+            var area = new Rect(button.TranslatePoint(default, window)!.Value, button.Bounds.Size);
+            Point[] sides = [new(area.Center.X, area.Top - 3), new(area.Right + 2, area.Center.Y), new(area.Center.X, area.Bottom + 2), new(area.Left - 3, area.Center.Y)];
+            Assert.All(sides, side => Assert.Equal(Resource<Color>("Indigo"), Pixel(frame, side)));
+        }
+        finally
+        {
+            window.Close();
+        }
+    }
+
+    [AvaloniaFact]
     public void A_sample_larger_than_the_window_scrolls()
     {
         var window = new MainWindow { Width = 400, Height = 100 };
