@@ -23,13 +23,7 @@
   "FileTree": { "status": "pending", "issue": 31, "reason": "Not on Avalonia yet." },
   "IconButton": {
     "status": "matched",
-    "items": ".pb-iconbtn, .pb-tip",
-    "notShown": [
-      {
-        "web": "pb-iconbtn--s",
-        "reason": "The small icon button is shown by the preview of the split view."
-      }
-    ]
+    "items": ".pb-iconbtn, .pb-tip"
   },
   "InstallLine": { "status": "pending", "issue": 31, "reason": "Not on Avalonia yet." },
   "Menu": { "status": "pending", "issue": 29, "reason": "Not on Avalonia yet." },
