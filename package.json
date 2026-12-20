@@ -21,6 +21,8 @@
     "check": "npm run build:check && npm run contrast",
     "site:build": "npm run build && npm run build -w site",
     "site:dev": "npm run build && npm run dev -w site",
+    "test:avalonia": "dotnet test avalonia/PlainBytes.Ui.slnx",
+    "parity": "node scripts/parity.ts",
     "test:site": "BASE=/PlainBytes.Ui/ npm run site:build && playwright test"
   },
   "devDependencies": {

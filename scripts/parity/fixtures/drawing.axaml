@@ -1,0 +1,4 @@
+<Panel xmlns="https://github.com/avaloniaui"
+       xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <TickBar x:Name="Drawing" Width="24" Height="24" HorizontalAlignment="Left" TextElement.Foreground="{DynamicResource IndigoBrush}" />
+</Panel>

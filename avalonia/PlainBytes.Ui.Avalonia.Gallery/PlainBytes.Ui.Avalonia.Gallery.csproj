@@ -1,0 +1,25 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+    <PropertyGroup>
+        <TargetFramework>net10.0</TargetFramework>
+        <OutputType>WinExe</OutputType>
+        <RootNamespace>PlainBytes.Ui.Gallery</RootNamespace>
+        <IsPackable>false</IsPackable>
+        <AvaloniaUseCompiledBindingsByDefault>true</AvaloniaUseCompiledBindingsByDefault>
+    </PropertyGroup>
+
+    <!-- Avalonia.Themes.Fluent is left out on purpose: the package has to bring it. -->
+    <ItemGroup>
+        <PackageReference Include="Avalonia.Desktop" Version="$(AvaloniaVersion)" />
+    </ItemGroup>
+
+    <ItemGroup>
+        <ProjectReference Include="..\PlainBytes.Ui.Avalonia\PlainBytes.Ui.Avalonia.csproj" />
+    </ItemGroup>
+
+    <!-- Compiled XAML can't be listed at run time, so each file's name goes into the assembly. -->
+    <ItemGroup>
+        <AssemblyMetadata Include="Samples\*.axaml" Value="%(Filename)" />
+    </ItemGroup>
+
+</Project>

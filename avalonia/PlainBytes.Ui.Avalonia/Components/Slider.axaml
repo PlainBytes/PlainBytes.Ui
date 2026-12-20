@@ -1,0 +1,193 @@
+<!--
+    Slider: a 4px track with square ends, filled up to a 12 by 20px thumb. The web has only the horizontal one without
+    ticks. Orientation, IsDirectionReversed and TickPlacement work here, so that no stock slider looks broken.
+-->
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:pb="using:PlainBytes.Ui">
+    <Styles.Resources>
+        <!-- The two unseen sides of the thumb, which move it by a page. -->
+        <ControlTheme x:Key="SliderPageTheme" TargetType="RepeatButton">
+            <Setter Property="Template">
+                <ControlTemplate>
+                    <ContentPresenter x:Name="PART_ContentPresenter" Background="Transparent" ClipToBounds="False" Content="{TemplateBinding Content}" />
+                </ControlTemplate>
+            </Setter>
+        </ControlTheme>
+
+        <ControlTheme x:Key="SliderThumbTheme" TargetType="Thumb">
+            <Setter Property="Template">
+                <ControlTemplate>
+                    <Border Background="{TemplateBinding Background}" CornerRadius="{TemplateBinding CornerRadius}" />
+                </ControlTemplate>
+            </Setter>
+        </ControlTheme>
+
+        <ControlTheme x:Key="{x:Type Slider}" TargetType="Slider">
+            <Setter Property="Background" Value="{DynamicResource LineStrongBrush}" />
+            <Setter Property="Foreground" Value="{DynamicResource IndigoBrush}" />
+            <!-- For the focus ring, as on the web. -->
+            <Setter Property="CornerRadius" Value="{DynamicResource RadiusS}" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="ClipToBounds" Value="False" />
+
+            <Style Selector="^:horizontal">
+                <Setter Property="VerticalAlignment" Value="Center" />
+                <Setter Property="Template">
+                    <ControlTemplate>
+                        <DataValidationErrors>
+                            <DockPanel Background="Transparent">
+                                <TickBar x:Name="Before"
+                                         DockPanel.Dock="Top"
+                                         Placement="Top"
+                                         IsVisible="False"
+                                         Height="{DynamicResource SliderTrackThickness}"
+                                         Fill="{DynamicResource LineStrongBrush}"
+                                         Orientation="Horizontal"
+                                         ReservedSpace="{Binding #PART_Track.Thumb.Bounds}"
+                                         Minimum="{TemplateBinding Minimum}"
+                                         Maximum="{TemplateBinding Maximum}"
+                                         Ticks="{TemplateBinding Ticks}"
+                                         TickFrequency="{TemplateBinding TickFrequency}"
+                                         IsDirectionReversed="{TemplateBinding IsDirectionReversed}" />
+                                <TickBar x:Name="After"
+                                         DockPanel.Dock="Bottom"
+                                         Placement="Bottom"
+                                         IsVisible="False"
+                                         Height="{DynamicResource SliderTrackThickness}"
+                                         Fill="{DynamicResource LineStrongBrush}"
+                                         Orientation="Horizontal"
+                                         ReservedSpace="{Binding #PART_Track.Thumb.Bounds}"
+                                         Minimum="{TemplateBinding Minimum}"
+                                         Maximum="{TemplateBinding Maximum}"
+                                         Ticks="{TemplateBinding Ticks}"
+                                         TickFrequency="{TemplateBinding TickFrequency}"
+                                         IsDirectionReversed="{TemplateBinding IsDirectionReversed}" />
+                                <Panel Height="{DynamicResource ControlS}">
+                                    <Border Height="{DynamicResource SliderTrackThickness}" VerticalAlignment="Center" Background="{TemplateBinding Background}" />
+                                    <Track x:Name="PART_Track"
+                                           Orientation="Horizontal"
+                                           Minimum="{TemplateBinding Minimum}"
+                                           Maximum="{TemplateBinding Maximum}"
+                                           Value="{TemplateBinding Value, Mode=TwoWay}"
+                                           IsDirectionReversed="{TemplateBinding IsDirectionReversed}">
+                                        <Track.DecreaseButton>
+                                            <RepeatButton x:Name="PART_DecreaseButton" Focusable="False" ClipToBounds="False" Theme="{StaticResource SliderPageTheme}">
+                                                <!-- The filled part, which ends under the middle of the thumb. -->
+                                                <Border x:Name="Fill" Height="{DynamicResource SliderTrackThickness}" VerticalAlignment="Center" Background="{TemplateBinding Foreground}">
+                                                    <Border.Margin>
+                                                        <MultiBinding Converter="{x:Static pb:SliderFill.Margin}">
+                                                            <DynamicResource ResourceKey="SliderThumbWidth" />
+                                                            <Binding Path="Orientation" RelativeSource="{RelativeSource TemplatedParent}" />
+                                                            <Binding Path="IsDirectionReversed" RelativeSource="{RelativeSource TemplatedParent}" />
+                                                        </MultiBinding>
+                                                    </Border.Margin>
+                                                </Border>
+                                            </RepeatButton>
+                                        </Track.DecreaseButton>
+                                        <Track.IncreaseButton>
+                                            <RepeatButton x:Name="PART_IncreaseButton" Focusable="False" Theme="{StaticResource SliderPageTheme}" />
+                                        </Track.IncreaseButton>
+                                        <Thumb x:Name="Thumb"
+                                               Width="{DynamicResource SliderThumbWidth}"
+                                               Height="{DynamicResource SliderThumbHeight}"
+                                               CornerRadius="{DynamicResource RadiusXs}"
+                                               Background="{TemplateBinding Foreground}"
+                                               Theme="{StaticResource SliderThumbTheme}" />
+                                    </Track>
+                                </Panel>
+                            </DockPanel>
+                        </DataValidationErrors>
+                    </ControlTemplate>
+                </Setter>
+            </Style>
+            <Style Selector="^:vertical">
+                <Setter Property="HorizontalAlignment" Value="Left" />
+                <Setter Property="Template">
+                    <ControlTemplate>
+                        <DataValidationErrors>
+                            <DockPanel Background="Transparent">
+                                <TickBar x:Name="Before"
+                                         DockPanel.Dock="Left"
+                                         Placement="Left"
+                                         IsVisible="False"
+                                         Width="{DynamicResource SliderTrackThickness}"
+                                         Fill="{DynamicResource LineStrongBrush}"
+                                         Orientation="Vertical"
+                                         ReservedSpace="{Binding #PART_Track.Thumb.Bounds}"
+                                         Minimum="{TemplateBinding Minimum}"
+                                         Maximum="{TemplateBinding Maximum}"
+                                         Ticks="{TemplateBinding Ticks}"
+                                         TickFrequency="{TemplateBinding TickFrequency}"
+                                         IsDirectionReversed="{TemplateBinding IsDirectionReversed}" />
+                                <TickBar x:Name="After"
+                                         DockPanel.Dock="Right"
+                                         Placement="Right"
+                                         IsVisible="False"
+                                         Width="{DynamicResource SliderTrackThickness}"
+                                         Fill="{DynamicResource LineStrongBrush}"
+                                         Orientation="Vertical"
+                                         ReservedSpace="{Binding #PART_Track.Thumb.Bounds}"
+                                         Minimum="{TemplateBinding Minimum}"
+                                         Maximum="{TemplateBinding Maximum}"
+                                         Ticks="{TemplateBinding Ticks}"
+                                         TickFrequency="{TemplateBinding TickFrequency}"
+                                         IsDirectionReversed="{TemplateBinding IsDirectionReversed}" />
+                                <Panel Width="{DynamicResource ControlS}">
+                                    <Border Width="{DynamicResource SliderTrackThickness}" HorizontalAlignment="Center" Background="{TemplateBinding Background}" />
+                                    <Track x:Name="PART_Track"
+                                           Orientation="Vertical"
+                                           Minimum="{TemplateBinding Minimum}"
+                                           Maximum="{TemplateBinding Maximum}"
+                                           Value="{TemplateBinding Value, Mode=TwoWay}"
+                                           IsDirectionReversed="{TemplateBinding IsDirectionReversed}">
+                                        <Track.DecreaseButton>
+                                            <RepeatButton x:Name="PART_DecreaseButton" Focusable="False" ClipToBounds="False" Theme="{StaticResource SliderPageTheme}">
+                                                <!-- The filled part, which ends under the middle of the thumb. -->
+                                                <Border x:Name="Fill" Width="{DynamicResource SliderTrackThickness}" HorizontalAlignment="Center" Background="{TemplateBinding Foreground}">
+                                                    <Border.Margin>
+                                                        <MultiBinding Converter="{x:Static pb:SliderFill.Margin}">
+                                                            <DynamicResource ResourceKey="SliderThumbWidth" />
+                                                            <Binding Path="Orientation" RelativeSource="{RelativeSource TemplatedParent}" />
+                                                            <Binding Path="IsDirectionReversed" RelativeSource="{RelativeSource TemplatedParent}" />
+                                                        </MultiBinding>
+                                                    </Border.Margin>
+                                                </Border>
+                                            </RepeatButton>
+                                        </Track.DecreaseButton>
+                                        <Track.IncreaseButton>
+                                            <RepeatButton x:Name="PART_IncreaseButton" Focusable="False" Theme="{StaticResource SliderPageTheme}" />
+                                        </Track.IncreaseButton>
+                                        <Thumb x:Name="Thumb"
+                                               Height="{DynamicResource SliderThumbWidth}"
+                                               Width="{DynamicResource SliderThumbHeight}"
+                                               CornerRadius="{DynamicResource RadiusXs}"
+                                               Background="{TemplateBinding Foreground}"
+                                               Theme="{StaticResource SliderThumbTheme}" />
+                                    </Track>
+                                </Panel>
+                            </DockPanel>
+                        </DataValidationErrors>
+                    </ControlTemplate>
+                </Setter>
+            </Style>
+
+            <Style Selector="^[TickPlacement=TopLeft] /template/ TickBar#Before, ^[TickPlacement=Outside] /template/ TickBar#Before">
+                <Setter Property="IsVisible" Value="True" />
+            </Style>
+            <Style Selector="^[TickPlacement=BottomRight] /template/ TickBar#After, ^[TickPlacement=Outside] /template/ TickBar#After">
+                <Setter Property="IsVisible" Value="True" />
+            </Style>
+            <Style Selector="^:pointerover /template/ Thumb#Thumb">
+                <Setter Property="Background" Value="{DynamicResource SliderThumbHoverBrush}" />
+            </Style>
+            <Style Selector="^:disabled">
+                <Setter Property="Background" Value="{DynamicResource LineBrush}" />
+                <Setter Property="Foreground" Value="{DynamicResource LineStrongBrush}" />
+                <Style Selector="^ /template/ Thumb#Thumb">
+                    <Setter Property="Background" Value="{DynamicResource LineStrongBrush}" />
+                </Style>
+            </Style>
+        </ControlTheme>
+    </Styles.Resources>
+</Styles>

@@ -1,0 +1,17 @@
+<StackPanel xmlns="https://github.com/avaloniaui"
+            xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+            Width="360" HorizontalAlignment="Left" Spacing="{DynamicResource Space4}">
+    <StackPanel Spacing="{DynamicResource Space1}">
+        <TextBlock FontSize="{DynamicResource TypeAppLabelSize}" LineHeight="{DynamicResource TypeAppLabelLineHeight}"
+                   FontWeight="{DynamicResource TypeAppLabelWeight}">Indexing files</TextBlock>
+        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="{DynamicResource Space3}">
+            <ProgressBar x:Name="IndexingFiles" Value="62" AutomationProperties.Name="Indexing files" />
+            <TextBlock Grid.Column="1" FontFamily="{DynamicResource TypeAppMonoFamily}"
+                       FontSize="{DynamicResource TypeAppMonoSize}" LineHeight="{DynamicResource TypeAppMonoLineHeight}">62%</TextBlock>
+        </Grid>
+        <TextBlock FontSize="{DynamicResource TypeAppCaptionSize}" LineHeight="{DynamicResource TypeAppCaptionLineHeight}"
+                   Foreground="{DynamicResource InkMutedBrush}">1240 of 2000</TextBlock>
+    </StackPanel>
+    <ProgressBar x:Name="Queued" Value="0" AutomationProperties.Name="Queued" />
+    <ProgressBar x:Name="Done" Value="100" AutomationProperties.Name="Done" />
+</StackPanel>

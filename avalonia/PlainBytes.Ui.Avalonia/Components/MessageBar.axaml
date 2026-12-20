@@ -1,0 +1,110 @@
+<!--
+    MessageBar. The message class makes a HeaderedContentControl a band with a mark, a bold word and a sentence: the
+    header is the word and the content the sentence. Classes: ok, wait or fail for the kind. For actions, the content is
+    a WrapPanel with a TextBlock and a StackPanel with the actions class. They wrap as on the web when the bar is
+    narrow. A screen reader says the bar when it appears and when its text changes.
+-->
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:ui="using:PlainBytes.Ui">
+    <Styles.Resources>
+        <ControlTheme x:Key="MessageTheme" TargetType="HeaderedContentControl">
+            <Setter Property="Background" Value="{DynamicResource IndigoTintBrush}" />
+            <Setter Property="Foreground" Value="{DynamicResource InkBrush}" />
+            <Setter Property="CornerRadius" Value="{DynamicResource RadiusM}" />
+            <Setter Property="Padding" Value="{DynamicResource MessageBarPadding}" />
+            <Setter Property="FontFamily" Value="{DynamicResource TypeAppBodyFamily}" />
+            <Setter Property="FontSize" Value="{DynamicResource TypeAppBodySize}" />
+            <Setter Property="FontWeight" Value="{DynamicResource TypeAppBodyWeight}" />
+            <Setter Property="AutomationProperties.AccessibilityView" Value="Control" />
+            <Setter Property="AutomationProperties.ControlTypeOverride" Value="Group" />
+            <Setter Property="AutomationProperties.LiveSetting" Value="Polite" />
+            <Setter Property="ui:Announcer.IsOn" Value="True" />
+            <Setter Property="Template">
+                <ControlTemplate>
+                    <Border Background="{TemplateBinding Background}"
+                            CornerRadius="{TemplateBinding CornerRadius}"
+                            Padding="{TemplateBinding Padding}">
+                        <ui:MessageLayout ColumnSpacing="{DynamicResource Space3}"
+                                          RowSpacing="{DynamicResource Space2}"
+                                          TextWidth="{DynamicResource MessageBarTextWidth}">
+                            <Grid x:Name="Word"
+                                  ColumnDefinitions="Auto,*" ColumnSpacing="{DynamicResource StatusBadgeGap}"
+                                  VerticalAlignment="Center"
+                                  TextElement.Foreground="{DynamicResource IndigoBrush}">
+                                <Border Classes="mark" />
+                                <ContentPresenter x:Name="PART_HeaderPresenter"
+                                                  Grid.Column="1"
+                                                  TextWrapping="Wrap"
+                                                  Content="{TemplateBinding Header}"
+                                                  ContentTemplate="{TemplateBinding HeaderTemplate}"
+                                                  FontWeight="{DynamicResource TypeAppLabelWeight}"
+                                                  VerticalAlignment="Center" />
+                            </Grid>
+                            <ContentPresenter x:Name="PART_ContentPresenter"
+                                              Content="{TemplateBinding Content}"
+                                              ContentTemplate="{TemplateBinding ContentTemplate}"
+                                              TextWrapping="Wrap"
+                                              VerticalAlignment="Center" />
+                        </ui:MessageLayout>
+                    </Border>
+                </ControlTemplate>
+            </Setter>
+
+            <Style Selector="^.ok">
+                <Setter Property="Background" Value="{DynamicResource SignalOkTintBrush}" />
+            </Style>
+            <Style Selector="^.ok /template/ Grid#Word">
+                <Setter Property="TextElement.Foreground" Value="{DynamicResource SignalOkBrush}" />
+            </Style>
+            <Style Selector="^.wait">
+                <Setter Property="Background" Value="{DynamicResource SignalWaitTintBrush}" />
+            </Style>
+            <Style Selector="^.wait /template/ Grid#Word">
+                <Setter Property="TextElement.Foreground" Value="{DynamicResource SignalWaitBrush}" />
+            </Style>
+            <Style Selector="^.fail">
+                <Setter Property="Background" Value="{DynamicResource SignalFailTintBrush}" />
+                <!-- Interrupts what a screen reader is saying. -->
+                <Setter Property="AutomationProperties.LiveSetting" Value="Assertive" />
+            </Style>
+            <Style Selector="^.fail /template/ Grid#Word">
+                <Setter Property="TextElement.Foreground" Value="{DynamicResource SignalFailBrush}" />
+            </Style>
+        </ControlTheme>
+    </Styles.Resources>
+
+    <Style Selector="HeaderedContentControl.message">
+        <Setter Property="Theme" Value="{StaticResource MessageTheme}" />
+    </Style>
+
+    <!-- A control theme can't reach the content. -->
+    <Style Selector="HeaderedContentControl.message > WrapPanel">
+        <Setter Property="ItemSpacing" Value="{DynamicResource Space3}" />
+        <Setter Property="LineSpacing" Value="{DynamicResource Space2}" />
+        <Setter Property="ItemsAlignment" Value="End" />
+    </Style>
+    <Style Selector="HeaderedContentControl.message > TextBlock, HeaderedContentControl.message > WrapPanel > TextBlock">
+        <Setter Property="TextWrapping" Value="Wrap" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+    <Style Selector="HeaderedContentControl.message > WrapPanel > TextBlock">
+        <Setter Property="Width" Value="{Binding SentenceWidth, RelativeSource={RelativeSource AncestorType=ui:MessageLayout, Tree=Visual}}" />
+    </Style>
+    <Style Selector="HeaderedContentControl.message > WrapPanel > StackPanel.actions">
+        <Setter Property="Orientation" Value="Horizontal" />
+        <Setter Property="Spacing" Value="{DynamicResource Space2}" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+
+    <!-- Only on its own text, so larger text that an app puts in isn't cut. -->
+    <Style Selector="HeaderedContentControl.message > :is(TextBlock), HeaderedContentControl.message > WrapPanel > :is(TextBlock)">
+        <Setter Property="LineHeight">
+            <MultiBinding Converter="{x:Static ui:LineHeights.Scaled}">
+                <Binding Path="FontSize" RelativeSource="{RelativeSource Self}" />
+                <DynamicResource ResourceKey="TypeAppBodySize" />
+                <DynamicResource ResourceKey="TypeAppBodyLineHeight" />
+            </MultiBinding>
+        </Setter>
+    </Style>
+</Styles>

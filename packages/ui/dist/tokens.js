@@ -1,4 +1,4 @@
-// @plainbytes/ui v0.3.0 — generated, do not edit. PlainBytes design tokens with aliases resolved.
+// @plainbytes/ui v0.4.0 — generated, do not edit. PlainBytes design tokens with aliases resolved.
 export const tokens = {
   "color": {
     "surface": {
@@ -317,11 +317,14 @@ export const tokens = {
     "slope": "0.577",
     "hairline": "1px",
     "focus-width": "2px",
+    "focus-offset": "2px",
     "control-s": "24px",
     "control-m": "32px",
     "control-l": "40px",
     "icon-s": "16px",
     "icon-m": "20px",
+    "icon-stroke": "1.5px",
+    "chevron": "6px",
     "status-mark": "8px",
     "sidebar-w": "240px"
   },

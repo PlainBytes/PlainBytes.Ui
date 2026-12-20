@@ -1,0 +1,10 @@
+<!-- Fluent without our theme on top: its accent is blue, and a radio is a circle. -->
+<StackPanel xmlns="https://github.com/avaloniaui"
+            xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+            Spacing="12">
+    <StackPanel.Styles>
+        <FluentTheme />
+    </StackPanel.Styles>
+    <ToggleButton x:Name="Toggle" IsChecked="True" Width="80" Height="32" CornerRadius="4" BorderThickness="0" ClipToBounds="False" RenderTransform="scale(1)" />
+    <Ellipse x:Name="Radio" Width="20" Height="20" HorizontalAlignment="Left" Fill="{DynamicResource IndigoBrush}" />
+</StackPanel>

@@ -1,0 +1,13 @@
+<!-- @dsCard group="App forms" height=150 subtitle="With a hint and its value, and disabled" summary="Pick a rough amount between two ends by dragging a thumb along a track." -->
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Slider</title></head>
+<body class="pb pb-app" style="margin:0;padding:24px">
+<div style="display:grid;gap:16px;max-width:360px">
+  <div class="pb-field"><label class="pb-field__label" for="s1">Context to keep</label><span style="display:flex;gap:12px;align-items:center"><input class="pb-slider" id="s1" type="range" value="40" style="--value:.4" aria-describedby="s1-hint"><output class="pb-mono" for="s1" style="min-width:4ch;text-align:right">40%</output></span><span class="pb-field__hint" id="s1-hint">Older turns are summarised first.</span></div>
+  <div class="pb-field"><label class="pb-field__label" for="s2">Log detail</label><input class="pb-slider" id="s2" type="range" min="0" max="4" value="1" disabled style="--value:.25"></div>
+</div>
+<script>
+document.addEventListener('input', ({ target: s }) => { if (s.matches('.pb-slider')) s.style.setProperty('--value', (s.value - (s.min || 0)) / ((s.max || 100) - (s.min || 0))); });
+document.addEventListener('input', ({ target: s }) => { for (const o of document.querySelectorAll(`output[for="${s.id}"]`)) o.value = `${s.value}%`; });
+</script>
+</body></html>

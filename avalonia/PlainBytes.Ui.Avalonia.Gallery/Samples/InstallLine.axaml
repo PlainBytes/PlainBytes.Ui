@@ -1,0 +1,6 @@
+<StackPanel xmlns="https://github.com/avaloniaui"
+            xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+            Spacing="{DynamicResource Space3}">
+    <HeaderedContentControl x:Name="Mediator" Classes="install-line">dotnet add package PlainBytes.Mediation.Mediator</HeaderedContentControl>
+    <HeaderedContentControl x:Name="Extensions" Classes="install-line">dotnet add package PlainBytes.System.Extensions</HeaderedContentControl>
+</StackPanel>

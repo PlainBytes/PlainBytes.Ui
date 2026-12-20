@@ -1,0 +1,177 @@
+<!--
+    Expander. A title that shows or hides the content beside it, without a box. When open, the chevron points to the
+    content. When closed, it points along the title, or down where the content opens to a side. A right-to-left app
+    mirrors it with the rest.
+-->
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:ui="using:PlainBytes.Ui">
+    <Styles.Resources>
+        <!-- The two edges of the turned square that the CSS draws, in each direction. -->
+        <StreamGeometry x:Key="ExpanderChevronRight">M0.739 -0.182L1.8 -1.243L6.043 3L1.8 7.243L0.739 6.182L3.921 3Z</StreamGeometry>
+        <StreamGeometry x:Key="ExpanderChevronLeft">M5.261 -0.182L4.2 -1.243L-0.043 3L4.2 7.243L5.261 6.182L2.079 3Z</StreamGeometry>
+        <StreamGeometry x:Key="ExpanderChevronDown">M6.182 0.739L7.243 1.8L3 6.043L-1.243 1.8L-0.182 0.739L3 3.921Z</StreamGeometry>
+        <StreamGeometry x:Key="ExpanderChevronUp">M6.182 5.261L7.243 4.2L3 -0.043L-1.243 4.2L-0.182 5.261L3 2.079Z</StreamGeometry>
+
+        <!-- The tag is the chevron. The text colour comes from the expander. -->
+        <ControlTheme x:Key="ExpanderHeadTheme" TargetType="ToggleButton">
+            <Setter Property="Tag" Value="{StaticResource ExpanderChevronRight}" />
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="CornerRadius" Value="{DynamicResource RadiusM}" />
+            <Setter Property="MinHeight" Value="{DynamicResource ControlM}" />
+            <Setter Property="Padding" Value="{DynamicResource Space2Inset}" />
+            <Setter Property="FontFamily" Value="{DynamicResource TypeAppLabelFamily}" />
+            <Setter Property="FontSize" Value="{DynamicResource TypeAppLabelSize}" />
+            <Setter Property="FontWeight" Value="{DynamicResource TypeAppLabelWeight}" />
+            <Setter Property="DockPanel.Dock" Value="Top" />
+            <Setter Property="HorizontalAlignment" Value="Stretch" />
+            <Setter Property="Cursor" Value="Hand" />
+            <!-- For the focus ring. -->
+            <Setter Property="ClipToBounds" Value="False" />
+            <Setter Property="Template">
+                <ControlTemplate>
+                    <Border Background="{TemplateBinding Background}"
+                            CornerRadius="{TemplateBinding CornerRadius}"
+                            Padding="{TemplateBinding Padding}">
+                        <!-- Not rounded, so the title is in the middle as on the web. -->
+                        <Grid ColumnDefinitions="Auto,*" ColumnSpacing="{DynamicResource Space2}" UseLayoutRounding="False">
+                            <Path x:Name="Chevron"
+                                  Width="{DynamicResource Chevron}"
+                                  Height="{DynamicResource Chevron}"
+                                  Margin="{DynamicResource ExpanderChevronInset}"
+                                  VerticalAlignment="Center"
+                                  UseLayoutRounding="False"
+                                  Fill="{DynamicResource InkMutedBrush}"
+                                  Data="{TemplateBinding Tag}" />
+                            <ContentPresenter x:Name="PART_ContentPresenter"
+                                              Grid.Column="1"
+                                              VerticalAlignment="Center"
+                                              UseLayoutRounding="False"
+                                              RecognizesAccessKey="True"
+                                              TextWrapping="Wrap"
+                                              Content="{TemplateBinding Content}"
+                                              ContentTemplate="{TemplateBinding ContentTemplate}" />
+                        </Grid>
+                    </Border>
+                </ControlTemplate>
+            </Setter>
+
+            <Style Selector="^:pointerover">
+                <Setter Property="Background" Value="{DynamicResource SurfaceHoverBrush}" />
+            </Style>
+        </ControlTheme>
+
+        <ControlTheme x:Key="{x:Type Expander}" TargetType="Expander">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="Foreground" Value="{DynamicResource InkBrush}" />
+            <Setter Property="Padding" Value="{DynamicResource ExpanderBodyPadding}" />
+            <Setter Property="FontFamily" Value="{DynamicResource TypeAppBodyFamily}" />
+            <Setter Property="FontSize" Value="{DynamicResource TypeAppBodySize}" />
+            <Setter Property="FontWeight" Value="{DynamicResource TypeAppBodyWeight}" />
+            <Setter Property="HorizontalAlignment" Value="Stretch" />
+            <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+            <Setter Property="VerticalContentAlignment" Value="Stretch" />
+            <!-- The head has the focus. -->
+            <Setter Property="IsTabStop" Value="False" />
+            <Setter Property="ClipToBounds" Value="False" />
+            <Setter Property="Template">
+                <ControlTemplate>
+                    <Border Background="{TemplateBinding Background}"
+                            BorderBrush="{TemplateBinding BorderBrush}"
+                            BorderThickness="{TemplateBinding BorderThickness}"
+                            CornerRadius="{TemplateBinding CornerRadius}">
+                        <DockPanel>
+                            <ToggleButton x:Name="ExpanderHeader"
+                                         
+                                          Theme="{StaticResource ExpanderHeadTheme}"
+                                          AutomationProperties.Name="{TemplateBinding (AutomationProperties.Name)}"
+                                          AutomationProperties.HelpText="{TemplateBinding (AutomationProperties.HelpText)}"
+                                          Content="{TemplateBinding Header}"
+                                          ContentTemplate="{TemplateBinding HeaderTemplate}"
+                                          IsChecked="{TemplateBinding IsExpanded, Mode=TwoWay}" />
+                            <ContentPresenter x:Name="PART_ContentPresenter"
+                                              IsVisible="{TemplateBinding IsExpanded, Mode=TwoWay}"
+                                              Padding="{TemplateBinding Padding}"
+                                              HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                              VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}"
+                                              TextWrapping="Wrap"
+                                              Content="{TemplateBinding Content}"
+                                              ContentTemplate="{TemplateBinding ContentTemplate}" />
+                        </DockPanel>
+                    </Border>
+                </ControlTemplate>
+            </Setter>
+
+            <Style Selector="^:expanded /template/ ToggleButton#ExpanderHeader">
+                <Setter Property="Tag" Value="{StaticResource ExpanderChevronDown}" />
+            </Style>
+            <Style Selector="^:up">
+                <Style Selector="^ /template/ ToggleButton#ExpanderHeader">
+                    <Setter Property="DockPanel.Dock" Value="Bottom" />
+                </Style>
+                <Style Selector="^:expanded /template/ ToggleButton#ExpanderHeader">
+                    <Setter Property="Tag" Value="{StaticResource ExpanderChevronUp}" />
+                </Style>
+            </Style>
+            <Style Selector="^:left">
+                <Setter Property="Padding" Value="{DynamicResource ExpanderSidePadding}" />
+                <Style Selector="^ /template/ ToggleButton#ExpanderHeader">
+                    <Setter Property="DockPanel.Dock" Value="Right" />
+                    <Setter Property="VerticalAlignment" Value="Top" />
+                    <Setter Property="Tag" Value="{StaticResource ExpanderChevronDown}" />
+                </Style>
+                <Style Selector="^:expanded /template/ ToggleButton#ExpanderHeader">
+                    <Setter Property="Tag" Value="{StaticResource ExpanderChevronLeft}" />
+                </Style>
+            </Style>
+            <Style Selector="^:right">
+                <Setter Property="Padding" Value="{DynamicResource ExpanderSidePadding}" />
+                <Style Selector="^ /template/ ToggleButton#ExpanderHeader">
+                    <Setter Property="DockPanel.Dock" Value="Left" />
+                    <Setter Property="VerticalAlignment" Value="Top" />
+                    <Setter Property="Tag" Value="{StaticResource ExpanderChevronDown}" />
+                </Style>
+                <Style Selector="^:expanded /template/ ToggleButton#ExpanderHeader">
+                    <Setter Property="Tag" Value="{StaticResource ExpanderChevronRight}" />
+                </Style>
+            </Style>
+            <Style Selector="^:disabled">
+                <Setter Property="Foreground" Value="{DynamicResource InkMutedBrush}" />
+            </Style>
+        </ControlTheme>
+    </Styles.Resources>
+
+    <!-- Only on the text that is the title or the content, or stands in the grid of the title. -->
+    <Style Selector="Expander > :is(TextBlock)">
+        <Setter Property="LineHeight">
+            <MultiBinding Converter="{x:Static ui:LineHeights.Scaled}">
+                <Binding Path="FontSize" RelativeSource="{RelativeSource Self}" />
+                <DynamicResource ResourceKey="TypeAppBodySize" />
+                <DynamicResource ResourceKey="TypeAppBodyLineHeight" />
+            </MultiBinding>
+        </Setter>
+    </Style>
+    <Style Selector="Expander /template/ ToggleButton#ExpanderHeader > :is(TextBlock), Expander > Grid > TextBlock">
+        <Setter Property="LineHeight">
+            <MultiBinding Converter="{x:Static ui:LineHeights.Scaled}">
+                <Binding Path="FontSize" RelativeSource="{RelativeSource Self}" />
+                <DynamicResource ResourceKey="TypeAppLabelSize" />
+                <DynamicResource ResourceKey="TypeAppLabelLineHeight" />
+            </MultiBinding>
+        </Setter>
+    </Style>
+    <!-- A short fact at the right of the title. The title's grid is the expander's own child, as the content is. -->
+    <Style Selector="Expander > Grid > TextBlock.facts">
+        <Setter Property="VerticalAlignment" Value="Center" />
+        <Setter Property="Foreground" Value="{DynamicResource InkMutedBrush}" />
+        <Setter Property="FontSize" Value="{DynamicResource TypeAppCaptionSize}" />
+        <Setter Property="FontWeight" Value="{DynamicResource TypeAppCaptionWeight}" />
+        <Setter Property="LineHeight">
+            <MultiBinding Converter="{x:Static ui:LineHeights.Scaled}">
+                <Binding Path="FontSize" RelativeSource="{RelativeSource Self}" />
+                <DynamicResource ResourceKey="TypeAppCaptionSize" />
+                <DynamicResource ResourceKey="TypeAppCaptionLineHeight" />
+            </MultiBinding>
+        </Setter>
+    </Style>
+</Styles>

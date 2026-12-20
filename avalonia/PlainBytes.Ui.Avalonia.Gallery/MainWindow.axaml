@@ -1,0 +1,116 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:gallery="using:PlainBytes.Ui.Gallery"
+        x:Class="PlainBytes.Ui.Gallery.MainWindow"
+        Title="PlainBytes UI gallery"
+        Width="1120" Height="720" MinWidth="500" MinHeight="400"
+        Background="{DynamicResource SurfaceBrush}"
+        Foreground="{DynamicResource InkBrush}">
+    <SplitView x:Name="Shell" Classes="app-shell" AutomationProperties.Name="Main">
+        <SplitView.Pane>
+            <Grid RowDefinitions="Auto,*,Auto">
+                <Button x:Name="ThemeSwitcher" Classes="workspace">
+                    <Button.Flyout>
+                        <MenuFlyout Placement="BottomEdgeAlignedLeft">
+                            <MenuItem Header="System" ToggleType="Radio" GroupName="theme" IsChecked="True"
+                                      Tag="{x:Static ThemeVariant.Default}" Click="ChangeTheme" />
+                            <MenuItem Header="Light" ToggleType="Radio" GroupName="theme"
+                                      Tag="{x:Static ThemeVariant.Light}" Click="ChangeTheme" />
+                            <MenuItem Header="Dark" ToggleType="Radio" GroupName="theme"
+                                      Tag="{x:Static ThemeVariant.Dark}" Click="ChangeTheme" />
+                        </MenuFlyout>
+                    </Button.Flyout>
+                    <Grid ColumnDefinitions="Auto,*,Auto" RowDefinitions="Auto,Auto">
+                        <Border Classes="swatch" Background="{DynamicResource Cat1Brush}" />
+                        <TextBlock Grid.Column="1" Classes="name">PlainBytes UI</TextBlock>
+                        <PathIcon Grid.Column="2" Data="M0 0M24 24M12 3.94L7.47 8.47L6.94 9L8 10.06L12 6.06L15.47 9.53L16 10.06L17.06 9L16.53 8.47L12 3.94ZM12 17.94L8.53 14.47L8 13.94L6.94 15L12 20.06L17.06 15L16 13.94L12 17.94Z" />
+                        <TextBlock x:Name="ThemeName" Grid.Row="1" Grid.Column="1" />
+                    </Grid>
+                </Button>
+                <ItemsControl x:Name="Pages" Grid.Row="1" ClipToBounds="False" AutomationProperties.Name="Components">
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <StackPanel Spacing="{DynamicResource AppShellItemGap}" />
+                        </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="gallery:GalleryPage">
+                            <!-- Not the group name of the app shell sample, which has pages of its own. -->
+                            <RadioButton Classes="nav" GroupName="gallery" IsChecked="{Binding IsCurrent}"
+                                         IsCheckedChanged="ShowPage"
+                                         AutomationProperties.Name="{Binding Group.Name}" ToolTip.Tip="{Binding Group.Name}">
+                                <DockPanel>
+                                    <PathIcon Data="{Binding Icon}" />
+                                    <TextBlock Classes="count" DockPanel.Dock="Right" Text="{Binding Group.Components.Count}" />
+                                    <TextBlock Text="{Binding Group.Name}" />
+                                </DockPanel>
+                            </RadioButton>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+                <Button x:Name="Collapse" Grid.Row="2" Classes="nav" Click="CollapseSidebar">
+                    <DockPanel>
+                        <PathIcon x:Name="CollapseIcon" />
+                        <TextBlock x:Name="CollapseLabel" />
+                    </DockPanel>
+                </Button>
+            </Grid>
+        </SplitView.Pane>
+        <DockPanel>
+            <HeaderedContentControl DockPanel.Dock="Top" Classes="page-header">
+                <HeaderedContentControl.Header>
+                    <DockPanel>
+                        <ToggleButton Classes="icon sidebar-toggle" IsChecked="{Binding #Shell.IsPaneOpen}"
+                                      AutomationProperties.Name="Show sidebar" ToolTip.Tip="Show sidebar">
+                            <PathIcon Data="M0 0M24 24M20 5.75L3.25 5.75L3.25 7.25L20.75 7.25L20.75 5.75L20 5.75ZM20 11.25L3.25 11.25L3.25 12.75L20.75 12.75L20.75 11.25L20 11.25ZM20.75 16.75L3.25 16.75L3.25 18.25L20.75 18.25L20.75 16.75Z" />
+                        </ToggleButton>
+                        <TextBlock x:Name="Heading" AutomationProperties.HeadingLevel="1" />
+                        <TextBlock x:Name="Facts" Classes="facts" />
+                    </DockPanel>
+                </HeaderedContentControl.Header>
+                <!-- Popups and dialogs are windows of their own, which a sample in the page can't show. -->
+                <StackPanel>
+                    <Button Click="OpenDialog" ToolTip.Tip="A window over this one">Open a dialog</Button>
+                    <Button Content="Open a menu">
+                        <Button.Flyout>
+                            <MenuFlyout Placement="BottomEdgeAlignedRight">
+                                <MenuItem Header="Run again" InputGesture="Ctrl+R" />
+                                <MenuItem Header="Open in editor" IsEnabled="False" />
+                                <MenuItem Header="Show timestamps" ToggleType="CheckBox" IsChecked="True" />
+                                <MenuItem Header="Sort steps by">
+                                    <MenuItem Header="Start time" ToggleType="Radio" GroupName="sort" IsChecked="True" />
+                                    <MenuItem Header="Duration" ToggleType="Radio" GroupName="sort" />
+                                </MenuItem>
+                                <Separator />
+                                <MenuItem Classes="danger" Header="Delete run" />
+                            </MenuFlyout>
+                        </Button.Flyout>
+                    </Button>
+                </StackPanel>
+            </HeaderedContentControl>
+            <ScrollViewer x:Name="Scroller" HorizontalScrollBarVisibility="Auto">
+                <!-- As wide as the view, so texts wrap, but not narrower than the widest sample. -->
+                <Border Classes="page-body" Width="{Binding #Scroller.Viewport.Width}" MinWidth="760">
+                    <ItemsControl x:Name="Sections" ClipToBounds="False">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <StackPanel Spacing="{DynamicResource Space8}" />
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="gallery:GallerySection">
+                                <StackPanel Spacing="{DynamicResource Space3}">
+                                    <TextBlock Text="{Binding Component}" AutomationProperties.HeadingLevel="2"
+                                               FontSize="{DynamicResource TypeAppHeadingSize}"
+                                               FontWeight="{DynamicResource TypeAppHeadingWeight}"
+                                               LineHeight="{DynamicResource TypeAppHeadingLineHeight}" />
+                                    <ContentControl Content="{Binding Sample}" ClipToBounds="False" />
+                                </StackPanel>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </Border>
+            </ScrollViewer>
+        </DockPanel>
+    </SplitView>
+</Window>

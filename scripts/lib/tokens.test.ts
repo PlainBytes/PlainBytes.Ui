@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { ansiJson, resolveColor, tokensAvalonia, tokensCss, tokensModule, type Tokens } from './tokens.ts';
+import { ansiJson, resolveColor, tokensAvalonia, tokensAvaloniaPackage, tokensCss, tokensModule, versionProps, type Tokens } from './tokens.ts';
 
 const tokens: Tokens = JSON.parse(readFileSync(new URL('../../tokens.json', import.meta.url), 'utf8'));
 const css = tokensCss(tokens, '0.1.0');
@@ -125,4 +125,69 @@ test('per-style font families in axaml are plain family names', () => {
   assert.equal(family('TypeAppMonoFamily'), family('FontMono'));
   assert.equal(family('TypeBodyFamily'), family('FontSans'));
   assert.doesNotMatch(axaml, />\{StaticResource/);
+});
+
+test('the Avalonia package keys light as Default and bundles the fonts', () => {
+  const pkg = tokensAvaloniaPackage(tokens, '0.1.0');
+  assert.match(pkg, /<ResourceDictionary x:Key="Default">\n\s+<Color x:Key="Surface">#FFFFFF<\/Color>/);
+  assert.doesNotMatch(pkg, /x:Key="Light"/);
+  assert.match(pkg, /<FontFamily x:Key="FontSans">avares:\/\/PlainBytes\.Ui\.Avalonia\/Assets\/Fonts#Archivo, Helvetica Neue, Arial<\/FontFamily>/);
+  assert.match(pkg, /<FontFamily x:Key="TypeAppMonoFamily">avares:\/\/PlainBytes\.Ui\.Avalonia\/Assets\/Fonts#JetBrains Mono, Menlo, Consolas<\/FontFamily>/);
+  assert.match(pkg, /<Thickness x:Key="FocusWidthThickness">2<\/Thickness>/);
+  assert.match(pkg, /<Thickness x:Key="FocusWidthOutset">-2<\/Thickness>/);
+  assert.match(pkg, /<Thickness x:Key="Space3Inset">12,0<\/Thickness>/);
+  assert.doesNotMatch(axaml, /Space3Inset/);
+});
+
+test('component values become custom properties', () => {
+  assert.match(css, /--button-side-padding: 18px;/);
+  assert.match(css, /--app-button-icon-gap: 6px;/);
+  assert.match(css, /--button-primary-hover: color-mix\(in oklab, var\(--indigo\) 86%, var\(--ink\)\);/);
+});
+
+test('component values become typed resources', () => {
+  assert.match(axaml, /<Thickness x:Key="ButtonSidePadding">18,0<\/Thickness>/);
+  assert.match(axaml, /<FontWeight x:Key="TooltipKeyWeight">500<\/FontWeight>/);
+  assert.match(axaml, /<x:Double x:Key="AppButtonIconGap">6<\/x:Double>/);
+  assert.match(axaml, /<x:Double x:Key="ScrollBarWidth">8<\/x:Double>/);
+});
+
+test('a component padding is a CSS shorthand and a Thickness', () => {
+  const padded = (value: string) => ({ ...tokens, component: { Bar: [{ name: 'padding', type: 'padding', value }] } }) as Tokens;
+  const thickness = (value: string) => /<Thickness x:Key="BarPadding">([^<]+)</.exec(tokensAvalonia(padded(value), '0.1.0'))?.[1];
+  assert.match(tokensCss(padded('0 {space-2} 6px'), '0.1.0'), /--bar-padding: 0 var\(--space-2\) 6px;/);
+  // Avalonia starts at the left, CSS at the top.
+  assert.equal(thickness('2px'), '2,2,2,2');
+  assert.equal(thickness('{space-3} {space-2}'), '8,12,8,12');
+  assert.equal(thickness('6px {space-2} {space-3}'), '8,6,8,12');
+  assert.equal(thickness('0 {space-2} 1px {space-3}'), '12,0,8,1');
+  assert.equal(thickness('-4px 0'), '0,-4,0,-4');
+  assert.throws(() => thickness('{nope}'), /bar-padding: \{nope\}/);
+  assert.throws(() => thickness('1em'), /bar-padding: 1em/);
+  assert.throws(() => thickness('1px 1px 1px 1px 1px'), /one to four sides/);
+});
+
+test('hover mixes are worked out per theme in axaml', () => {
+  for (const [theme, primary, danger] of [['Light', '#4641BB', '#A6372B'], ['Dark', '#A6A2F7', '#F39281']] as const) {
+    const block = axamlTheme(theme);
+    assert.ok(block.includes(`<Color x:Key="ButtonPrimaryHover">${primary}</Color>`), block.match(/.*ButtonPrimaryHover">.*/)?.[0]);
+    assert.ok(block.includes(`<Color x:Key="AppButtonDangerFillHover">${danger}</Color>`), block.match(/.*DangerFillHover">.*/)?.[0]);
+    assert.ok(block.includes('<SolidColorBrush x:Key="ButtonPrimaryHoverBrush" Color="{DynamicResource ButtonPrimaryHover}" />'));
+  }
+});
+
+test('a component colour that is not a mix of two tokens throws', () => {
+  const broken = (value: string) => ({ ...tokens, component: { Button: [{ name: 'hover', type: 'color', value }] } }) as Tokens;
+  assert.throws(() => tokensAvalonia(broken('#ffffff'), '0.1.0'), /button-hover/);
+  assert.throws(() => tokensAvalonia(broken('color-mix(in oklab, {nope} 86%, {ink})'), '0.1.0'), /nope/);
+  assert.throws(() => tokensAvalonia(broken('color-mix(in oklab, {scrim} 86%, {ink})'), '0.1.0'), /opaque/);
+});
+
+test('no two tokens share a name', () => {
+  const names = [...`${cssBlock(':root')}${cssBlock(':root, :root[data-theme="light"]')}`.matchAll(/^\s*--([\w-]+):/gm)].map((m) => m[1]);
+  assert.deepEqual(names.filter((n, i) => names.indexOf(n) !== i), []);
+});
+
+test('version props carry the package version', () => {
+  assert.match(versionProps('1.2.3'), /<Version>1\.2\.3<\/Version>/);
 });

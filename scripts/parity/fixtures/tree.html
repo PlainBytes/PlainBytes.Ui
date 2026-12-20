@@ -1,0 +1,15 @@
+<!doctype html>
+<!-- Tab stops at one row of a tree, the selected one. -->
+<html><head><meta charset="utf-8"><title>Tree</title>
+<style>
+.fx-row { width: 200px; height: 32px; padding: 0 8px; border-radius: 4px; font: 400 14px/32px var(--font-sans); }
+.fx-row[aria-selected="true"] { background: var(--surface-selected); }
+.pb .fx-row:focus-visible { outline: 2px solid var(--indigo); outline-offset: -2px; }
+</style></head>
+<body class="pb pb-app" style="margin:0;padding:24px">
+<div role="tree" aria-label="Files">
+  <div class="fx-row fx-item" role="treeitem" tabindex="-1">plan.md</div>
+  <div class="fx-row fx-item" role="treeitem" tabindex="0" aria-selected="true">review.md</div>
+  <div class="fx-row fx-item" role="treeitem" tabindex="-1">notes.md</div>
+</div>
+</body></html>

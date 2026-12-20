@@ -1,0 +1,38 @@
+<!--
+    The check can't see what a spinner paints, so each one is marked as a drawing, also the one in a status.
+-->
+<StackPanel xmlns="https://github.com/avaloniaui"
+            xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+            xmlns:gallery="using:PlainBytes.Ui.Gallery"
+            Orientation="Horizontal" Spacing="40">
+    <StackPanel.Styles>
+        <Style Selector="PathIcon.spinner, ContentControl.status /template/ PathIcon#Spinner">
+            <Setter Property="gallery:Parity.IsDrawing" Value="True" />
+        </Style>
+    </StackPanel.Styles>
+    <StackPanel Spacing="10" VerticalAlignment="Bottom">
+        <StackPanel Orientation="Horizontal" Spacing="{DynamicResource Space4}">
+            <PathIcon x:Name="HexagonLarge" Classes="spinner l" VerticalAlignment="Bottom" AutomationProperties.Name="Running" />
+            <PathIcon x:Name="HexagonMedium" Classes="spinner m" VerticalAlignment="Bottom" AutomationProperties.Name="Running" />
+            <PathIcon x:Name="HexagonSmall" Classes="spinner" VerticalAlignment="Bottom" AutomationProperties.Name="Running" />
+        </StackPanel>
+        <TextBlock FontSize="{DynamicResource TypeAppCaptionSize}" LineHeight="17.4" Foreground="{DynamicResource InkMutedBrush}">Hexagon · 32 / 20 / 16</TextBlock>
+    </StackPanel>
+    <StackPanel Spacing="10" VerticalAlignment="Bottom">
+        <StackPanel Orientation="Horizontal" Spacing="{DynamicResource Space4}">
+            <PathIcon x:Name="RhombiLarge" Classes="spinner rhombi l" VerticalAlignment="Bottom" AutomationProperties.Name="Working" />
+            <PathIcon x:Name="RhombiMedium" Classes="spinner rhombi m" VerticalAlignment="Bottom" AutomationProperties.Name="Working" />
+            <PathIcon x:Name="RhombiSmall" Classes="spinner rhombi" VerticalAlignment="Bottom" AutomationProperties.Name="Working" />
+        </StackPanel>
+        <TextBlock FontSize="{DynamicResource TypeAppCaptionSize}" LineHeight="17.4" Foreground="{DynamicResource InkMutedBrush}">Rhombi · 32 / 20 / 16</TextBlock>
+    </StackPanel>
+    <StackPanel Spacing="10" VerticalAlignment="Bottom">
+        <ContentControl x:Name="Running" Classes="status chip running">running</ContentControl>
+        <StackPanel Orientation="Horizontal" Spacing="{DynamicResource StatusBadgeGap}">
+            <PathIcon x:Name="Reconnecting" Classes="spinner rhombi" AutomationProperties.AccessibilityView="Raw" />
+            <TextBlock VerticalAlignment="Center"
+                       FontSize="{DynamicResource TypeAppLabelSize}" LineHeight="{DynamicResource TypeAppLabelLineHeight}"
+                       FontWeight="{DynamicResource TypeAppLabelWeight}" Foreground="{DynamicResource InkMutedBrush}">Reconnecting</TextBlock>
+        </StackPanel>
+    </StackPanel>
+</StackPanel>

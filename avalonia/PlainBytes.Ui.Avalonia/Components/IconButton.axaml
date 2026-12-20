@@ -1,0 +1,77 @@
+<!--
+    IconButton. The icon class makes a Button or a ToggleButton a 32px square around one 20px PathIcon. Classes: s for
+    the 24px size with a 16px icon, and danger. Set ToolTip.Tip and AutomationProperties.Name to the same words.
+    A PathIcon stretches its drawing to the full size. To keep the margin of a 24px design grid, as the web icons do,
+    start the data with "M0 0M24 24".
+-->
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <Styles.Resources>
+        <!-- For both controls: a ToggleButton is a Button, and only it is ever checked. -->
+        <ControlTheme x:Key="IconButtonTheme" TargetType="Button">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="Foreground" Value="{DynamicResource InkMutedBrush}" />
+            <Setter Property="CornerRadius" Value="{DynamicResource RadiusM}" />
+            <Setter Property="Width" Value="{DynamicResource ControlM}" />
+            <Setter Property="Height" Value="{DynamicResource ControlM}" />
+            <Setter Property="Cursor" Value="Hand" />
+            <!-- A button clips by default, and its focus ring with it. -->
+            <Setter Property="ClipToBounds" Value="False" />
+            <Setter Property="HorizontalAlignment" Value="Left" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+            <Setter Property="HorizontalContentAlignment" Value="Center" />
+            <Setter Property="VerticalContentAlignment" Value="Center" />
+            <Setter Property="Template">
+                <ControlTemplate>
+                    <ContentPresenter x:Name="PART_ContentPresenter"
+                                      Background="{TemplateBinding Background}"
+                                      CornerRadius="{TemplateBinding CornerRadius}"
+                                      Content="{TemplateBinding Content}"
+                                      ContentTemplate="{TemplateBinding ContentTemplate}"
+                                      HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                      VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}" />
+                </ControlTemplate>
+            </Setter>
+
+            <Style Selector="^.s">
+                <Setter Property="Width" Value="{DynamicResource ControlS}" />
+                <Setter Property="Height" Value="{DynamicResource ControlS}" />
+            </Style>
+
+            <!-- In the order the CSS resolves them: checked wins over hover, and a hovered danger over checked. -->
+            <Style Selector="^:pointerover">
+                <Setter Property="Background" Value="{DynamicResource SurfaceHoverBrush}" />
+                <Setter Property="Foreground" Value="{DynamicResource InkBrush}" />
+            </Style>
+            <Style Selector="^.danger">
+                <Setter Property="Foreground" Value="{DynamicResource SignalFailBrush}" />
+            </Style>
+            <Style Selector="^:checked">
+                <Setter Property="Background" Value="{DynamicResource IndigoTintBrush}" />
+                <Setter Property="Foreground" Value="{DynamicResource IndigoBrush}" />
+            </Style>
+            <Style Selector="^.danger:pointerover">
+                <Setter Property="Background" Value="{DynamicResource SignalFailTintBrush}" />
+                <Setter Property="Foreground" Value="{DynamicResource SignalFailBrush}" />
+            </Style>
+            <Style Selector="^:disabled">
+                <Setter Property="Background" Value="Transparent" />
+                <Setter Property="Foreground" Value="{DynamicResource LineStrongBrush}" />
+            </Style>
+        </ControlTheme>
+    </Styles.Resources>
+
+    <Style Selector="Button.icon, ToggleButton.icon">
+        <Setter Property="Theme" Value="{StaticResource IconButtonTheme}" />
+    </Style>
+
+    <!-- A control theme can't reach the content, so the icon's size is set from here. -->
+    <Style Selector="Button.icon > PathIcon, ToggleButton.icon > PathIcon">
+        <Setter Property="Width" Value="{DynamicResource IconM}" />
+        <Setter Property="Height" Value="{DynamicResource IconM}" />
+    </Style>
+    <Style Selector="Button.icon.s > PathIcon, ToggleButton.icon.s > PathIcon">
+        <Setter Property="Width" Value="{DynamicResource IconS}" />
+        <Setter Property="Height" Value="{DynamicResource IconS}" />
+    </Style>
+</Styles>

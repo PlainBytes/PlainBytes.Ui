@@ -1,0 +1,45 @@
+<TreeView xmlns="https://github.com/avaloniaui"
+          xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+          Width="200" HorizontalAlignment="Left" AutomationProperties.Name="Files">
+    <TreeView.Template>
+        <ControlTemplate TargetType="TreeView">
+            <ItemsPresenter x:Name="PART_ItemsPresenter" ItemsPanel="{TemplateBinding ItemsPanel}" />
+        </ControlTemplate>
+    </TreeView.Template>
+    <TreeView.Styles>
+        <Style Selector="TreeViewItem">
+            <Setter Property="FontSize" Value="14" />
+            <Setter Property="Foreground" Value="{DynamicResource InkBrush}" />
+            <Setter Property="FocusAdorner">
+                <FocusAdornerTemplate>
+                    <Border BorderBrush="{DynamicResource IndigoBrush}" BorderThickness="2" />
+                </FocusAdornerTemplate>
+            </Setter>
+            <Setter Property="Template">
+                <ControlTemplate TargetType="TreeViewItem">
+                    <StackPanel>
+                        <Border x:Name="Row" Height="32" Padding="{TemplateBinding Padding}" Background="Transparent" TemplatedControl.IsTemplateFocusTarget="True">
+                            <ContentPresenter x:Name="PART_HeaderPresenter" Content="{TemplateBinding Header}" VerticalAlignment="Center" />
+                        </Border>
+                        <ItemsPresenter x:Name="PART_ItemsPresenter" IsVisible="{TemplateBinding IsExpanded}" ItemsPanel="{TemplateBinding ItemsPanel}" />
+                    </StackPanel>
+                </ControlTemplate>
+            </Setter>
+        </Style>
+        <Style Selector="TreeViewItem /template/ Border#Row:pointerover">
+            <Setter Property="Background" Value="{DynamicResource SurfaceHoverBrush}" />
+        </Style>
+        <Style Selector="TreeViewItem:selected /template/ Border#Row">
+            <Setter Property="Background" Value="{DynamicResource SurfaceSelectedBrush}" />
+        </Style>
+    </TreeView.Styles>
+    <TreeViewItem x:Name="Source" Header="src" Padding="8,0" IsExpanded="True" IsSelected="True">
+        <TreeViewItem x:Name="Checkout" Header="checkout" Padding="24,0,8,0" IsExpanded="True">
+            <TreeViewItem x:Name="Cart" Header="cart.ts" Padding="40,0,8,0" />
+        </TreeViewItem>
+        <TreeViewItem x:Name="Shut" Header="money" Padding="24,0,8,0">
+            <TreeViewItem Header="never shown" />
+        </TreeViewItem>
+    </TreeViewItem>
+    <TreeViewItem x:Name="Notes" Header="notes.md" Padding="8,0" />
+</TreeView>

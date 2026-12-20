@@ -1,0 +1,52 @@
+<!--
+    Fluent's accent, taken from indigo and the brand ramp around it.
+    The light values sit under Default, the key Fluent's own light brushes use: under Light they would not see them.
+-->
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <ResourceDictionary.ThemeDictionaries>
+        <ResourceDictionary x:Key="Default">
+            <StaticResource x:Key="SystemAccentColor" ResourceKey="Indigo" />
+            <StaticResource x:Key="SystemAccentColorDark1" ResourceKey="Brand70" />
+            <StaticResource x:Key="SystemAccentColorDark2" ResourceKey="Brand60" />
+            <StaticResource x:Key="SystemAccentColorDark3" ResourceKey="Brand50" />
+            <StaticResource x:Key="SystemAccentColorLight1" ResourceKey="Brand90" />
+            <StaticResource x:Key="SystemAccentColorLight2" ResourceKey="Brand100" />
+            <StaticResource x:Key="SystemAccentColorLight3" ResourceKey="Brand110" />
+
+            <!-- Text on the accent. Fluent's is always white, and its hover and pressed fills are too close to the text. -->
+            <StaticResource x:Key="ToggleButtonForegroundChecked" ResourceKey="OnIndigoBrush" />
+            <StaticResource x:Key="ToggleButtonForegroundCheckedPointerOver" ResourceKey="OnIndigoBrush" />
+            <StaticResource x:Key="ToggleButtonForegroundCheckedPressed" ResourceKey="OnIndigoBrush" />
+            <StaticResource x:Key="ToggleButtonBackgroundCheckedPointerOver" ResourceKey="ButtonPrimaryHoverBrush" />
+            <StaticResource x:Key="ToggleButtonBackgroundCheckedPressed" ResourceKey="ButtonPrimaryHoverBrush" />
+            <StaticResource x:Key="SplitButtonForegroundChecked" ResourceKey="OnIndigoBrush" />
+            <StaticResource x:Key="SplitButtonForegroundCheckedPointerOver" ResourceKey="OnIndigoBrush" />
+            <StaticResource x:Key="SplitButtonForegroundCheckedPressed" ResourceKey="OnIndigoBrush" />
+            <StaticResource x:Key="SplitButtonBackgroundChecked" ResourceKey="IndigoBrush" />
+            <StaticResource x:Key="SplitButtonBackgroundCheckedPointerOver" ResourceKey="ButtonPrimaryHoverBrush" />
+            <StaticResource x:Key="SplitButtonBackgroundCheckedPressed" ResourceKey="ButtonPrimaryHoverBrush" />
+        </ResourceDictionary>
+        <ResourceDictionary x:Key="Dark">
+            <StaticResource x:Key="SystemAccentColor" ResourceKey="Indigo" />
+            <StaticResource x:Key="SystemAccentColorDark1" ResourceKey="Brand90" />
+            <StaticResource x:Key="SystemAccentColorDark2" ResourceKey="Brand80" />
+            <StaticResource x:Key="SystemAccentColorDark3" ResourceKey="Brand70" />
+            <StaticResource x:Key="SystemAccentColorLight1" ResourceKey="Brand110" />
+            <StaticResource x:Key="SystemAccentColorLight2" ResourceKey="Brand120" />
+            <StaticResource x:Key="SystemAccentColorLight3" ResourceKey="Brand130" />
+
+            <StaticResource x:Key="ToggleButtonForegroundChecked" ResourceKey="OnIndigoBrush" />
+            <StaticResource x:Key="ToggleButtonForegroundCheckedPointerOver" ResourceKey="OnIndigoBrush" />
+            <StaticResource x:Key="ToggleButtonForegroundCheckedPressed" ResourceKey="OnIndigoBrush" />
+            <StaticResource x:Key="ToggleButtonBackgroundCheckedPointerOver" ResourceKey="ButtonPrimaryHoverBrush" />
+            <StaticResource x:Key="ToggleButtonBackgroundCheckedPressed" ResourceKey="ButtonPrimaryHoverBrush" />
+            <StaticResource x:Key="SplitButtonForegroundChecked" ResourceKey="OnIndigoBrush" />
+            <StaticResource x:Key="SplitButtonForegroundCheckedPointerOver" ResourceKey="OnIndigoBrush" />
+            <StaticResource x:Key="SplitButtonForegroundCheckedPressed" ResourceKey="OnIndigoBrush" />
+            <StaticResource x:Key="SplitButtonBackgroundChecked" ResourceKey="IndigoBrush" />
+            <StaticResource x:Key="SplitButtonBackgroundCheckedPointerOver" ResourceKey="ButtonPrimaryHoverBrush" />
+            <StaticResource x:Key="SplitButtonBackgroundCheckedPressed" ResourceKey="ButtonPrimaryHoverBrush" />
+        </ResourceDictionary>
+    </ResourceDictionary.ThemeDictionaries>
+</ResourceDictionary>

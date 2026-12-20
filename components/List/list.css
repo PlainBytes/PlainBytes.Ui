@@ -1,0 +1,7 @@
+/* List */
+.pb-list { display: grid; }
+.pb-list__row { display: flex; align-items: center; gap: var(--list-gap); min-height: var(--control-m); padding: 0 var(--space-2); border-radius: var(--radius-m); color: var(--ink); }
+.pb-list__row:hover { background: var(--surface-hover); }
+.pb-list__row[aria-selected="true"] { background: var(--surface-selected); }
+/* Inside the row, so a list that scrolls does not cut it off. */
+.pb .pb-list__row:focus-visible { outline-offset: calc(-1 * var(--focus-width)); }

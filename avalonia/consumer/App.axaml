@@ -1,0 +1,9 @@
+<Application xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:pb="using:PlainBytes.Ui"
+             x:Class="PlainBytes.Ui.Consumer.App">
+    <Application.Styles>
+        <FluentTheme />
+        <pb:PlainBytesTheme />
+    </Application.Styles>
+</Application>

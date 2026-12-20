@@ -1,0 +1,17 @@
+<!doctype html>
+<!-- A menu on the page and one that is open over it, with a row that is off. Tab stops at every row here, and in menu.axaml the arrow keys move. -->
+<html><head><meta charset="utf-8"><title>Menu</title>
+<style>
+.fx-menus { position: relative; height: 240px; }
+.fx-menu { position: absolute; left: 0; top: 0; box-sizing: border-box; width: 200px; padding: 4px; border-radius: 8px; background: var(--surface-raised); }
+.fx-menu + .fx-menu { left: 240px; }
+.fx-row { display: block; box-sizing: border-box; width: 100%; height: 32px; padding: 0 8px; border: 0; border-radius: 4px; background: none; color: var(--ink); font: 400 14px/32px var(--font-sans); text-align: left; }
+.fx-menu .fx-row:hover, .fx-menu .fx-row:focus-visible { background: var(--surface-hover); outline: none; }
+.fx-menu .fx-row:disabled { background: none; color: var(--ink-muted); }
+</style></head>
+<body class="pb pb-app" style="margin:0;padding:24px">
+<div class="fx-menus">
+  <div class="fx-menu" role="menu"><button class="fx-row fx-item" role="menuitem">Run again</button><button class="fx-row fx-item" role="menuitem">Rename</button><button class="fx-row fx-item" role="menuitem" disabled>Delete</button></div>
+  <div class="fx-menu" role="menu"><button class="fx-row fx-item" role="menuitem">Copy path</button><button class="fx-row fx-item" role="menuitem">Open folder</button></div>
+</div>
+</body></html>

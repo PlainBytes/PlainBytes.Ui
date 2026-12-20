@@ -1,0 +1,162 @@
+<!--
+    FileTree. The rows of every TreeView, with the row class on a Grid for an icon, a name and a fact. TreeKeys does what
+    the stock keys leave out, and MiddleTrimming cuts a long file name. The PART_ names are Fluent's, so styles of an app
+    that name them still apply.
+-->
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:ui="using:PlainBytes.Ui"
+        xmlns:converters="using:Avalonia.Controls.Converters">
+    <Styles.Resources>
+        <ControlTheme x:Key="TreeChevronTheme" TargetType="ToggleButton">
+            <Setter Property="Width" Value="{DynamicResource IconS}" />
+            <Setter Property="Foreground" Value="{DynamicResource InkMutedBrush}" />
+            <Setter Property="Template">
+                <ControlTemplate>
+                    <Panel Background="Transparent">
+                        <PathIcon x:Name="Chevron"
+                                  Width="{DynamicResource IconS}"
+                                  Height="{DynamicResource IconS}"
+                                  Foreground="{TemplateBinding Foreground}"
+                                  Data="M0 0M24 24M16.06 12L10.53 6.47L10 5.94L8.94 7L13.94 12L8.94 17L10 18.06L16.06 12Z" />
+                    </Panel>
+                </ControlTemplate>
+            </Setter>
+
+            <Style Selector="^:checked /template/ PathIcon#Chevron">
+                <Setter Property="Data" Value="M0 0M24 24M12 13.94L7.53 9.47L7 8.94L5.94 10L12 16.06L18.06 10L17 8.94L12 13.94Z" />
+            </Style>
+        </ControlTheme>
+
+        <ControlTheme x:Key="{x:Type TreeViewItem}" TargetType="TreeViewItem">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="Foreground" Value="{DynamicResource InkBrush}" />
+            <Setter Property="Padding" Value="{DynamicResource Space2Inset}" />
+            <Setter Property="MinHeight" Value="{DynamicResource FileTreeRowHeight}" />
+            <Setter Property="FontFamily" Value="{DynamicResource TypeAppLabelFamily}" />
+            <Setter Property="FontSize" Value="{DynamicResource TypeAppLabelSize}" />
+            <Setter Property="FontWeight" Value="{DynamicResource TypeAppBodyWeight}" />
+            <Setter Property="Cursor" Value="Hand" />
+            <!-- Inside the row, because the pane cuts off what is outside. -->
+            <Setter Property="FocusAdorner">
+                <FocusAdornerTemplate>
+                    <Border BorderBrush="{DynamicResource IndigoBrush}" BorderThickness="{DynamicResource FocusWidthThickness}" />
+                </FocusAdornerTemplate>
+            </Setter>
+            <Setter Property="Template">
+                <ControlTemplate>
+                    <StackPanel>
+                        <Border x:Name="PART_LayoutRoot"
+                                Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="{TemplateBinding CornerRadius}"
+                                MinHeight="{TemplateBinding MinHeight}"
+                                Padding="{TemplateBinding Padding}"
+                                TemplatedControl.IsTemplateFocusTarget="True">
+                            <Grid x:Name="PART_Header" ColumnDefinitions="Auto,*" ColumnSpacing="{DynamicResource Space1}">
+                                <Grid.Margin>
+                                    <MultiBinding Converter="{x:Static converters:TreeViewItemIndentConverter.Instance}">
+                                        <Binding Path="Level" RelativeSource="{RelativeSource TemplatedParent}" />
+                                        <DynamicResource ResourceKey="FileTreeIndent" />
+                                    </MultiBinding>
+                                </Grid.Margin>
+                                <Panel x:Name="PART_ExpandCollapseChevronContainer" Width="{DynamicResource IconS}">
+                                    <ToggleButton x:Name="PART_ExpandCollapseChevron"
+                                                  Theme="{StaticResource TreeChevronTheme}"
+                                                  Focusable="False"
+                                                  IsChecked="{TemplateBinding IsExpanded, Mode=TwoWay}" />
+                                </Panel>
+                                <ContentPresenter x:Name="PART_HeaderPresenter"
+                                                  Grid.Column="1"
+                                                  Background="Transparent"
+                                                  VerticalContentAlignment="Center"
+                                                  TextTrimming="CharacterEllipsis"
+                                                  Content="{TemplateBinding Header}"
+                                                  ContentTemplate="{TemplateBinding HeaderTemplate}" />
+                            </Grid>
+                        </Border>
+                        <ItemsPresenter x:Name="PART_ItemsPresenter"
+                                        IsVisible="{TemplateBinding IsExpanded}"
+                                        ItemsPanel="{TemplateBinding ItemsPanel}" />
+                    </StackPanel>
+                </ControlTemplate>
+            </Setter>
+
+            <Style Selector="^ /template/ Border#PART_LayoutRoot:pointerover">
+                <Setter Property="Background" Value="{DynamicResource SurfaceHoverBrush}" />
+            </Style>
+            <Style Selector="^:selected /template/ Border#PART_LayoutRoot">
+                <Setter Property="Background" Value="{DynamicResource SurfaceSelectedBrush}" />
+            </Style>
+            <Style Selector="^:selected /template/ ToggleButton#PART_ExpandCollapseChevron">
+                <Setter Property="Foreground" Value="{DynamicResource IndigoBrush}" />
+            </Style>
+            <Style Selector="^:empty /template/ ToggleButton#PART_ExpandCollapseChevron">
+                <Setter Property="IsVisible" Value="False" />
+            </Style>
+            <Style Selector="^:disabled">
+                <Setter Property="Foreground" Value="{DynamicResource InkMutedBrush}" />
+            </Style>
+        </ControlTheme>
+
+        <ControlTheme x:Key="{x:Type TreeView}" TargetType="TreeView">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="Padding" Value="{DynamicResource FileTreePadding}" />
+            <!-- A long name is cut instead. -->
+            <Setter Property="ScrollViewer.HorizontalScrollBarVisibility" Value="Disabled" />
+            <Setter Property="ScrollViewer.VerticalScrollBarVisibility" Value="Auto" />
+            <Setter Property="ui:TreeKeys.IsOn" Value="True" />
+            <Setter Property="Template">
+                <ControlTemplate>
+                    <Border BorderBrush="{TemplateBinding BorderBrush}"
+                            BorderThickness="{TemplateBinding BorderThickness}"
+                            CornerRadius="{TemplateBinding CornerRadius}">
+                        <ScrollViewer Background="{TemplateBinding Background}"
+                                      HorizontalScrollBarVisibility="{TemplateBinding (ScrollViewer.HorizontalScrollBarVisibility)}"
+                                      VerticalScrollBarVisibility="{TemplateBinding (ScrollViewer.VerticalScrollBarVisibility)}"
+                                      IsScrollChainingEnabled="{TemplateBinding (ScrollViewer.IsScrollChainingEnabled)}"
+                                      IsDeferredScrollingEnabled="{TemplateBinding (ScrollViewer.IsDeferredScrollingEnabled)}"
+                                      AllowAutoHide="{TemplateBinding (ScrollViewer.AllowAutoHide)}"
+                                      BringIntoViewOnFocusChange="{TemplateBinding (ScrollViewer.BringIntoViewOnFocusChange)}">
+                            <ItemsPresenter x:Name="PART_ItemsPresenter"
+                                            ItemsPanel="{TemplateBinding ItemsPanel}"
+                                            Margin="{TemplateBinding Padding}" />
+                        </ScrollViewer>
+                    </Border>
+                </ControlTemplate>
+            </Setter>
+        </ControlTheme>
+    </Styles.Resources>
+
+    <Style Selector="TreeViewItem Grid.row">
+        <Setter Property="ColumnSpacing" Value="{DynamicResource Space1}" />
+        <!-- For a tooltip, also between the name and the fact. -->
+        <Setter Property="Background" Value="Transparent" />
+    </Style>
+    <Style Selector="TreeViewItem Grid.row > PathIcon">
+        <Setter Property="Width" Value="{DynamicResource IconS}" />
+        <Setter Property="Height" Value="{DynamicResource IconS}" />
+        <Setter Property="Foreground" Value="{DynamicResource InkMutedBrush}" />
+    </Style>
+    <!-- The grid is the header itself, or what a template makes of it. Not any grid in the row, which has the rows of a folder. -->
+    <Style Selector="TreeViewItem:selected > Grid.row > PathIcon, TreeViewItem:selected > ContentPresenter > Grid.row > PathIcon">
+        <Setter Property="Foreground" Value="{DynamicResource IndigoBrush}" />
+    </Style>
+    <Style Selector="TreeViewItem Grid.row > TextBlock">
+        <Setter Property="Grid.Column" Value="1" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+        <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+    </Style>
+    <Style Selector="TreeViewItem Grid.row > TextBlock.file">
+        <Setter Property="TextTrimming" Value="{x:Static ui:MiddleTrimming.File}" />
+    </Style>
+    <Style Selector="TreeViewItem Grid.row > TextBlock.facts">
+        <Setter Property="Grid.Column" Value="2" />
+        <Setter Property="Margin" Value="{DynamicResource FileTreeFactsMargin}" />
+        <Setter Property="FontFamily" Value="{DynamicResource TypeAppMonoFamily}" />
+        <Setter Property="FontSize" Value="{DynamicResource TypeAppCaptionSize}" />
+        <Setter Property="FontWeight" Value="{DynamicResource TypeAppMonoWeight}" />
+        <Setter Property="Foreground" Value="{DynamicResource InkMutedBrush}" />
+    </Style>
+</Styles>

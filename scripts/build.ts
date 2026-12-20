@@ -1,17 +1,19 @@
-// Builds the @plainbytes/ui package contents from the repo sources.
+// Builds the @plainbytes/ui package contents and the generated files of PlainBytes.Ui.Avalonia from the repo sources.
 // Usage: node scripts/build.ts [--check]
 import { existsSync } from 'node:fs';
 import { mkdir, readFile, readdir, rm, writeFile } from 'node:fs/promises';
 import { dirname, join, relative } from 'node:path';
 import { concatCss } from './lib/css.ts';
 import { fontFaces } from './lib/fonts.ts';
-import { ansiJson, tokensAvalonia, tokensCss, tokensModule, type Tokens } from './lib/tokens.ts';
+import { ansiJson, tokensAvalonia, tokensAvaloniaPackage, tokensCss, tokensModule, versionProps, type Tokens } from './lib/tokens.ts';
 
+/** `path` is relative to the repo root. */
 type Out = { path: string; content: string | Buffer };
 
 const PKG = 'packages/ui';
-/** Folders under packages/ui that the build owns completely: anything there without a source is stale. */
-const OWNED = ['dist', 'rules', 'components', 'assets', 'fonts'];
+const AVALONIA = 'avalonia/PlainBytes.Ui.Avalonia/Generated';
+/** Folders that the build owns completely: anything there without a source is stale. */
+const OWNED = [...['dist', 'rules', 'components', 'assets', 'fonts'].map((dir) => join(PKG, dir)), AVALONIA];
 
 async function walk(dir: string): Promise<string[]> {
   if (!existsSync(dir)) return [];
@@ -45,18 +47,22 @@ async function outputs(root: string): Promise<Out[]> {
   for (const file of await walk(join(root, 'components'))) {
     if (/\/(README\.md|preview\.html)$/.test(file)) out.push({ path: relative(root, file), content: await readFile(file) });
   }
-  return out;
+  return [
+    ...out.map((f) => ({ ...f, path: join(PKG, f.path) })),
+    { path: join(AVALONIA, 'Tokens.axaml'), content: tokensAvaloniaPackage(tokens, version) },
+    { path: join(AVALONIA, 'Version.props'), content: versionProps(version) },
+  ];
 }
 
 const same = (a: Buffer, b: string | Buffer) => a.equals(typeof b === 'string' ? Buffer.from(b) : b);
 
 export async function build(root: string, opts: { check: boolean }): Promise<{ written: string[]; stale: string[] }> {
   const files = await outputs(root);
-  const expected = new Set(files.map((f) => join(PKG, f.path)));
+  const expected = new Set(files.map((f) => f.path));
   const written: string[] = [];
   const stale: string[] = [];
   for (const f of files) {
-    const rel = join(PKG, f.path);
+    const rel = f.path;
     const abs = join(root, rel);
     const current = await readFile(abs).catch(() => undefined);
     if (current && same(current, f.content)) continue;
@@ -69,7 +75,7 @@ export async function build(root: string, opts: { check: boolean }): Promise<{ w
     written.push(rel);
   }
   for (const dir of OWNED) {
-    for (const abs of await walk(join(root, PKG, dir))) {
+    for (const abs of await walk(join(root, dir))) {
       const rel = relative(root, abs);
       if (expected.has(rel)) continue;
       stale.push(rel);
@@ -77,7 +83,7 @@ export async function build(root: string, opts: { check: boolean }): Promise<{ w
     }
   }
   if (!opts.check) {
-    for (const dir of OWNED) await removeEmptyDirs(join(root, PKG, dir));
+    for (const dir of OWNED) await removeEmptyDirs(join(root, dir));
   }
   return { written, stale: opts.check ? stale : [] };
 }
@@ -103,7 +109,7 @@ if (import.meta.main) {
     for (const p of written) console.log(`wrote: ${p}`);
     for (const p of stale) console.error(`stale: ${p}`);
     if (stale.length) {
-      console.error('Package files are out of date: run npm run build');
+      console.error('Generated files are out of date: run npm run build');
       process.exit(1);
     }
     if (!check && !written.length) console.log('Everything up to date.');

@@ -1,0 +1,24 @@
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:pb="using:PlainBytes.Ui">
+    <!-- The outer margin is the offset; the inner one puts the ring outside it. The corners follow the control's. -->
+    <Style Selector="AdornerLayer">
+        <Setter Property="DefaultFocusAdorner">
+            <FocusAdornerTemplate>
+                <Panel x:Name="Ring" Margin="{DynamicResource FocusOffsetOutset}">
+                    <Border Margin="{DynamicResource FocusWidthOutset}"
+                            BorderBrush="{DynamicResource IndigoBrush}"
+                            BorderThickness="{DynamicResource FocusWidthThickness}">
+                        <Border.CornerRadius>
+                            <MultiBinding Converter="{x:Static pb:FocusRing.Corners}">
+                                <Binding Path="#Ring.(AdornerLayer.AdornedElement).(TemplatedControl.CornerRadius)" />
+                                <DynamicResource ResourceKey="FocusOffset" />
+                                <DynamicResource ResourceKey="FocusWidth" />
+                            </MultiBinding>
+                        </Border.CornerRadius>
+                    </Border>
+                </Panel>
+            </FocusAdornerTemplate>
+        </Setter>
+    </Style>
+</Styles>

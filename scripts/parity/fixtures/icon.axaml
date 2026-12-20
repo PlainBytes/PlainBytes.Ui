@@ -1,0 +1,18 @@
+<StackPanel xmlns="https://github.com/avaloniaui"
+            xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+            Spacing="12">
+    <StackPanel.Styles>
+        <Style Selector="PathIcon">
+            <Setter Property="Width" Value="24" />
+            <Setter Property="Height" Value="24" />
+            <Setter Property="HorizontalAlignment" Value="Left" />
+            <Setter Property="Foreground" Value="{DynamicResource IndigoBrush}" />
+        </Style>
+    </StackPanel.Styles>
+    <PathIcon x:Name="Line" Data="M0 0M24 24M6 11H18V13H6Z" />
+    <!-- Without the frame, a PathIcon stretches its data. -->
+    <PathIcon x:Name="Stretched" Data="M6 8H18V16H6Z" />
+    <PathIcon x:Name="Empty" Data="" />
+    <!-- The stroke as the web has it. A PathIcon only fills, so nothing shows. -->
+    <PathIcon x:Name="Stroke" Data="M0 0M24 24M12 5V19" />
+</StackPanel>

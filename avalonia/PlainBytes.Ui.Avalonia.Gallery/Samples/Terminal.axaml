@@ -1,0 +1,35 @@
+<StackPanel xmlns="https://github.com/avaloniaui"
+            xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+            Spacing="{DynamicResource Space3}">
+    <!-- No space or line break between two runs of a line: it would show as a space. -->
+    <ScrollViewer x:Name="Log" Classes="terminal" AutomationProperties.Name="Run log">
+        <SelectableTextBlock>
+            <Run Text="10:00:00" Foreground="{DynamicResource AnsiBrightBlackBrush}" /><Run Text=" " /><Run Text="-         " Foreground="{DynamicResource AnsiBrightBlackBrush}" /><Run Text=" " /><Run Text="run started: workflow &#x27;feature&#x27;" FontWeight="Medium" /><LineBreak />
+            <Run Text="10:00:00" Foreground="{DynamicResource AnsiBrightBlackBrush}" /><Run Text=" plan       " /><Run Text="step started" FontWeight="Medium" /><Run Text=" " /><Run Text="(agent, runner=claude)" Foreground="{DynamicResource AnsiBrightBlackBrush}" /><LineBreak />
+            <Run Text="10:01:10" Foreground="{DynamicResource AnsiBrightBlackBrush}" /><Run Text=" plan       " /><Run Text="✓" Foreground="{DynamicResource AnsiGreenBrush}" /><Run Text=" done, exit code 0" /><LineBreak />
+            <Run Text="10:01:10" Foreground="{DynamicResource AnsiBrightBlackBrush}" /><Run Text=" " /><Run Text="-         " Foreground="{DynamicResource AnsiBrightBlackBrush}" /><Run Text=" " /><Run Text="→ loop &#x27;fix-cycle&#x27; started, up to 3 iterations" Foreground="{DynamicResource AnsiBlueBrush}" /><LineBreak />
+            <Run Text="10:02:31" Foreground="{DynamicResource AnsiBrightBlackBrush}" /><Run Text=" tests      " /><Run Text="✓ 41 passed" Foreground="{DynamicResource AnsiGreenBrush}" /><LineBreak />
+            <Run Text="10:02:31" Foreground="{DynamicResource AnsiBrightBlackBrush}" /><Run Text=" tests      " /><Run Text="✗ cart totals round to cents" Foreground="{DynamicResource AnsiRedBrush}" /><LineBreak />
+            <Run Text="10:02:32" Foreground="{DynamicResource AnsiBrightBlackBrush}" /><Run Text=" tests      " /><Run Text="done, exit code 1" Foreground="{DynamicResource AnsiRedBrush}" /><LineBreak />
+            <Run Text="10:04:00" Foreground="{DynamicResource AnsiBrightBlackBrush}" /><Run Text=" sign-off   " /><Run Text="waiting on you" Foreground="{DynamicResource AnsiYellowBrush}" FontWeight="Medium" />
+        </SelectableTextBlock>
+    </ScrollViewer>
+    <WrapPanel ItemSpacing="{DynamicResource Space1}" LineSpacing="{DynamicResource Space1}">
+        <Border x:Name="Ansi0" Width="28" Height="16" Background="{DynamicResource AnsiBlackBrush}" />
+        <Border x:Name="Ansi1" Width="28" Height="16" Background="{DynamicResource AnsiRedBrush}" />
+        <Border x:Name="Ansi2" Width="28" Height="16" Background="{DynamicResource AnsiGreenBrush}" />
+        <Border x:Name="Ansi3" Width="28" Height="16" Background="{DynamicResource AnsiYellowBrush}" />
+        <Border x:Name="Ansi4" Width="28" Height="16" Background="{DynamicResource AnsiBlueBrush}" />
+        <Border x:Name="Ansi5" Width="28" Height="16" Background="{DynamicResource AnsiMagentaBrush}" />
+        <Border x:Name="Ansi6" Width="28" Height="16" Background="{DynamicResource AnsiCyanBrush}" />
+        <Border x:Name="Ansi7" Width="28" Height="16" Background="{DynamicResource AnsiWhiteBrush}" />
+        <Border x:Name="Ansi8" Width="28" Height="16" Background="{DynamicResource AnsiBrightBlackBrush}" />
+        <Border x:Name="Ansi9" Width="28" Height="16" Background="{DynamicResource AnsiBrightRedBrush}" />
+        <Border x:Name="Ansi10" Width="28" Height="16" Background="{DynamicResource AnsiBrightGreenBrush}" />
+        <Border x:Name="Ansi11" Width="28" Height="16" Background="{DynamicResource AnsiBrightYellowBrush}" />
+        <Border x:Name="Ansi12" Width="28" Height="16" Background="{DynamicResource AnsiBrightBlueBrush}" />
+        <Border x:Name="Ansi13" Width="28" Height="16" Background="{DynamicResource AnsiBrightMagentaBrush}" />
+        <Border x:Name="Ansi14" Width="28" Height="16" Background="{DynamicResource AnsiBrightCyanBrush}" />
+        <Border x:Name="Ansi15" Width="28" Height="16" Background="{DynamicResource AnsiBrightWhiteBrush}" />
+    </WrapPanel>
+</StackPanel>

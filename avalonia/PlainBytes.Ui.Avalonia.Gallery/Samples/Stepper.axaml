@@ -1,0 +1,75 @@
+<StackPanel xmlns="https://github.com/avaloniaui"
+            xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+            xmlns:gallery="using:PlainBytes.Ui.Gallery"
+            Spacing="{DynamicResource Space4}">
+    <!-- Room for the label of the loop. -->
+    <WrapPanel Classes="steps" Margin="0,12,0,0">
+        <Button x:Name="Plan" Classes="step ok" AutomationProperties.Name="1 plan, agent · 4m 12s, succeeded">
+            <Grid ColumnDefinitions="Auto,Auto,*" RowDefinitions="Auto,Auto">
+                <TextBlock Classes="number">1</TextBlock>
+                <Border Classes="mark" />
+                <TextBlock>plan</TextBlock>
+                <TextBlock Classes="facts">agent · 4m 12s</TextBlock>
+            </Grid>
+        </Button>
+        <Border Classes="link" />
+        <HeaderedContentControl x:Name="Loop" Classes="loop" Header="fix-cycle 2/3">
+            <WrapPanel>
+                <Button x:Name="Implement" Classes="step ok" AutomationProperties.Name="2 implement, agent · 10m 55s, succeeded">
+                    <Grid ColumnDefinitions="Auto,Auto,*" RowDefinitions="Auto,Auto">
+                        <TextBlock Classes="number">2</TextBlock>
+                        <Border Classes="mark" />
+                        <TextBlock>implement</TextBlock>
+                        <TextBlock Classes="facts">agent · 10m 55s</TextBlock>
+                    </Grid>
+                </Button>
+                <Border Classes="link" />
+                <Button x:Name="Tests" Classes="step running current" AutomationProperties.Name="3 tests, command · 41s, running">
+                    <Grid ColumnDefinitions="Auto,Auto,*" RowDefinitions="Auto,Auto">
+                        <TextBlock Classes="number">3</TextBlock>
+                        <PathIcon Classes="spinner" gallery:Parity.IsDrawing="True" />
+                        <TextBlock>tests</TextBlock>
+                        <TextBlock Classes="facts">command · 41s</TextBlock>
+                    </Grid>
+                </Button>
+            </WrapPanel>
+        </HeaderedContentControl>
+        <Border Classes="link" />
+        <Button x:Name="Review" Classes="step pending" AutomationProperties.Name="4 review, agent, pending">
+            <Grid ColumnDefinitions="Auto,Auto,*" RowDefinitions="Auto,Auto">
+                <TextBlock Classes="number">4</TextBlock>
+                <Border Classes="mark" />
+                <TextBlock>review</TextBlock>
+                <TextBlock Classes="facts">agent</TextBlock>
+            </Grid>
+        </Button>
+        <Border Classes="link" />
+        <Button x:Name="SignOff" Classes="step pending" AutomationProperties.Name="5 sign-off, approval, pending">
+            <Grid ColumnDefinitions="Auto,Auto,*" RowDefinitions="Auto,Auto">
+                <TextBlock Classes="number">5</TextBlock>
+                <Border Classes="mark" />
+                <TextBlock>sign-off</TextBlock>
+                <TextBlock Classes="facts">approval</TextBlock>
+            </Grid>
+        </Button>
+    </WrapPanel>
+    <WrapPanel Classes="steps">
+        <Button x:Name="Failed" Classes="step fail" AutomationProperties.Name="3 tests, failed · exit code 1">
+            <Grid ColumnDefinitions="Auto,Auto,*" RowDefinitions="Auto,Auto">
+                <TextBlock Classes="number">3</TextBlock>
+                <Border Classes="mark" />
+                <TextBlock>tests</TextBlock>
+                <TextBlock Classes="facts">failed · exit code 1</TextBlock>
+            </Grid>
+        </Button>
+        <Border Classes="link" />
+        <Button x:Name="Waiting" Classes="step wait" AutomationProperties.Name="5 sign-off, waiting on you">
+            <Grid ColumnDefinitions="Auto,Auto,*" RowDefinitions="Auto,Auto">
+                <TextBlock Classes="number">5</TextBlock>
+                <Border Classes="mark" />
+                <TextBlock>sign-off</TextBlock>
+                <TextBlock Classes="facts">waiting on you</TextBlock>
+            </Grid>
+        </Button>
+    </WrapPanel>
+</StackPanel>

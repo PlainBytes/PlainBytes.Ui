@@ -1,0 +1,305 @@
+<!--
+    Field. The field class on a StackPanel connects a Label, one control and a TextBlock with the hint or error class.
+    The messages of Avalonia's data validation show below the control, with or without a field around it.
+
+    TextBox is the text input. Classes: mono, for paths and ids, and Fluent's clearButton and revealPasswordButton.
+    AcceptsReturn="True" makes it a text area, which grows with its text.
+
+    The text classes hint, error and mono also work on a TextBlock outside a field.
+-->
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:pb="using:PlainBytes.Ui">
+    <Styles.Resources>
+        <!-- The names and tooltips of the buttons in a TextBox. An app can set the same keys in its own language. -->
+        <x:String x:Key="FieldClearText">Clear</x:String>
+        <x:String x:Key="FieldShowPasswordText">Show password</x:String>
+
+        <ControlTheme x:Key="{x:Type DataValidationErrors}" TargetType="DataValidationErrors">
+            <!-- The focus ring lies outside the control. -->
+            <Setter Property="ClipToBounds" Value="False" />
+            <Setter Property="ErrorTemplate">
+                <!-- Without a type on the template, which would match the list of errors against it. -->
+                <DataTemplate>
+                    <ItemsControl x:DataType="x:Object" Focusable="False" ItemsSource="{Binding}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="x:Object">
+                                <TextBlock Classes="error" Text="{Binding Converter={x:Static pb:ErrorText.Message}}" />
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </DataTemplate>
+            </Setter>
+            <Setter Property="Template">
+                <ControlTemplate>
+                    <DockPanel VerticalSpacing="{DynamicResource Space1}">
+                        <ContentControl x:Name="Errors"
+                                        DockPanel.Dock="Bottom"
+                                        Focusable="False"
+                                        DataContext="{TemplateBinding Owner}"
+                                        IsVisible="{Binding (DataValidationErrors.HasErrors)}"
+                                        Content="{Binding (DataValidationErrors.Errors)}"
+                                        ContentTemplate="{TemplateBinding ErrorTemplate}" />
+                        <ContentPresenter x:Name="PART_ContentPresenter"
+                                          ClipToBounds="False"
+                                          Content="{TemplateBinding Content}"
+                                          ContentTemplate="{TemplateBinding ContentTemplate}" />
+                    </DockPanel>
+                </ControlTemplate>
+            </Setter>
+        </ControlTheme>
+
+        <ControlTheme x:Key="{x:Type TextBox}" TargetType="TextBox">
+            <Setter Property="Background" Value="{DynamicResource SurfaceBrush}" />
+            <Setter Property="Foreground" Value="{DynamicResource InkBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource LineStrongBrush}" />
+            <Setter Property="BorderThickness" Value="{DynamicResource HairlineThickness}" />
+            <Setter Property="CornerRadius" Value="{DynamicResource RadiusS}" />
+            <Setter Property="MinHeight" Value="{DynamicResource ControlM}" />
+            <Setter Property="MinWidth" Value="{DynamicResource TextControlThemeMinWidth}" />
+            <Setter Property="Padding" Value="{DynamicResource FieldTextPadding}" />
+            <Setter Property="FontFamily" Value="{DynamicResource TypeAppBodyFamily}" />
+            <Setter Property="FontSize" Value="{DynamicResource TypeAppBodySize}" />
+            <Setter Property="FontWeight" Value="{DynamicResource TypeAppBodyWeight}" />
+            <Setter Property="CaretBrush" Value="{DynamicResource InkBrush}" />
+            <Setter Property="SelectionBrush" Value="{DynamicResource FieldSelectionBrush}" />
+            <Setter Property="PlaceholderForeground" Value="{DynamicResource InkMutedBrush}" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+            <Setter Property="VerticalContentAlignment" Value="Center" />
+            <!-- The ring is part of the template, so it leaves out the error below the box. -->
+            <Setter Property="FocusAdorner" Value="{x:Null}" />
+            <Setter Property="ClipToBounds" Value="False" />
+            <Setter Property="ScrollViewer.IsScrollChainingEnabled" Value="True" />
+            <Setter Property="ContextFlyout" Value="{DynamicResource DefaultTextBoxContextFlyout}" />
+            <Setter Property="Template">
+                <ControlTemplate>
+                    <DataValidationErrors>
+                        <Panel x:Name="Box" MinHeight="{TemplateBinding MinHeight}" Cursor="IBeam">
+                            <Border x:Name="PART_BorderElement"
+                                    Background="{TemplateBinding Background}"
+                                    BorderBrush="{TemplateBinding BorderBrush}"
+                                    BorderThickness="{TemplateBinding BorderThickness}"
+                                    CornerRadius="{TemplateBinding CornerRadius}" />
+                            <Grid ColumnDefinitions="Auto,*,Auto" Margin="{TemplateBinding BorderThickness}">
+                                <ContentPresenter Content="{TemplateBinding InnerLeftContent}"
+                                                  VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}" />
+                                <ScrollViewer x:Name="PART_ScrollViewer"
+                                              Grid.Column="1"
+                                              Margin="{TemplateBinding Padding}"
+                                              HorizontalScrollBarVisibility="{TemplateBinding (ScrollViewer.HorizontalScrollBarVisibility)}"
+                                              VerticalScrollBarVisibility="{TemplateBinding (ScrollViewer.VerticalScrollBarVisibility)}"
+                                              IsScrollChainingEnabled="{TemplateBinding (ScrollViewer.IsScrollChainingEnabled)}"
+                                              AllowAutoHide="{TemplateBinding (ScrollViewer.AllowAutoHide)}"
+                                              BringIntoViewOnFocusChange="{TemplateBinding (ScrollViewer.BringIntoViewOnFocusChange)}">
+                                    <Panel>
+                                        <TextBlock x:Name="PART_Placeholder"
+                                                   Foreground="{TemplateBinding PlaceholderForeground}"
+                                                   Text="{TemplateBinding PlaceholderText}"
+                                                   LineHeight="{TemplateBinding LineHeight}"
+                                                   TextAlignment="{TemplateBinding TextAlignment}"
+                                                   TextWrapping="{TemplateBinding TextWrapping}"
+                                                   HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                                   VerticalAlignment="{TemplateBinding VerticalContentAlignment}">
+                                            <TextBlock.IsVisible>
+                                                <MultiBinding Converter="{x:Static BoolConverters.And}">
+                                                    <Binding ElementName="PART_TextPresenter" Path="PreeditText" Converter="{x:Static StringConverters.IsNullOrEmpty}" />
+                                                    <Binding RelativeSource="{RelativeSource TemplatedParent}" Path="Text" Converter="{x:Static StringConverters.IsNullOrEmpty}" />
+                                                </MultiBinding>
+                                            </TextBlock.IsVisible>
+                                        </TextBlock>
+                                        <TextPresenter x:Name="PART_TextPresenter"
+                                                       Text="{TemplateBinding Text, Mode=TwoWay}"
+                                                       CaretBlinkInterval="{TemplateBinding CaretBlinkInterval}"
+                                                       CaretBrush="{TemplateBinding CaretBrush}"
+                                                       CaretIndex="{TemplateBinding CaretIndex}"
+                                                       SelectionStart="{TemplateBinding SelectionStart}"
+                                                       SelectionEnd="{TemplateBinding SelectionEnd}"
+                                                       SelectionBrush="{TemplateBinding SelectionBrush}"
+                                                       SelectionForegroundBrush="{TemplateBinding SelectionForegroundBrush}"
+                                                       TextAlignment="{TemplateBinding TextAlignment}"
+                                                       TextWrapping="{TemplateBinding TextWrapping}"
+                                                       LineHeight="{TemplateBinding LineHeight}"
+                                                       LetterSpacing="{TemplateBinding LetterSpacing}"
+                                                       PasswordChar="{TemplateBinding PasswordChar}"
+                                                       RevealPassword="{TemplateBinding RevealPassword}"
+                                                       HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                                       VerticalAlignment="{TemplateBinding VerticalContentAlignment}" />
+                                    </Panel>
+                                </ScrollViewer>
+                                <ContentPresenter Grid.Column="2"
+                                                  Content="{TemplateBinding InnerRightContent}"
+                                                  VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}" />
+                            </Grid>
+                            <Border x:Name="Ring"
+                                    IsVisible="False"
+                                    IsHitTestVisible="False"
+                                    Margin="{DynamicResource FocusWidthOutset}"
+                                    BorderBrush="{DynamicResource IndigoBrush}"
+                                    BorderThickness="{DynamicResource FocusWidthThickness}">
+                                <Border.CornerRadius>
+                                    <MultiBinding Converter="{x:Static pb:FocusRing.Corners}">
+                                        <Binding Path="CornerRadius" RelativeSource="{RelativeSource TemplatedParent}" />
+                                        <DynamicResource ResourceKey="FocusWidth" />
+                                    </MultiBinding>
+                                </Border.CornerRadius>
+                            </Border>
+                        </Panel>
+                    </DataValidationErrors>
+                </ControlTemplate>
+            </Setter>
+
+            <Style Selector="^.mono">
+                <Setter Property="FontFamily" Value="{DynamicResource TypeAppMonoFamily}" />
+                <Setter Property="FontSize" Value="{DynamicResource TypeAppMonoSize}" />
+                <Setter Property="FontWeight" Value="{DynamicResource TypeAppMonoWeight}" />
+            </Style>
+            <Style Selector="^[AcceptsReturn=True]">
+                <Setter Property="MinHeight" Value="{DynamicResource FieldAreaHeight}" />
+                <Setter Property="LineHeight">
+                    <MultiBinding Converter="{x:Static pb:LineHeights.Scaled}">
+                        <Binding Path="FontSize" RelativeSource="{RelativeSource Self}" />
+                        <DynamicResource ResourceKey="TypeAppBodySize" />
+                        <DynamicResource ResourceKey="TypeAppBodyLineHeight" />
+                    </MultiBinding>
+                </Setter>
+                <Setter Property="TextWrapping" Value="Wrap" />
+                <Setter Property="VerticalAlignment" Value="Stretch" />
+                <Setter Property="VerticalContentAlignment" Value="Top" />
+                <Style Selector="^.mono">
+                    <Setter Property="LineHeight">
+                        <MultiBinding Converter="{x:Static pb:LineHeights.Scaled}">
+                            <Binding Path="FontSize" RelativeSource="{RelativeSource Self}" />
+                            <DynamicResource ResourceKey="TypeAppMonoSize" />
+                            <DynamicResource ResourceKey="TypeAppMonoLineHeight" />
+                        </MultiBinding>
+                    </Setter>
+                </Style>
+            </Style>
+
+            <!-- The buttons don't take the focus, as in Fluent. Each does what a key or the text itself also does. -->
+            <Style Selector="^.clearButton[AcceptsReturn=False][IsReadOnly=False]:focus:not(TextBox:empty)">
+                <Setter Property="InnerRightContent">
+                    <Template>
+                        <Button Classes="icon s"
+                                Focusable="False"
+                                Command="{Binding $parent[TextBox].Clear}"
+                                ToolTip.Tip="{DynamicResource FieldClearText}"
+                                AutomationProperties.Name="{DynamicResource FieldClearText}">
+                            <PathIcon Data="M0 0M24 24M6.53 5.47L12 10.94L17.47 5.47L18.53 6.53L13.06 12L18.53 17.47L17.47 18.53L12 13.06L6.53 18.53L5.47 17.47L10.94 12L5.47 6.53Z" />
+                        </Button>
+                    </Template>
+                </Setter>
+            </Style>
+            <Style Selector="^.revealPasswordButton[AcceptsReturn=False][IsReadOnly=False]:not(TextBox:empty)">
+                <Setter Property="InnerRightContent">
+                    <Template>
+                        <ToggleButton Classes="icon s"
+                                      Focusable="False"
+                                      IsChecked="{Binding $parent[TextBox].RevealPassword, Mode=TwoWay}"
+                                      ToolTip.Tip="{DynamicResource FieldShowPasswordText}"
+                                      AutomationProperties.Name="{DynamicResource FieldShowPasswordText}">
+                            <PathIcon Data="M0 0M24 24M12 5C7 5 3.3 8.2 2 12C3.3 15.8 7 19 12 19C17 19 20.7 15.8 22 12C20.7 8.2 17 5 12 5ZM12 17.5C8 17.5 4.9 15 3.6 12C4.9 9 8 6.5 12 6.5C16 6.5 19.1 9 20.4 12C19.1 15 16 17.5 12 17.5ZM12 8.5A3.5 3.5 0 1 0 12 15.5A3.5 3.5 0 1 0 12 8.5Z" />
+                        </ToggleButton>
+                    </Template>
+                </Setter>
+            </Style>
+
+            <!-- In the order the CSS resolves them. The ring shows at any focus, also from the mouse, as in a browser. -->
+            <Style Selector="^:pointerover">
+                <Setter Property="BorderBrush" Value="{DynamicResource InkMutedBrush}" />
+            </Style>
+            <Style Selector="^:focus">
+                <Setter Property="BorderBrush" Value="{DynamicResource IndigoBrush}" />
+                <Style Selector="^ /template/ Border#Ring">
+                    <Setter Property="IsVisible" Value="True" />
+                </Style>
+            </Style>
+            <Style Selector="^:error">
+                <Setter Property="BorderBrush" Value="{DynamicResource SignalFailBrush}" />
+            </Style>
+            <Style Selector="^:disabled">
+                <Setter Property="Background" Value="{DynamicResource SurfaceSunkenBrush}" />
+                <Setter Property="BorderBrush" Value="{DynamicResource LineBrush}" />
+                <Setter Property="Foreground" Value="{DynamicResource InkMutedBrush}" />
+            </Style>
+        </ControlTheme>
+
+        <!-- The TextBox inside another input, which draws the fill, the edge and the ring itself. -->
+        <ControlTheme x:Key="FieldInnerTextTheme" TargetType="TextBox" BasedOn="{StaticResource {x:Type TextBox}}">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="MinHeight" Value="0" />
+            <Setter Property="MinWidth" Value="0" />
+            <Setter Property="VerticalAlignment" Value="Stretch" />
+            <Style Selector="^:focus /template/ Border#Ring">
+                <Setter Property="IsVisible" Value="False" />
+            </Style>
+            <Style Selector="^:disabled">
+                <Setter Property="Background" Value="Transparent" />
+            </Style>
+        </ControlTheme>
+    </Styles.Resources>
+
+    <Style Selector="CalendarDatePicker /template/ TextBox#PART_TextBox">
+        <Setter Property="Theme" Value="{StaticResource FieldInnerTextTheme}" />
+    </Style>
+
+    <Style Selector="StackPanel.field">
+        <Setter Property="Spacing" Value="{DynamicResource Space1}" />
+        <Setter Property="pb:FieldParts.IsWired" Value="True" />
+    </Style>
+    <Style Selector="StackPanel.field > Label, StackPanel.radios > Label">
+        <Setter Property="Padding" Value="0" />
+        <Setter Property="Foreground" Value="{DynamicResource InkBrush}" />
+        <Setter Property="FontFamily" Value="{DynamicResource TypeAppLabelFamily}" />
+        <Setter Property="FontSize" Value="{DynamicResource TypeAppLabelSize}" />
+        <Setter Property="FontWeight" Value="{DynamicResource TypeAppLabelWeight}" />
+    </Style>
+
+    <Style Selector="TextBlock.hint, TextBlock.error">
+        <Setter Property="TextWrapping" Value="Wrap" />
+        <Setter Property="Foreground" Value="{DynamicResource InkMutedBrush}" />
+        <Setter Property="FontFamily" Value="{DynamicResource TypeAppCaptionFamily}" />
+        <Setter Property="FontSize" Value="{DynamicResource TypeAppCaptionSize}" />
+        <Setter Property="FontWeight" Value="{DynamicResource TypeAppCaptionWeight}" />
+        <Setter Property="LineHeight">
+            <MultiBinding Converter="{x:Static pb:LineHeights.Scaled}">
+                <Binding Path="FontSize" RelativeSource="{RelativeSource Self}" />
+                <DynamicResource ResourceKey="TypeAppCaptionSize" />
+                <DynamicResource ResourceKey="TypeAppCaptionLineHeight" />
+            </MultiBinding>
+        </Setter>
+    </Style>
+    <Style Selector="TextBlock.error">
+        <Setter Property="Foreground" Value="{DynamicResource SignalFailBrush}" />
+        <Setter Property="FontWeight" Value="{DynamicResource TypeAppLabelWeight}" />
+        <!-- Takes no room while there is no error. -->
+        <Setter Property="IsVisible">
+            <Setter.Value>
+                <MultiBinding Converter="{x:Static BoolConverters.Or}">
+                    <Binding Path="Text" RelativeSource="{RelativeSource Self}" Converter="{x:Static StringConverters.IsNotNullOrEmpty}" x:DataType="TextBlock" />
+                    <Binding Path="!!Inlines.Count" RelativeSource="{RelativeSource Self}" x:DataType="TextBlock" />
+                </MultiBinding>
+            </Setter.Value>
+        </Setter>
+    </Style>
+    <Style Selector="StackPanel.field:error > TextBlock.hint, StackPanel.radios:error > TextBlock.hint">
+        <Setter Property="IsVisible" Value="False" />
+    </Style>
+    <Style Selector="TextBlock.mono">
+        <Setter Property="FontFamily" Value="{DynamicResource TypeAppMonoFamily}" />
+        <Setter Property="FontSize" Value="{DynamicResource TypeAppMonoSize}" />
+        <Setter Property="FontWeight" Value="{DynamicResource TypeAppMonoWeight}" />
+    </Style>
+
+    <!-- Only on its own text, so larger text that an app puts in isn't cut. -->
+    <Style Selector="StackPanel.field > Label > :is(TextBlock), StackPanel.radios > Label > :is(TextBlock)">
+        <Setter Property="LineHeight">
+            <MultiBinding Converter="{x:Static pb:LineHeights.Scaled}">
+                <Binding Path="FontSize" RelativeSource="{RelativeSource Self}" />
+                <DynamicResource ResourceKey="TypeAppLabelSize" />
+                <DynamicResource ResourceKey="TypeAppLabelLineHeight" />
+            </MultiBinding>
+        </Setter>
+    </Style>
+</Styles>

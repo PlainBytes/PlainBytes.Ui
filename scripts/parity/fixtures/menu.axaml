@@ -1,0 +1,57 @@
+<Panel xmlns="https://github.com/avaloniaui"
+       xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+       Height="240">
+    <Panel.Styles>
+        <Style Selector="Menu, MenuFlyoutPresenter">
+            <Setter Property="Width" Value="200" />
+            <Setter Property="Height" Value="NaN" />
+            <Setter Property="HorizontalAlignment" Value="Left" />
+            <Setter Property="VerticalAlignment" Value="Top" />
+            <Setter Property="Template">
+                <ControlTemplate TargetType="MenuBase">
+                    <Border Padding="4" CornerRadius="8" Background="{DynamicResource SurfaceRaisedBrush}">
+                        <ItemsPresenter x:Name="PART_ItemsPresenter">
+                            <ItemsPresenter.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <StackPanel />
+                                </ItemsPanelTemplate>
+                            </ItemsPresenter.ItemsPanel>
+                        </ItemsPresenter>
+                    </Border>
+                </ControlTemplate>
+            </Setter>
+        </Style>
+        <Style Selector="MenuItem">
+            <Setter Property="FocusAdorner" Value="{x:Null}" />
+            <Setter Property="FontSize" Value="14" />
+            <Setter Property="Foreground" Value="{DynamicResource InkBrush}" />
+            <Setter Property="Template">
+                <ControlTemplate TargetType="MenuItem">
+                    <Border x:Name="Row" Height="32" Padding="8,0" CornerRadius="4" Background="Transparent">
+                        <ContentPresenter Content="{TemplateBinding Header}" VerticalAlignment="Center" />
+                    </Border>
+                </ControlTemplate>
+            </Setter>
+        </Style>
+        <Style Selector="MenuItem:pointerover /template/ Border#Row, MenuItem:focus-visible /template/ Border#Row">
+            <Setter Property="Background" Value="{DynamicResource SurfaceHoverBrush}" />
+        </Style>
+        <Style Selector="MenuItem:disabled">
+            <Setter Property="Foreground" Value="{DynamicResource InkMutedBrush}" />
+        </Style>
+        <Style Selector="MenuItem:disabled /template/ Border#Row">
+            <Setter Property="Background" Value="Transparent" />
+        </Style>
+    </Panel.Styles>
+    <Menu>
+        <MenuItem x:Name="RunAgain" Header="Run again" />
+        <MenuItem x:Name="Rename" Header="Rename" />
+        <MenuItem x:Name="Delete" Header="Delete" IsEnabled="False" />
+    </Menu>
+    <Popup IsOpen="True" ShouldUseOverlayLayer="True" Placement="AnchorAndGravity" PlacementAnchor="TopLeft" PlacementGravity="BottomRight" HorizontalOffset="240">
+        <MenuFlyoutPresenter>
+            <MenuItem x:Name="CopyPath" Header="Copy path" />
+            <MenuItem x:Name="OpenFolder" Header="Open folder" />
+        </MenuFlyoutPresenter>
+    </Popup>
+</Panel>

@@ -1,0 +1,214 @@
+<!--
+    Check: a CheckBox is a square box with a tick, or with a bar when IsThreeState="True" and it has no value. A
+    ToggleSwitch is a square track and thumb. The label stands to the right of both. The words OnContent and OffContent
+    show after the label only when an app sets them.
+-->
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:pb="using:PlainBytes.Ui">
+    <Styles.Resources>
+        <ControlTheme x:Key="{x:Type CheckBox}" TargetType="CheckBox">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="Foreground" Value="{DynamicResource InkBrush}" />
+            <Setter Property="FontFamily" Value="{DynamicResource TypeAppBodyFamily}" />
+            <Setter Property="FontSize" Value="{DynamicResource TypeAppBodySize}" />
+            <Setter Property="FontWeight" Value="{DynamicResource TypeAppBodyWeight}" />
+            <Setter Property="HorizontalAlignment" Value="Left" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+            <!-- The ring is round the box only, in the template. -->
+            <Setter Property="FocusAdorner" Value="{x:Null}" />
+            <Setter Property="ClipToBounds" Value="False" />
+            <Setter Property="Template">
+                <ControlTemplate>
+                    <Grid ColumnDefinitions="Auto,*" ColumnSpacing="{DynamicResource Space2}" Background="{TemplateBinding Background}">
+                        <Panel Width="{DynamicResource IconS}" Height="{DynamicResource IconS}" VerticalAlignment="Center">
+                            <Border x:Name="Box"
+                                    Background="{DynamicResource SurfaceBrush}"
+                                    BorderBrush="{DynamicResource LineStrongBrush}"
+                                    BorderThickness="{DynamicResource HairlineThickness}"
+                                    CornerRadius="{DynamicResource RadiusXs}" />
+                            <!-- The outline of the two turned edges that the CSS draws. A tick is the same in right-to-left. -->
+                            <Path x:Name="Tick"
+                                  FlowDirection="LeftToRight"
+                                  IsVisible="False"
+                                  UseLayoutRounding="False"
+                                  Fill="{DynamicResource OnIndigoBrush}"
+                                  Data="M3.757 8.414L5.172 7L6.586 8.414L10.828 4.172L12.243 5.586L6.586 11.243Z" />
+                            <Border x:Name="Bar"
+                                    IsVisible="False"
+                                    Width="{DynamicResource StatusMark}"
+                                    Height="{DynamicResource FieldCheckStroke}"
+                                    Background="{DynamicResource OnIndigoBrush}" />
+                            <Border x:Name="Ring" IsVisible="False" IsHitTestVisible="False" Margin="{DynamicResource FocusOffsetOutset}">
+                                <Border Margin="{DynamicResource FocusWidthOutset}"
+                                        BorderBrush="{DynamicResource IndigoBrush}"
+                                        BorderThickness="{DynamicResource FocusWidthThickness}">
+                                    <Border.CornerRadius>
+                                        <MultiBinding Converter="{x:Static pb:FocusRing.Corners}">
+                                            <Binding Path="#Box.CornerRadius" />
+                                            <DynamicResource ResourceKey="FocusOffset" />
+                                            <DynamicResource ResourceKey="FocusWidth" />
+                                        </MultiBinding>
+                                    </Border.CornerRadius>
+                                </Border>
+                            </Border>
+                        </Panel>
+                        <ContentPresenter x:Name="PART_ContentPresenter"
+                                          Grid.Column="1"
+                                          VerticalAlignment="Center"
+                                          TextWrapping="Wrap"
+                                          RecognizesAccessKey="True"
+                                          Content="{TemplateBinding Content}"
+                                          ContentTemplate="{TemplateBinding ContentTemplate}" />
+                    </Grid>
+                </ControlTemplate>
+            </Setter>
+
+            <Style Selector="^:focus-visible /template/ Border#Ring">
+                <Setter Property="IsVisible" Value="True" />
+            </Style>
+            <Style Selector="^:checked /template/ Border#Box, ^:indeterminate /template/ Border#Box">
+                <Setter Property="Background" Value="{DynamicResource IndigoBrush}" />
+                <Setter Property="BorderBrush" Value="{DynamicResource IndigoBrush}" />
+            </Style>
+            <Style Selector="^:checked /template/ Path#Tick">
+                <Setter Property="IsVisible" Value="True" />
+            </Style>
+            <Style Selector="^:indeterminate /template/ Border#Bar">
+                <Setter Property="IsVisible" Value="True" />
+            </Style>
+            <Style Selector="^:disabled">
+                <Setter Property="Foreground" Value="{DynamicResource InkMutedBrush}" />
+                <Style Selector="^ /template/ Border#Box">
+                    <Setter Property="Background" Value="{DynamicResource SurfaceSunkenBrush}" />
+                    <Setter Property="BorderBrush" Value="{DynamicResource LineBrush}" />
+                </Style>
+                <Style Selector="^ /template/ Path#Tick">
+                    <Setter Property="Fill" Value="{DynamicResource InkMutedBrush}" />
+                </Style>
+                <Style Selector="^ /template/ Border#Bar">
+                    <Setter Property="Background" Value="{DynamicResource InkMutedBrush}" />
+                </Style>
+            </Style>
+        </ControlTheme>
+
+        <ControlTheme x:Key="{x:Type ToggleSwitch}" TargetType="ToggleSwitch">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="Foreground" Value="{DynamicResource InkBrush}" />
+            <Setter Property="FontFamily" Value="{DynamicResource TypeAppBodyFamily}" />
+            <Setter Property="FontSize" Value="{DynamicResource TypeAppBodySize}" />
+            <Setter Property="FontWeight" Value="{DynamicResource TypeAppBodyWeight}" />
+            <Setter Property="HorizontalAlignment" Value="Left" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+            <Setter Property="OnContent" Value="{x:Null}" />
+            <Setter Property="OffContent" Value="{x:Null}" />
+            <!-- The thumb doesn't slide: only colours may change over time. -->
+            <Setter Property="KnobTransitions" Value="{x:Null}" />
+            <Setter Property="FocusAdorner" Value="{x:Null}" />
+            <Setter Property="ClipToBounds" Value="False" />
+            <Setter Property="Template">
+                <ControlTemplate>
+                    <Grid ColumnDefinitions="Auto,*" ColumnSpacing="{DynamicResource Space2}" Background="{TemplateBinding Background}">
+                        <Panel Width="{DynamicResource FieldSwitchWidth}" Height="{DynamicResource IconS}" VerticalAlignment="Center">
+                            <Border x:Name="Box"
+                                    Background="{DynamicResource SurfaceBrush}"
+                                    BorderBrush="{DynamicResource LineStrongBrush}"
+                                    BorderThickness="{DynamicResource HairlineThickness}"
+                                    CornerRadius="{DynamicResource RadiusS}" />
+                            <!-- The control moves the thumb by the width of this canvas. -->
+                            <Canvas x:Name="PART_SwitchKnob"
+                                    Width="{DynamicResource IconS}"
+                                    Margin="{DynamicResource FieldSwitchInset}"
+                                    HorizontalAlignment="Left">
+                                <Panel x:Name="PART_MovingKnobs">
+                                    <Border x:Name="Thumb"
+                                            Width="{DynamicResource FieldSwitchThumb}"
+                                            Height="{DynamicResource FieldSwitchThumb}"
+                                            CornerRadius="{DynamicResource RadiusXs}"
+                                            Background="{DynamicResource InkMutedBrush}" />
+                                </Panel>
+                            </Canvas>
+                            <Border x:Name="Ring" IsVisible="False" IsHitTestVisible="False" Margin="{DynamicResource FocusOffsetOutset}">
+                                <Border Margin="{DynamicResource FocusWidthOutset}"
+                                        BorderBrush="{DynamicResource IndigoBrush}"
+                                        BorderThickness="{DynamicResource FocusWidthThickness}">
+                                    <Border.CornerRadius>
+                                        <MultiBinding Converter="{x:Static pb:FocusRing.Corners}">
+                                            <Binding Path="#Box.CornerRadius" />
+                                            <DynamicResource ResourceKey="FocusOffset" />
+                                            <DynamicResource ResourceKey="FocusWidth" />
+                                        </MultiBinding>
+                                    </Border.CornerRadius>
+                                </Border>
+                            </Border>
+                        </Panel>
+                        <DockPanel Grid.Column="1" HorizontalSpacing="{DynamicResource Space2}">
+                            <ContentPresenter x:Name="PART_OnContentPresenter"
+                                              DockPanel.Dock="Right"
+                                              VerticalAlignment="Center"
+                                              Content="{TemplateBinding OnContent}"
+                                              ContentTemplate="{TemplateBinding OnContentTemplate}">
+                                <ContentPresenter.IsVisible>
+                                    <MultiBinding Converter="{x:Static BoolConverters.And}">
+                                        <Binding Path="IsChecked" RelativeSource="{RelativeSource TemplatedParent}" />
+                                        <Binding Path="OnContent" RelativeSource="{RelativeSource TemplatedParent}" Converter="{x:Static ObjectConverters.IsNotNull}" />
+                                    </MultiBinding>
+                                </ContentPresenter.IsVisible>
+                            </ContentPresenter>
+                            <ContentPresenter x:Name="PART_OffContentPresenter"
+                                              DockPanel.Dock="Right"
+                                              VerticalAlignment="Center"
+                                              Content="{TemplateBinding OffContent}"
+                                              ContentTemplate="{TemplateBinding OffContentTemplate}">
+                                <ContentPresenter.IsVisible>
+                                    <MultiBinding Converter="{x:Static BoolConverters.And}">
+                                        <Binding Path="!IsChecked" RelativeSource="{RelativeSource TemplatedParent}" />
+                                        <Binding Path="OffContent" RelativeSource="{RelativeSource TemplatedParent}" Converter="{x:Static ObjectConverters.IsNotNull}" />
+                                    </MultiBinding>
+                                </ContentPresenter.IsVisible>
+                            </ContentPresenter>
+                            <ContentPresenter x:Name="PART_ContentPresenter"
+                                              VerticalAlignment="Center"
+                                              TextWrapping="Wrap"
+                                              RecognizesAccessKey="True"
+                                              Content="{TemplateBinding Content}"
+                                              ContentTemplate="{TemplateBinding ContentTemplate}" />
+                        </DockPanel>
+                    </Grid>
+                </ControlTemplate>
+            </Setter>
+
+            <Style Selector="^:focus-visible /template/ Border#Ring">
+                <Setter Property="IsVisible" Value="True" />
+            </Style>
+            <Style Selector="^:checked /template/ Border#Box">
+                <Setter Property="Background" Value="{DynamicResource IndigoBrush}" />
+                <Setter Property="BorderBrush" Value="{DynamicResource IndigoBrush}" />
+            </Style>
+            <Style Selector="^:checked /template/ Border#Thumb">
+                <Setter Property="Background" Value="{DynamicResource OnIndigoBrush}" />
+            </Style>
+            <Style Selector="^:disabled">
+                <Setter Property="Foreground" Value="{DynamicResource InkMutedBrush}" />
+                <Style Selector="^ /template/ Border#Box">
+                    <Setter Property="Background" Value="{DynamicResource SurfaceSunkenBrush}" />
+                    <Setter Property="BorderBrush" Value="{DynamicResource LineBrush}" />
+                </Style>
+                <Style Selector="^ /template/ Border#Thumb">
+                    <Setter Property="Background" Value="{DynamicResource InkMutedBrush}" />
+                </Style>
+            </Style>
+        </ControlTheme>
+    </Styles.Resources>
+
+    <!-- Only on its own text, so larger text that an app puts in isn't cut. -->
+    <Style Selector="CheckBox > :is(TextBlock), ToggleSwitch > :is(TextBlock)">
+        <Setter Property="LineHeight">
+            <MultiBinding Converter="{x:Static pb:LineHeights.Scaled}">
+                <Binding Path="FontSize" RelativeSource="{RelativeSource Self}" />
+                <DynamicResource ResourceKey="TypeAppBodySize" />
+                <DynamicResource ResourceKey="TypeAppBodyLineHeight" />
+            </MultiBinding>
+        </Setter>
+    </Style>
+</Styles>

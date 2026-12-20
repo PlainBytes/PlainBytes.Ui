@@ -1,0 +1,18 @@
+<!doctype html>
+<!-- The rows of a tree are beside each other here, and in the row of their folder on Avalonia. -->
+<html><head><meta charset="utf-8"><title>Nested tree</title>
+<style>
+.fx-row { width: 200px; height: 32px; padding: 0 8px 0 calc(8px + var(--depth, 0) * var(--indent, 16px)); font: 400 14px/32px var(--font-sans); }
+.fx-row:hover { background: var(--surface-hover); }
+.fx-row[aria-selected="true"] { background: var(--surface-selected); }
+.pb .fx-row:focus-visible { outline: 2px solid var(--indigo); outline-offset: -2px; }
+</style></head>
+<body class="pb pb-app" style="margin:0;padding:24px">
+<div role="tree" aria-label="Files">
+  <div class="fx-row fx-item" role="treeitem" aria-level="1" aria-expanded="true" aria-selected="true" tabindex="0">src</div>
+  <div class="fx-row fx-item fx-folder" role="treeitem" aria-level="2" aria-expanded="true" tabindex="-1" style="--depth:1">checkout</div>
+  <div class="fx-row fx-item" role="treeitem" aria-level="3" tabindex="-1" style="--depth:2">cart.ts</div>
+  <div class="fx-row fx-item" role="treeitem" aria-level="2" aria-expanded="false" tabindex="-1" style="--depth:1">money</div>
+  <div class="fx-row fx-item" role="treeitem" aria-level="1" tabindex="-1">notes.md</div>
+</div>
+</body></html>

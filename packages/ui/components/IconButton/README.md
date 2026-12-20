@@ -6,7 +6,7 @@ A 32px square button with `radius-m` corners, one 20px icon and no label. Apps m
 - Default `ink-muted`, hover `surface-hover` and `ink`, pressed toggle (`aria-pressed="true"`) `indigo-tint` and `indigo`.
 - Danger (`pb-iconbtn--danger`): `signal-fail` icon. Always opens a confirm dialog.
 - Group related buttons in a `pb-toolbar`; split groups with `pb-toolbar__sep`.
-- Tooltip (`pb-tip`): `ink` fill, `surface` text, `radius-s` corners, `shadow-overlay`, no arrow, 12px.
+- Tooltip: put the button and its `pb-tip` in a `pb-tooltip` wrapper. See `Tooltip`.
 
 Consumer provides: the icon, the label, the shortcut if there is one.
 Don't: ship an icon-only button without a label, use an icon whose meaning needs the tooltip to guess (prefer a labelled button then), mix icon sets.

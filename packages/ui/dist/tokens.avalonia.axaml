@@ -1,4 +1,4 @@
-<!-- @plainbytes/ui v0.3.0 — generated, do not edit. PlainBytes design tokens for Avalonia. Merge into App.axaml; colours follow the theme variant. -->
+<!-- @plainbytes/ui v0.4.0 — generated, do not edit. PlainBytes design tokens for Avalonia. Merge into App.axaml; colours follow the theme variant. -->
 <ResourceDictionary xmlns="https://github.com/avaloniaui"
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
   <ResourceDictionary.ThemeDictionaries>
@@ -149,6 +149,14 @@
         <SolidColorBrush x:Key="Brand150Brush" Color="{DynamicResource Brand150}" />
         <Color x:Key="Brand160">#F5F3FF</Color>
         <SolidColorBrush x:Key="Brand160Brush" Color="{DynamicResource Brand160}" />
+        <Color x:Key="ButtonPrimaryHover">#4641BB</Color>
+        <SolidColorBrush x:Key="ButtonPrimaryHoverBrush" Color="{DynamicResource ButtonPrimaryHover}" />
+        <Color x:Key="AppButtonDangerFillHover">#A6372B</Color>
+        <SolidColorBrush x:Key="AppButtonDangerFillHoverBrush" Color="{DynamicResource AppButtonDangerFillHover}" />
+        <Color x:Key="SliderThumbHover">#4641BB</Color>
+        <SolidColorBrush x:Key="SliderThumbHoverBrush" Color="{DynamicResource SliderThumbHover}" />
+        <Color x:Key="FieldSelection">#C3CAF8</Color>
+        <SolidColorBrush x:Key="FieldSelectionBrush" Color="{DynamicResource FieldSelection}" />
         <BoxShadows x:Key="ShadowOverlay">0 8 24 -4 #1F18181B</BoxShadows>
       </ResourceDictionary>
       <ResourceDictionary x:Key="Dark">
@@ -298,6 +306,14 @@
         <SolidColorBrush x:Key="Brand150Brush" Color="{DynamicResource Brand150}" />
         <Color x:Key="Brand160">#F5F3FF</Color>
         <SolidColorBrush x:Key="Brand160Brush" Color="{DynamicResource Brand160}" />
+        <Color x:Key="ButtonPrimaryHover">#A6A2F7</Color>
+        <SolidColorBrush x:Key="ButtonPrimaryHoverBrush" Color="{DynamicResource ButtonPrimaryHover}" />
+        <Color x:Key="AppButtonDangerFillHover">#F39281</Color>
+        <SolidColorBrush x:Key="AppButtonDangerFillHoverBrush" Color="{DynamicResource AppButtonDangerFillHover}" />
+        <Color x:Key="SliderThumbHover">#A6A2F7</Color>
+        <SolidColorBrush x:Key="SliderThumbHoverBrush" Color="{DynamicResource SliderThumbHover}" />
+        <Color x:Key="FieldSelection">#3B3A55</Color>
+        <SolidColorBrush x:Key="FieldSelectionBrush" Color="{DynamicResource FieldSelection}" />
         <BoxShadows x:Key="ShadowOverlay">0 8 24 -4 #80000000</BoxShadows>
       </ResourceDictionary>
   </ResourceDictionary.ThemeDictionaries>
@@ -323,11 +339,14 @@
   <x:Double x:Key="Slope">0.58</x:Double>
   <x:Double x:Key="Hairline">1</x:Double>
   <x:Double x:Key="FocusWidth">2</x:Double>
+  <x:Double x:Key="FocusOffset">2</x:Double>
   <x:Double x:Key="ControlS">24</x:Double>
   <x:Double x:Key="ControlM">32</x:Double>
   <x:Double x:Key="ControlL">40</x:Double>
   <x:Double x:Key="IconS">16</x:Double>
   <x:Double x:Key="IconM">20</x:Double>
+  <x:Double x:Key="IconStroke">1.5</x:Double>
+  <x:Double x:Key="Chevron">6</x:Double>
   <x:Double x:Key="StatusMark">8</x:Double>
   <x:Double x:Key="SidebarW">240</x:Double>
   <FontFamily x:Key="FontSans">Archivo, Helvetica Neue, Arial</FontFamily>
@@ -407,4 +426,121 @@
   <x:Double x:Key="TypeAppMonoLineHeight">19.5</x:Double>
   <FontWeight x:Key="TypeAppMonoWeight">400</FontWeight>
   <x:Double x:Key="TypeAppMonoLetterSpacing">0</x:Double>
+  <Thickness x:Key="ButtonSidePadding">18,0</Thickness>
+  <x:Double x:Key="ButtonLabelSize">14</x:Double>
+  <x:Double x:Key="ButtonGhostUnderlineOffset">3</x:Double>
+  <x:Double x:Key="AppButtonIconGap">6</x:Double>
+  <x:Double x:Key="TooltipKeySize">11</x:Double>
+  <FontWeight x:Key="TooltipKeyWeight">500</FontWeight>
+  <x:Double x:Key="TooltipKeyGap">6</x:Double>
+  <x:Double x:Key="TooltipKeyOpacity">0.8</x:Double>
+  <Thickness x:Key="TooltipPadding">8,4,8,4</Thickness>
+  <x:Double x:Key="TooltipMaxWidth">320</x:Double>
+  <x:Double x:Key="ScrollBarWidth">8</x:Double>
+  <x:Double x:Key="SliderTrackThickness">4</x:Double>
+  <x:Double x:Key="SliderThumbWidth">12</x:Double>
+  <x:Double x:Key="SliderThumbHeight">20</x:Double>
+  <x:Double x:Key="ProgressBarHeight">8</x:Double>
+  <x:Double x:Key="ProgressBarMinWidth">200</x:Double>
+  <x:Double x:Key="SpinnerLarge">32</x:Double>
+  <x:Double x:Key="StatusBadgeGap">6</x:Double>
+  <Thickness x:Key="StatusBadgeChipPadding">8,3,8,3</Thickness>
+  <Thickness x:Key="StatusBadgeHollowEdge">1.5,1.5,1.5,1.5</Thickness>
+  <x:Double x:Key="TagHeight">20</x:Double>
+  <Thickness x:Key="TagSidePadding">6,0</Thickness>
+  <x:Double x:Key="VersionChipHeight">23</x:Double>
+  <Thickness x:Key="VersionChipSidePadding">10,0</Thickness>
+  <x:Double x:Key="VersionChipLatestGap">10</x:Double>
+  <x:Double x:Key="VersionChipGap">6</x:Double>
+  <x:Double x:Key="VersionChipGlyphWidth">10</x:Double>
+  <x:Double x:Key="VersionChipGlyphHeight">6</x:Double>
+  <Thickness x:Key="EmptyStatePadding">24,48,24,48</Thickness>
+  <x:Double x:Key="EmptyStateGlyphSize">40</x:Double>
+  <x:Double x:Key="EmptyStateTextWidth">360</x:Double>
+  <x:Double x:Key="EmptyStateLineHeight">20</x:Double>
+  <Thickness x:Key="MessageBarPadding">12,8,12,8</Thickness>
+  <x:Double x:Key="MessageBarTextWidth">224</x:Double>
+  <Thickness x:Key="FieldTextPadding">10,5,10,5</Thickness>
+  <x:Double x:Key="FieldAreaHeight">72</x:Double>
+  <Thickness x:Key="FieldSelectPadding">10,5,32,5</Thickness>
+  <x:Double x:Key="FieldListHeight">336</x:Double>
+  <Thickness x:Key="FieldListPadding">4,4,4,4</Thickness>
+  <Thickness x:Key="FieldListGap">0,4,0,4</Thickness>
+  <x:Double x:Key="FieldCheckStroke">2</x:Double>
+  <x:Double x:Key="FieldSwitchWidth">32</x:Double>
+  <x:Double x:Key="FieldSwitchThumb">10</x:Double>
+  <Thickness x:Key="FieldSwitchInset">3,3,3,3</Thickness>
+  <x:Double x:Key="FieldSwitchOn">19</x:Double>
+  <Thickness x:Key="NumberInputChevronMargin">0,0,11,0</Thickness>
+  <Thickness x:Key="TabsPadding">2,0,2,0</Thickness>
+  <x:Double x:Key="TabsUnderline">2</x:Double>
+  <x:Double x:Key="TabsGap">6</x:Double>
+  <Thickness x:Key="TabsCountSide">5,0</Thickness>
+  <x:Double x:Key="TabsCountSpace">2</x:Double>
+  <x:Double x:Key="TabsCountSize">11</x:Double>
+  <FontWeight x:Key="TabsCountWeight">500</FontWeight>
+  <Thickness x:Key="PaneHeaderPadding">12,0,8,0</Thickness>
+  <x:Double x:Key="PaneHeaderFileGap">6</x:Double>
+  <FontWeight x:Key="PaneHeaderNameWeight">500</FontWeight>
+  <Thickness x:Key="SegmentedSwitchPadding">2,2,2,2</Thickness>
+  <x:Double x:Key="SegmentedSwitchGap">2</x:Double>
+  <Thickness x:Key="SegmentedSwitchOptionPadding">10,0,10,0</Thickness>
+  <x:Double x:Key="SplitViewGrabWidth">9</x:Double>
+  <Thickness x:Key="SplitViewGrabMargin">-4,0</Thickness>
+  <Thickness x:Key="SplitViewGrabMarginStacked">0,-4,0,-4</Thickness>
+  <x:Double x:Key="SplitViewLineActive">2</x:Double>
+  <x:Double x:Key="SplitViewGripWidth">5</x:Double>
+  <x:Double x:Key="SplitViewGripLength">24</x:Double>
+  <x:Double x:Key="AppShellRailWidth">56</x:Double>
+  <Thickness x:Key="AppShellPanePadding">8,12,8,12</Thickness>
+  <x:Double x:Key="AppShellItemGap">2</x:Double>
+  <x:Double x:Key="AppShellIconGap">10</x:Double>
+  <FontWeight x:Key="AppShellCountWeight">500</FontWeight>
+  <Thickness x:Key="AppShellContextPadding">8,6,8,6</Thickness>
+  <Thickness x:Key="AppShellContextMargin">0,0,0,15</Thickness>
+  <Thickness x:Key="AppShellContextLineOffset">0,0,0,-7</Thickness>
+  <Thickness x:Key="AppShellContextLine">0,0,0,1</Thickness>
+  <x:Double x:Key="AppShellContextNameLine">18</x:Double>
+  <Thickness x:Key="AppShellNotePadding">8,6,8,6</Thickness>
+  <x:Double x:Key="AppShellHeaderHeight">56</x:Double>
+  <Thickness x:Key="AppShellHeaderPadding">24,12,24,12</Thickness>
+  <Thickness x:Key="AppShellBodyPadding">24,16,24,16</Thickness>
+  <x:Double x:Key="MenuMinWidth">200</x:Double>
+  <Thickness x:Key="MenuInset">4,4,4,4</Thickness>
+  <Thickness x:Key="MenuItemPadding">10,0</Thickness>
+  <x:Double x:Key="MenuItemGap">10</x:Double>
+  <Thickness x:Key="MenuIconGap">0,0,10,0</Thickness>
+  <Thickness x:Key="MenuKeyGap">10,0,0,0</Thickness>
+  <x:Double x:Key="MenuKeySize">11</x:Double>
+  <FontWeight x:Key="MenuKeyWeight">500</FontWeight>
+  <Thickness x:Key="MenuSeparatorGap">0,4,0,4</Thickness>
+  <x:Double x:Key="MenuSubmenuOffset">-5</x:Double>
+  <Thickness x:Key="FlyoutInset">12,12,12,12</Thickness>
+  <x:Double x:Key="DialogWidth">480</x:Double>
+  <x:Double x:Key="DialogTitleLine">22</x:Double>
+  <x:Double x:Key="DialogBodyLine">20</x:Double>
+  <Thickness x:Key="DialogInset">24,24,24,24</Thickness>
+  <Thickness x:Key="DialogTitleGap">0,0,0,16</Thickness>
+  <Thickness x:Key="DialogActionsGap">0,24,0,0</Thickness>
+  <Thickness x:Key="StepperPadding">10,6,12,6</Thickness>
+  <x:Double x:Key="StepperNameLine">18.2</x:Double>
+  <Thickness x:Key="StepperSelectedEdge">2,2,2,2</Thickness>
+  <Thickness x:Key="StepperLoopPadding">6,6,6,6</Thickness>
+  <x:Double x:Key="StepperLabelSize">11</x:Double>
+  <FontWeight x:Key="StepperLabelWeight">500</FontWeight>
+  <x:Double x:Key="StepperLabelLine">15.4</x:Double>
+  <Thickness x:Key="StepperLabelMargin">8,-9,0,0</Thickness>
+  <Thickness x:Key="InstallLinePadding">16,12,16,12</Thickness>
+  <Thickness x:Key="InstallLineCopyPadding">6,4,6,4</Thickness>
+  <Thickness x:Key="InstallLineCopyInset">6,3,6,3</Thickness>
+  <Thickness x:Key="TerminalPadding">16,12,16,12</Thickness>
+  <Thickness x:Key="TerminalListPadding">0,12,0,12</Thickness>
+  <Thickness x:Key="ExpanderBodyPadding">32,8,8,12</Thickness>
+  <Thickness x:Key="ExpanderSidePadding">8,8,8,8</Thickness>
+  <Thickness x:Key="ExpanderChevronInset">5,0</Thickness>
+  <Thickness x:Key="FileTreePadding">0,4,0,4</Thickness>
+  <x:Double x:Key="FileTreeRowHeight">28</x:Double>
+  <x:Double x:Key="FileTreeIndent">16</x:Double>
+  <Thickness x:Key="FileTreeFactsMargin">8,0,0,0</Thickness>
+  <x:Double x:Key="ListGap">10</x:Double>
 </ResourceDictionary>

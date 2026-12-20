@@ -1,5 +1,7 @@
 /* Empty state */
-.pb-empty { display: grid; justify-items: center; gap: var(--space-3); padding: var(--space-12) var(--space-6); text-align: center; }
-.pb-empty__glyph { width: 40px; height: 40px; color: var(--line-strong); }
-.pb-empty__title { margin: 0; font: 600 16px/1.35 var(--font-sans); }
+.pb-empty { display: grid; justify-items: center; gap: var(--space-3); padding: var(--empty-state-padding); text-align: center; }
+.pb-empty__glyph { width: var(--empty-state-glyph-size); height: var(--empty-state-glyph-size); color: var(--line-strong); }
+.pb-empty__title { margin: 0; font: var(--type-app-heading-weight) var(--type-app-heading-size)/var(--type-app-heading-line-height) var(--font-sans); }
 .pb-empty__text { margin: 0; max-width: 44ch; color: var(--ink-muted); }
+/* In px, so the sentence wraps at the same place in the Avalonia theme. */
+.pb-empty__text { max-width: var(--empty-state-text-width); line-height: var(--empty-state-line-height); }

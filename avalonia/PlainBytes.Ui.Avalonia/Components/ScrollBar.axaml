@@ -1,0 +1,116 @@
+<!--
+    The scroll bar: a square thumb on a clear track, with no arrow buttons and no transitions. It looks the same
+    whether or not the pointer is near, so it takes its own row or column instead of lying over the content.
+-->
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <Styles.Resources>
+        <!-- Fluent's size, which other templates, such as the data grid's, give their scroll bars. -->
+        <StaticResource x:Key="ScrollBarSize" ResourceKey="ScrollBarWidth" />
+        <!-- Fluent's corner where both bars meet. -->
+        <SolidColorBrush x:Key="ScrollViewerScrollBarsSeparatorBackground" Color="Transparent" />
+
+        <ControlTheme x:Key="ScrollBarThumbTheme" TargetType="Thumb">
+            <Setter Property="Background" Value="{DynamicResource LineStrongBrush}" />
+            <Setter Property="Template">
+                <ControlTemplate>
+                    <Border Background="{TemplateBinding Background}" />
+                </ControlTemplate>
+            </Setter>
+            <Style Selector="^:pointerover, ^:pressed">
+                <Setter Property="Background" Value="{DynamicResource IndigoBrush}" />
+            </Style>
+        </ControlTheme>
+
+        <!-- The track on either side of the thumb. Transparent, not empty, so a click on it pages. -->
+        <ControlTheme x:Key="ScrollBarPageButtonTheme" TargetType="RepeatButton">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="Template">
+                <ControlTemplate>
+                    <Border Background="{TemplateBinding Background}" />
+                </ControlTemplate>
+            </Setter>
+        </ControlTheme>
+
+        <ControlTheme x:Key="{x:Type ScrollBar}" TargetType="ScrollBar">
+            <Setter Property="Background" Value="Transparent" />
+
+            <Style Selector="^:vertical">
+                <Setter Property="Width" Value="{DynamicResource ScrollBarWidth}" />
+                <Setter Property="ContextFlyout" Value="{DynamicResource VerticalScrollBarContextFlyout}" />
+                <Setter Property="Template">
+                    <ControlTemplate>
+                        <Border Background="{TemplateBinding Background}">
+                            <Track Minimum="{TemplateBinding Minimum}"
+                                   Maximum="{TemplateBinding Maximum}"
+                                   Value="{TemplateBinding Value, Mode=TwoWay}"
+                                   DeferThumbDrag="{TemplateBinding ScrollViewer.IsDeferredScrollingEnabled}"
+                                   ViewportSize="{TemplateBinding ViewportSize}"
+                                   Orientation="{TemplateBinding Orientation}"
+                                   IsDirectionReversed="True">
+                                <Track.DecreaseButton>
+                                    <RepeatButton Name="PART_PageUpButton"
+                                                  Theme="{StaticResource ScrollBarPageButtonTheme}"
+                                                  Focusable="False"
+                                                  AutomationProperties.Name="Page up" />
+                                </Track.DecreaseButton>
+                                <Track.IncreaseButton>
+                                    <RepeatButton Name="PART_PageDownButton"
+                                                  Theme="{StaticResource ScrollBarPageButtonTheme}"
+                                                  Focusable="False"
+                                                  AutomationProperties.Name="Page down" />
+                                </Track.IncreaseButton>
+                                <Thumb Theme="{StaticResource ScrollBarThumbTheme}"
+                                       MinHeight="{DynamicResource Space6}"
+                                       AutomationProperties.Name="Position" />
+                            </Track>
+                        </Border>
+                    </ControlTemplate>
+                </Setter>
+            </Style>
+
+            <Style Selector="^:horizontal">
+                <Setter Property="Height" Value="{DynamicResource ScrollBarWidth}" />
+                <Setter Property="ContextFlyout" Value="{DynamicResource HorizontalScrollBarContextFlyout}" />
+                <Setter Property="Template">
+                    <ControlTemplate>
+                        <Border Background="{TemplateBinding Background}">
+                            <Track Minimum="{TemplateBinding Minimum}"
+                                   Maximum="{TemplateBinding Maximum}"
+                                   Value="{TemplateBinding Value, Mode=TwoWay}"
+                                   DeferThumbDrag="{TemplateBinding ScrollViewer.IsDeferredScrollingEnabled}"
+                                   ViewportSize="{TemplateBinding ViewportSize}"
+                                   Orientation="{TemplateBinding Orientation}">
+                                <Track.DecreaseButton>
+                                    <RepeatButton Name="PART_PageUpButton"
+                                                  Theme="{StaticResource ScrollBarPageButtonTheme}"
+                                                  Focusable="False"
+                                                  AutomationProperties.Name="Page left" />
+                                </Track.DecreaseButton>
+                                <Track.IncreaseButton>
+                                    <RepeatButton Name="PART_PageDownButton"
+                                                  Theme="{StaticResource ScrollBarPageButtonTheme}"
+                                                  Focusable="False"
+                                                  AutomationProperties.Name="Page right" />
+                                </Track.IncreaseButton>
+                                <Thumb Theme="{StaticResource ScrollBarThumbTheme}"
+                                       MinWidth="{DynamicResource Space6}"
+                                       AutomationProperties.Name="Position" />
+                            </Track>
+                        </Border>
+                    </ControlTemplate>
+                </Setter>
+            </Style>
+        </ControlTheme>
+    </Styles.Resources>
+
+    <!-- Every templated control, because ListBox, TextBox and others hand their own value to the viewer inside them. -->
+    <Style Selector=":is(TemplatedControl)">
+        <Setter Property="ScrollViewer.AllowAutoHide" Value="False" />
+    </Style>
+
+    <!-- Fluent's rounded popup, whose corners the square thumb would stick out of. -->
+    <Style Selector="AutoCompleteBox /template/ Border#PART_SuggestionsContainer">
+        <Setter Property="ClipToBounds" Value="True" />
+    </Style>
+</Styles>

@@ -32,6 +32,11 @@ function oklabToHex([L, A, B]: Lab): string {
 
 const mix = (a: Lab, b: Lab, t: number): Lab => [0, 1, 2].map((i) => a[i] + (b[i] - a[i]) * t) as Lab;
 
+/** What CSS `color-mix(in oklab, a <share>, b)` gives for two opaque colours; `share` is 0 to 1. */
+export function mixOklab(a: string, b: string, share: number): string {
+  return oklabToHex(mix(hexToOklab(b), hexToOklab(a), share));
+}
+
 /** Steps 10…160 from the anchors at steps 10, 80, 100 and 160. */
 export function brandRamp(anchors: { 10: string; 80: string; 100: string; 160: string }): Record<number, string> {
   const stops = ([10, 80, 100, 160] as const).map((step) => ({ step, lab: hexToOklab(anchors[step].toLowerCase()) }));
