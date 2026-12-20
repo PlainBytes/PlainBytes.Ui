@@ -5,6 +5,7 @@ using Avalonia.Automation.Peers;
 using Avalonia.Controls;
 using Avalonia.Controls.Documents;
 using Avalonia.Controls.Templates;
+using Avalonia.Controls.Primitives;
 using Avalonia.Headless;
 using Avalonia.Headless.XUnit;
 using Avalonia.Input;
@@ -275,10 +276,260 @@ public class TerminalTests
         Assert.True(line.GetVisualDescendants().OfType<Border>().Single(border => border.Name == "Ring").IsVisible);
         for (var i = 0; i < 5; i++) lines.RemoveAt(0);
         scene.Settle();
-        scene.Press(PhysicalKey.Tab);
-        Assert.Single(Rows(list), row => row.IsFocused);
+        // The focus stays in the log, with its ring.
+        var next = Assert.Single(Rows(list), row => row.IsFocused);
+        Assert.True(next.GetVisualDescendants().OfType<Border>().Single(border => border.Name == "Ring").IsVisible);
         scene.Press(PhysicalKey.Tab);
         Assert.True(after.IsFocused);
+    }
+
+    [AvaloniaFact]
+    public void A_log_that_drops_its_oldest_lines_still_follows_the_end()
+    {
+        var lines = new ObservableCollection<string>();
+        var list = Log(lines);
+        list.Height = 150;
+        using var scene = new Scene(list);
+        var scroller = (ScrollViewer)list.Scroll!;
+        foreach (var line in Numbered(200)) lines.Add(line);
+        scene.Settle();
+        for (var i = 0; i < 60; i++)
+        {
+            Next(lines);
+            if (i % 3 != 0) continue;
+            scene.Settle();
+            Assert.Equal(scroller.ScrollBarMaximum.Y, scroller.Offset.Y, 0.5);
+            Assert.Contains(Rows(list), row => Equals(row.Content, lines[^1]));
+        }
+        scene.Settle();
+
+        // The wheel gets away from the end, also between a new line and the layout.
+        var at = list.TranslatePoint(new Point(50, 50), scene.Window)!.Value;
+        Next(lines);
+        scene.Window.MouseWheel(at, new Vector(0, 2));
+        for (var i = 0; i < 20; i++)
+        {
+            Next(lines);
+            scene.Settle();
+        }
+        Assert.True(scroller.Offset.Y < scroller.ScrollBarMaximum.Y - 1);
+        Assert.DoesNotContain(Rows(list), row => Equals(row.Content, lines[^1]));
+    }
+
+    [AvaloniaFact]
+    public void Other_lines_at_the_end_open_at_their_end()
+    {
+        var list = Log(Numbered(100));
+        list.Height = 150;
+        using var scene = new Scene(list);
+        ((ScrollViewer)list.Scroll!).ScrollToEnd();
+        scene.Settle();
+        list.ItemsSource = Numbered(300);
+        scene.Settle();
+        Assert.Contains(Rows(list), row => Equals(row.Content, "line 299"));
+    }
+
+    [AvaloniaFact]
+    public void A_selected_line_does_not_pull_the_reader_back()
+    {
+        var lines = Numbered(200);
+        var list = Log(lines);
+        list.Height = 150;
+        using var scene = new Scene(list);
+        list.SelectedIndex = 195;
+        var scroller = (ScrollViewer)list.Scroll!;
+        list.ScrollIntoView(50);
+        scene.Settle();
+        var first = First();
+        Assert.InRange(first, 30, 50);
+        for (var i = 0; i < 10; i++)
+        {
+            lines.RemoveAt(0);
+            scene.Settle();
+        }
+        Assert.InRange(First(), first, first + 11);
+
+        // The arrow keys still bring their line into view.
+        list.ScrollIntoView(0);
+        scene.Settle();
+        Rows(list)[0].Focus(NavigationMethod.Tab);
+        for (var i = 0; i < 30; i++) scene.Press(PhysicalKey.ArrowDown);
+        var line = Assert.Single(Rows(list), row => row.IsFocused);
+        Assert.Equal(list.SelectedIndex, list.IndexFromContainer(line));
+        Assert.InRange(line.TranslatePoint(default, list)!.Value.Y, 0, 151 - line.Bounds.Height);
+
+        int First() => int.Parse(((string)Rows(list).First(row => row.TranslatePoint(default, list)!.Value.Y >= 0).Content!)[5..]);
+    }
+
+    [AvaloniaTheory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task Copy_works_while_the_lines_before_the_selected_one_go(bool atEnd)
+    {
+        var lines = Numbered(200);
+        var list = Log(lines);
+        list.Height = 150;
+        using var scene = new Scene(list);
+        if (atEnd)
+        {
+            ((ScrollViewer)list.Scroll!).ScrollToEnd();
+            scene.Settle();
+        }
+        var line = Rows(list)[3];
+        var text = (string)line.Content!;
+        var at = line.TranslatePoint(new Point(20, 5), scene.Window)!.Value;
+        scene.Window.MouseDown(at, MouseButton.Left);
+        scene.Window.MouseUp(at, MouseButton.Left);
+        scene.Settle();
+        Assert.True(line.IsFocused);
+        // Up to the point where the selected line is the oldest.
+        var count = lines.IndexOf(text);
+        for (var i = 0; i < count; i++)
+        {
+            Next(lines);
+            scene.Settle();
+        }
+        Assert.True(list.IsKeyboardFocusWithin);
+        scene.Press(PhysicalKey.C, RawInputModifiers.Control);
+        Assert.Equal(text, await scene.Copied());
+
+        // And in a later line, when the selected one is gone.
+        for (var i = 0; i < 20; i++)
+        {
+            Next(lines);
+            scene.Settle();
+        }
+        Assert.True(list.IsKeyboardFocusWithin);
+        scene.Press(PhysicalKey.ArrowDown);
+        Assert.Equal(1, list.Selection.Count);
+    }
+
+    [AvaloniaFact]
+    public void The_log_takes_no_focus_that_it_did_not_lose_with_a_line()
+    {
+        var lines = Numbered(100);
+        var (list, other) = (Log(lines), new Button());
+        list.Height = 100;
+        using var scene = new Scene(new StackPanel { Children = { list, other } });
+        void Focus() { Rows(list)[0].Focus(); scene.Settle(); Assert.True(list.IsKeyboardFocusWithin); }
+        void Drop() { for (var i = 0; i < 20; i++) lines.RemoveAt(0); }
+
+        // The app moves it in the same turn.
+        Focus();
+        Drop();
+        other.Focus();
+        scene.Settle();
+        Assert.True(other.IsFocused);
+
+        // The app clears it.
+        Focus();
+        scene.Window.FocusManager!.Focus(null);
+        scene.Settle();
+        Assert.False(list.IsKeyboardFocusWithin);
+        Drop();
+        scene.Settle();
+        Assert.False(list.IsKeyboardFocusWithin);
+
+        // The log is hidden, or leaves the window.
+        Focus();
+        Drop();
+        list.IsVisible = false;
+        scene.Settle();
+        list.IsVisible = true;
+        scene.Settle();
+        Assert.False(list.IsKeyboardFocusWithin);
+        Focus();
+        Drop();
+        scene.Window.Content = null;
+        scene.Settle();
+        Assert.False(list.IsKeyboardFocusWithin);
+    }
+
+    [AvaloniaFact]
+    public void A_log_in_another_window_leaves_the_focus_alone()
+    {
+        var lines = Numbered(100);
+        var list = Log(lines);
+        list.Height = 100;
+        using var scene = new Scene(list);
+        Rows(list)[0].Focus();
+        var button = new Button();
+        var second = Show(button, "Light");
+        second.Activate();
+        button.Focus();
+        for (var i = 0; i < 20; i++)
+        {
+            lines.RemoveAt(0);
+            scene.Settle();
+        }
+        Assert.True(button.IsFocused);
+        var pressed = 0;
+        button.Click += (_, _) => pressed++;
+        second.KeyPressQwerty(PhysicalKey.Enter, RawInputModifiers.None);
+        Assert.Equal(1, pressed);
+        second.Close();
+    }
+
+    // Output that is higher than its place, or a command that is wider, in a page that is scrolled.
+    [AvaloniaTheory]
+    [InlineData("terminal")]
+    [InlineData("install-line")]
+    public void A_press_in_the_text_does_not_scroll_the_page(string kind)
+    {
+        var (page, control, text) = Page(kind);
+        using var scene = new Scene(page);
+        text = scene.Window.GetVisualDescendants().OfType<SelectableTextBlock>().Single();
+        page.Offset = new Vector(0, 200);
+        scene.Settle();
+        var inner = text.FindAncestorOfType<ScrollViewer>()!;
+        var (before, scrolled) = (page.Offset, inner.Offset);
+        var at = inner.TranslatePoint(new Point(60, kind == "terminal" ? 60 : 5), scene.Window)!.Value;
+        scene.Window.MouseDown(at, MouseButton.Left);
+        scene.Settle();
+        Assert.True(text.IsFocused);
+        Assert.Equal((before, scrolled), (page.Offset, inner.Offset));
+        scene.Window.MouseMove(at + new Point(1, 0), RawInputModifiers.LeftMouseButton);
+        scene.Window.MouseUp(at + new Point(1, 0), MouseButton.Left);
+        Assert.DoesNotContain('\n', text.SelectedText);
+        Assert.InRange(text.SelectedText.Length, 0, 1);
+        Assert.NotNull(control);
+    }
+
+    [AvaloniaTheory]
+    [InlineData("terminal")]
+    [InlineData("install-line")]
+    public void Tab_brings_the_part_that_shows_into_view(string kind)
+    {
+        var (page, control, _) = Page(kind);
+        var before = new Button { Content = "before" };
+        ((StackPanel)page.Content!).Children.Insert(0, before);
+        using var scene = new Scene(page);
+        before.Focus();
+        scene.Press(PhysicalKey.Tab);
+        Assert.True(page.Offset.Y > 0);
+        var text = scene.Window.GetVisualDescendants().OfType<SelectableTextBlock>().Single();
+        Assert.True(text.IsFocused);
+        var top = control.TranslatePoint(default, page)!.Value.Y;
+        Assert.InRange(top, -0.5, page.Bounds.Height - text.FindAncestorOfType<ScrollViewer>()!.Bounds.Height + 0.5);
+    }
+
+    private static (ScrollViewer Page, Control Control, SelectableTextBlock Text) Page(string kind)
+    {
+        var text = new SelectableTextBlock { Text = string.Join('\n', Enumerable.Range(0, 100).Select(i => $"line {i} of the output")) };
+        Control control = kind == "terminal"
+            ? new ScrollViewer { Classes = { "terminal" }, MaxHeight = 150, Content = text }
+            : new HeaderedContentControl { Classes = { "install-line" }, Width = 300, HorizontalAlignment = Avalonia.Layout.HorizontalAlignment.Left, Content = new string('x', 200) };
+        return (new ScrollViewer { HorizontalScrollBarVisibility = ScrollBarVisibility.Auto, Content = new StackPanel { MinWidth = 600, Children = { new Border { Height = kind == "terminal" ? 220 : 280 }, control, new Border { Height = 1000 } } } }, control, text);
+    }
+
+    private static ObservableCollection<string> Numbered(int count) => new(Enumerable.Range(0, count).Select(i => $"line {i}"));
+
+    // Lines of different widths, as only those have the scroller keep its place when the first one goes.
+    private static void Next(ObservableCollection<string> lines)
+    {
+        var number = int.Parse(lines[^1][5..]) + 1;
+        lines.Add($"line {number}".PadRight(10 + number % 5));
+        lines.RemoveAt(0);
     }
 
     [AvaloniaFact]
@@ -306,9 +557,12 @@ public class TerminalTests
 
         public void Settle()
         {
-            Dispatcher.UIThread.RunJobs();
-            Window.UpdateLayout();
-            Dispatcher.UIThread.RunJobs();
+            // More than once, as the scroller keeps its place by the lines in a layout of its own.
+            for (var i = 0; i < 3; i++)
+            {
+                Dispatcher.UIThread.RunJobs();
+                Window.UpdateLayout();
+            }
         }
 
         public void Press(PhysicalKey key, RawInputModifiers modifiers = RawInputModifiers.None)

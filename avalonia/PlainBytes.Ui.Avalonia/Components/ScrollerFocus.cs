@@ -8,7 +8,8 @@ namespace PlainBytes.Ui;
 /// <summary>
 /// For a ScrollViewer round a SelectableTextBlock, which has the focus and takes the keys for selecting. The arrow keys,
 /// Home and End scroll, and the viewer has <c>:text-focus-visible</c> while the text has the focus from the keyboard, so
-/// its ring goes round the part that shows and not round the whole text.
+/// its ring goes round the part that shows and not round the whole text. A page round it scrolls to that part only, and not
+/// at a click.
 /// </summary>
 internal sealed class ScrollerFocus
 {
@@ -23,11 +24,13 @@ internal sealed class ScrollerFocus
         scroller.LostFocus -= OnLostFocus;
         scroller.KeyDown -= OnKeyDown;
         scroller.DetachedFromVisualTree -= OnDetached;
+        scroller.RemoveHandler(Control.RequestBringIntoViewEvent, OnBringIntoView);
         if (change.NewValue is not true) return;
         scroller.GotFocus += OnGotFocus;
         scroller.LostFocus += OnLostFocus;
         scroller.KeyDown += OnKeyDown;
         scroller.DetachedFromVisualTree += OnDetached;
+        scroller.AddHandler(Control.RequestBringIntoViewEvent, OnBringIntoView);
     });
 
     public static bool GetIsOn(ScrollViewer scroller) => scroller.GetValue(IsOnProperty);
@@ -36,6 +39,15 @@ internal sealed class ScrollerFocus
 
     private static void OnGotFocus(object? sender, RoutedEventArgs e) =>
         Set(sender, e.Source is SelectableTextBlock text && text.Classes.Contains(":focus-visible"));
+
+    private static void OnBringIntoView(object? sender, RequestBringIntoViewEventArgs e)
+    {
+        // A part of the text, such as the caret, still comes into view.
+        if (e.TargetObject is not SelectableTextBlock text || e.TargetRect != new Rect(text.Bounds.Size)) return;
+        var scroller = (ScrollViewer)sender!;
+        if (text.Classes.Contains(":focus-visible")) (e.TargetObject, e.TargetRect) = (scroller, new Rect(scroller.Bounds.Size));
+        else e.Handled = true;
+    }
 
     private static void OnLostFocus(object? sender, RoutedEventArgs e) => Set(sender, false);
 

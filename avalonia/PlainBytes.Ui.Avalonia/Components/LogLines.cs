@@ -2,13 +2,15 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Interactivity;
+using Avalonia.Threading;
+using Avalonia.VisualTree;
 
 namespace PlainBytes.Ui;
 
 /// <summary>
 /// Makes a ListBox a log: the copy keys copy the selected lines from top to bottom, the left and right arrows scroll
 /// sideways, Home and End go to the first and last line, and while the reader is at the end, the list stays there as
-/// lines are added.
+/// lines are added or the oldest ones go. When the line with the focus goes, another one gets it, so the keys still work.
 /// </summary>
 internal sealed class LogLines
 {
@@ -19,30 +21,109 @@ internal sealed class LogLines
     private static readonly AttachedProperty<bool?> IsAtEndProperty =
         AvaloniaProperty.RegisterAttached<LogLines, ListBox, bool?>("IsAtEnd");
 
-    static LogLines() => IsOnProperty.Changed.AddClassHandler<ListBox>((list, change) =>
+    /// <summary>Whether lines came or went at the end, and the layout doesn't show it yet.</summary>
+    private static readonly AttachedProperty<bool> IsMovingProperty =
+        AvaloniaProperty.RegisterAttached<LogLines, ListBox, bool>("IsMoving");
+
+    /// <summary>Whether the line with the focus shows its ring.</summary>
+    private static readonly AttachedProperty<bool> ShowsRingProperty =
+        AvaloniaProperty.RegisterAttached<LogLines, ListBox, bool>("ShowsRing");
+
+    static LogLines()
     {
-        list.RemoveHandler(ScrollViewer.ScrollChangedEvent, OnScrollChanged);
-        list.RemoveHandler(InputElement.KeyDownEvent, OnKeyDown);
-        if (change.NewValue is not true) return;
-        list.AddHandler(ScrollViewer.ScrollChangedEvent, OnScrollChanged);
-        // Before the list, which selects the line again with the left and right arrows.
-        list.AddHandler(InputElement.KeyDownEvent, OnKeyDown, RoutingStrategies.Tunnel);
-    });
+        ItemsControl.ItemCountProperty.Changed.AddClassHandler<ListBox>((list, _) => OnLinesChanged(list));
+        ScrollViewer.OffsetProperty.Changed.AddClassHandler<ScrollViewer>((scroller, _) => OnOffsetChanged(scroller));
+        IsOnProperty.Changed.AddClassHandler<ListBox>((list, change) =>
+        {
+            list.RemoveHandler(ScrollViewer.ScrollChangedEvent, OnScrollChanged);
+            list.RemoveHandler(InputElement.GotFocusEvent, OnGotFocus);
+            list.RemoveHandler(InputElement.LostFocusEvent, OnLostFocus);
+            list.RemoveHandler(InputElement.KeyDownEvent, OnKeyDown);
+            if (change.NewValue is not true) return;
+            list.AddHandler(ScrollViewer.ScrollChangedEvent, OnScrollChanged);
+            list.AddHandler(InputElement.GotFocusEvent, OnGotFocus);
+            list.AddHandler(InputElement.LostFocusEvent, OnLostFocus);
+            // Before the list, which selects the line again with the left and right arrows.
+            list.AddHandler(InputElement.KeyDownEvent, OnKeyDown, RoutingStrategies.Tunnel);
+        });
+    }
 
     public static bool GetIsOn(ListBox list) => list.GetValue(IsOnProperty);
 
     public static void SetIsOn(ListBox list, bool value) => list.SetValue(IsOnProperty, value);
 
+    // When the oldest lines go, the scroller keeps its place by the lines in view. That isn't the reader scrolling up.
+    private static void OnLinesChanged(ListBox list)
+    {
+        if (!GetIsOn(list) || list.GetValue(IsMovingProperty) || list.GetValue(IsAtEndProperty) != true) return;
+        list.SetValue(IsMovingProperty, true);
+        list.LayoutUpdated += OnLayoutUpdated;
+    }
+
+    private static void OnLayoutUpdated(object? sender, EventArgs e)
+    {
+        var list = (ListBox)sender!;
+        list.LayoutUpdated -= OnLayoutUpdated;
+        list.SetValue(IsMovingProperty, false);
+        if (list.GetValue(IsAtEndProperty) == true && list.Scroll is ScrollViewer scroller) ToEnd(scroller);
+    }
+
+    // Until the layout has the new lines, only the reader scrolls.
+    private static void OnOffsetChanged(ScrollViewer scroller)
+    {
+        if (scroller.TemplatedParent is ListBox list && list.GetValue(IsMovingProperty) && list.ItemsPanelRoot is { IsMeasureValid: false } && !IsAtEnd(scroller))
+            list.SetValue(IsAtEndProperty, false);
+    }
+
+    private static bool IsAtEnd(ScrollViewer scroller) => scroller.Offset.Y >= scroller.ScrollBarMaximum.Y - 1;
+
+    private static void ToEnd(ScrollViewer scroller) => scroller.SetCurrentValue(ScrollViewer.OffsetProperty, scroller.Offset.WithY(double.PositiveInfinity));
+
     private static void OnScrollChanged(object? sender, ScrollChangedEventArgs e)
     {
         var list = (ListBox)sender!;
         // Not a scroller in a line.
-        if (e.Source is not ScrollViewer scroller || scroller != list.Scroll) return;
+        if (e.Source is not ScrollViewer scroller || scroller != list.Scroll || list.GetValue(IsMovingProperty)) return;
         var isResized = e.ExtentDelta.Y != 0 || e.ViewportDelta.Y != 0;
         // A reader who scrolls up stops it, also when a line comes at the same moment.
-        if (isResized && e.OffsetDelta.Y >= 0 && list.GetValue(IsAtEndProperty) == true) scroller.SetCurrentValue(ScrollViewer.OffsetProperty, scroller.Offset.WithY(double.PositiveInfinity));
-        else list.SetValue(IsAtEndProperty, scroller.Offset.Y >= scroller.ScrollBarMaximum.Y - 1);
+        if (isResized && e.OffsetDelta.Y >= 0 && list.GetValue(IsAtEndProperty) == true) ToEnd(scroller);
+        else list.SetValue(IsAtEndProperty, IsAtEnd(scroller));
     }
+
+    private static void OnGotFocus(object? sender, FocusChangedEventArgs e) =>
+        ((ListBox)sender!).SetValue(ShowsRingProperty, e.Source is Control control && control.Classes.Contains(":focus-visible"));
+
+    // The panel takes the line with the focus away when that line goes, and nothing has the focus then.
+    private static void OnLostFocus(object? sender, FocusChangedEventArgs e)
+    {
+        var list = (ListBox)sender!;
+        if (e.NewFocusedElement is not null || e.Source is not Visual source || !IsShown(list)) return;
+        // Still in the list, so the app or the system took the focus.
+        if (source.FindAncestorOfType<ListBoxItem>(true) is { IsVisible: true } line && line.IsAttachedToVisualTree()) return;
+        Dispatcher.UIThread.Post(() => FocusAgain(list), DispatcherPriority.Loaded);
+    }
+
+    private static bool IsShown(ListBox list) => list.IsAttachedToVisualTree() && list.IsEffectivelyVisible && list.IsEffectivelyEnabled;
+
+    private static void FocusAgain(ListBox list)
+    {
+        if (!GetIsOn(list) || !IsShown(list) || list.Scroll is not ScrollViewer scroller) return;
+        if (TopLevel.GetTopLevel(list) is not { } top || top is WindowBase { IsActive: false } || top.FocusManager?.GetFocusedElement() is not null) return;
+        // The selected line, or the first that shows in full.
+        var lines = list.GetRealizedContainers().Where(line => line.IsVisible).OrderBy(line => line.Bounds.Y).ToList();
+        var selected = list.SelectedIndex < 0 ? null : list.ContainerFromIndex(list.SelectedIndex);
+        if ((selected ?? lines.FirstOrDefault(line => line.Bounds.Y >= scroller.Offset.Y) ?? lines.FirstOrDefault()) is not { } next)
+        {
+            list.Focus();
+            return;
+        }
+        // The reader stays where they are.
+        next.AddHandler(Control.RequestBringIntoViewEvent, StayInPlace);
+        next.Focus(list.GetValue(ShowsRingProperty) ? NavigationMethod.Tab : NavigationMethod.Unspecified);
+        next.RemoveHandler(Control.RequestBringIntoViewEvent, StayInPlace);
+    }
+
+    private static void StayInPlace(object? sender, RequestBringIntoViewEventArgs e) => e.Handled = true;
 
     private static async void OnKeyDown(object? sender, KeyEventArgs e)
     {

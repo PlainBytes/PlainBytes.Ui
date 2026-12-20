@@ -54,6 +54,8 @@
             <Setter Property="ItemContainerTheme" Value="{StaticResource TerminalLineTheme}" />
             <Setter Property="ScrollViewer.HorizontalScrollBarVisibility" Value="Auto" />
             <Setter Property="ScrollViewer.VerticalScrollBarVisibility" Value="Auto" />
+            <!-- Or the log goes to the selected line each time a line before it goes. -->
+            <Setter Property="AutoScrollToSelectedItem" Value="False" />
             <Setter Property="ui:LogLines.IsOn" Value="True" />
             <Setter Property="Template">
                 <ControlTemplate>

@@ -29,7 +29,7 @@ Light and dark follow the app's theme variant, which follows the system unless y
 - The design tokens, as resources.
 - Archivo in weights 400, 500, 600 and 700, and JetBrains Mono in 400 and 500, as `FontSans` and `FontMono`. Both fonts are in the package.
 - The Fluent accent, corner radii and focus ring.
-- The look of buttons, icon buttons, fields, text inputs, selects, checkboxes, switches, radio buttons, number inputs, sliders, tabs, tooltips, menus, flyouts, dialogs, progress bars, scroll bars and trees, the parts of an app's layout, and classes for spinners, statuses, tags, versions, message bars, empty states, the steps of a run, install lines and terminal output, all below. Other controls keep their Fluent look, with the accent, radii and font above.
+- The look of buttons, icon buttons, fields, text inputs, selects, checkboxes, switches, radio buttons, number inputs, sliders, tabs, tooltips, menus, flyouts, dialogs, progress bars, scroll bars, expanders and trees, the parts of an app's layout, and classes for spinners, statuses, tags, versions, message bars, empty states, the steps of a run, install lines and terminal output, all below. Other controls keep their Fluent look, with the accent, radii and font above.
 
 ## Buttons
 
@@ -691,7 +691,8 @@ For a log of more than a few hundred lines, use a `ListBox`. It builds only the 
 ```
 
 - It selects whole lines. With `SelectionMode="Multiple"`, which a theme can't set, Ctrl and Shift select more than one. The copy keys copy them from top to bottom, as the `ToString()` of each item, so override that when your items aren't strings.
-- While the reader is at the end, new lines keep it there. It starts at the top: call `ScrollIntoView` for the last line to start at the end.
+- While the reader is at the end, new lines keep it there, also when the oldest ones go or another `ItemsSource` comes. A new log starts at the top: call `ScrollIntoView` for the last line to start at the end.
+- Setting `SelectedIndex` doesn't scroll to the line. Call `ScrollIntoView` too.
 
 ## Expanders
 
