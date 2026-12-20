@@ -8,7 +8,7 @@ The one header for every pane and detail view: 40px, a hairline under it, the sa
 
 The full absolute path lives in the "Copy path" action and the tooltip, not in the header. Live states (following a log) sit before the icons as a `StatusBadge`. On phones the header starts with a "← Files" ghost button and keeps the switch; icon actions move into a More menu.
 
-**Segmented switch** (`pb-seg`): a `surface-sunken` track with a 1px `line-strong` edge and `radius-m` corners, 24px options in 12px/600 with `radius-s` corners; the selected option is `surface-raised` with a `line-strong` edge and `ink` text. Two or three options, never more.
+**Segmented switch** (`pb-seg`): a `surface-sunken` track with a 1px `line-strong` edge and `radius-m` corners, 24px options in 12px/600 with `radius-s` corners; the selected option is `surface-raised` with a `line-strong` edge and `ink` text. Two or three options, never more. The switch is one Tab stop, at the selected option, and the left and right arrow keys select the option beside it.
 
-Consumer provides: the path or title, facts, views and actions.
+Consumer provides: the path or title, facts, views and actions. For the switch: `role="tablist"`, `role="tab"` with `aria-selected`, `tabindex="-1"` on every option but the selected one, and the arrow keys.
 Don't: show an absolute path, put Refresh or a view toggle above or below the header, use underline tabs for view switching inside a pane.

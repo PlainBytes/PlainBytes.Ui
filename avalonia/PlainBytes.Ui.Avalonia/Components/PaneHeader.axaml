@@ -1,0 +1,179 @@
+<!--
+    PaneHeader and the segmented switch. The class pane-header makes a HeaderedContentControl the 40px header of a pane:
+    what it shows as the Header, and the actions as the content, in a StackPanel. The Header is a title, or a DockPanel
+    with a title or a DockPanel with the class path, then a TextBlock with the class facts. In a path, the icon comes
+    first, then the name docked to the right, then the folder, which is cut from the left when there is no room.
+    The class segmented makes a TabStrip the switch between two or three views.
+-->
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:pb="using:PlainBytes.Ui">
+    <Styles.Resources>
+        <ControlTheme x:Key="PaneHeaderTheme" TargetType="HeaderedContentControl">
+            <Setter Property="Background" Value="{DynamicResource SurfaceBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource LineBrush}" />
+            <Setter Property="MinHeight" Value="{DynamicResource ControlL}" />
+            <Setter Property="Padding" Value="{DynamicResource PaneHeaderPadding}" />
+            <Setter Property="FontFamily" Value="{DynamicResource TypeAppLabelFamily}" />
+            <Setter Property="FontSize" Value="{DynamicResource TypeAppLabelSize}" />
+            <Setter Property="FontWeight" Value="{DynamicResource TypeAppLabelWeight}" />
+            <!-- For the focus ring of an action, which is almost as high as the header. -->
+            <Setter Property="ClipToBounds" Value="False" />
+            <Setter Property="Template">
+                <ControlTemplate>
+                    <DockPanel Background="{TemplateBinding Background}">
+                        <Border DockPanel.Dock="Bottom"
+                                Height="{DynamicResource Hairline}"
+                                Background="{TemplateBinding BorderBrush}" />
+                        <!-- An empty line, because a row of 39px would be rounded half a pixel down, and this rounds it up. -->
+                        <Border DockPanel.Dock="Bottom" Height="{DynamicResource Hairline}" />
+                        <!-- The header comes first, so Tab goes through it before the actions. They take their room first. -->
+                        <Grid Margin="{TemplateBinding Padding}" ColumnDefinitions="*,Auto" ColumnSpacing="{DynamicResource Space3}">
+                            <ContentPresenter x:Name="PART_HeaderPresenter"
+                                              VerticalAlignment="Center"
+                                              Content="{TemplateBinding Header}"
+                                              ContentTemplate="{TemplateBinding HeaderTemplate}" />
+                            <ContentPresenter x:Name="PART_ContentPresenter"
+                                              Grid.Column="1"
+                                              VerticalAlignment="Center"
+                                              Content="{TemplateBinding Content}"
+                                              ContentTemplate="{TemplateBinding ContentTemplate}" />
+                        </Grid>
+                    </DockPanel>
+                </ControlTemplate>
+            </Setter>
+        </ControlTheme>
+
+        <ControlTheme x:Key="SegmentedOptionTheme" TargetType="TabStripItem">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="Foreground" Value="{DynamicResource InkMutedBrush}" />
+            <Setter Property="BorderBrush" Value="Transparent" />
+            <Setter Property="BorderThickness" Value="{DynamicResource HairlineThickness}" />
+            <Setter Property="CornerRadius" Value="{DynamicResource RadiusS}" />
+            <Setter Property="Height" Value="{DynamicResource ControlS}" />
+            <Setter Property="Padding" Value="{DynamicResource SegmentedSwitchOptionPadding}" />
+            <Setter Property="FontFamily" Value="{DynamicResource TypeAppLabelFamily}" />
+            <Setter Property="FontSize" Value="{DynamicResource TypeAppCaptionSize}" />
+            <Setter Property="FontWeight" Value="{DynamicResource TypeAppLabelWeight}" />
+            <Setter Property="Cursor" Value="Hand" />
+            <!-- For the focus ring. -->
+            <Setter Property="ClipToBounds" Value="False" />
+            <Setter Property="Template">
+                <ControlTemplate>
+                    <Panel>
+                        <ContentPresenter x:Name="PART_ContentPresenter"
+                                          Background="{TemplateBinding Background}"
+                                          CornerRadius="{TemplateBinding CornerRadius}"
+                                          Padding="{TemplateBinding Padding}"
+                                          Content="{TemplateBinding Content}"
+                                          ContentTemplate="{TemplateBinding ContentTemplate}"
+                                          VerticalContentAlignment="Center" />
+                        <!-- Drawn over the fill, like the CSS inset edge, so it adds no width. -->
+                        <Border BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="{TemplateBinding CornerRadius}"
+                                IsHitTestVisible="False" />
+                    </Panel>
+                </ControlTemplate>
+            </Setter>
+
+            <Style Selector="^:pointerover">
+                <Setter Property="Foreground" Value="{DynamicResource InkBrush}" />
+            </Style>
+            <Style Selector="^:selected">
+                <Setter Property="Background" Value="{DynamicResource SurfaceRaisedBrush}" />
+                <Setter Property="Foreground" Value="{DynamicResource InkBrush}" />
+                <Setter Property="BorderBrush" Value="{DynamicResource LineStrongBrush}" />
+            </Style>
+            <Style Selector="^:disabled">
+                <Setter Property="Foreground" Value="{DynamicResource LineStrongBrush}" />
+            </Style>
+        </ControlTheme>
+
+        <ControlTheme x:Key="SegmentedTheme" TargetType="TabStrip">
+            <Setter Property="Background" Value="{DynamicResource SurfaceSunkenBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource LineStrongBrush}" />
+            <Setter Property="BorderThickness" Value="{DynamicResource HairlineThickness}" />
+            <Setter Property="CornerRadius" Value="{DynamicResource RadiusM}" />
+            <Setter Property="Padding" Value="{DynamicResource SegmentedSwitchPadding}" />
+            <Setter Property="HorizontalAlignment" Value="Left" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+            <Setter Property="ClipToBounds" Value="False" />
+            <!-- The options are as wide as their labels. Rounded, each could be a pixel wider than on the web. -->
+            <Setter Property="UseLayoutRounding" Value="False" />
+            <!-- One stop, at the selected option. -->
+            <Setter Property="KeyboardNavigation.TabNavigation" Value="Once" />
+            <Setter Property="pb:SelectedTabStop.IsEnabled" Value="True" />
+            <Setter Property="ItemContainerTheme" Value="{StaticResource SegmentedOptionTheme}" />
+            <Setter Property="ItemsPanel">
+                <ItemsPanelTemplate>
+                    <StackPanel Orientation="Horizontal" Spacing="{DynamicResource SegmentedSwitchGap}" />
+                </ItemsPanelTemplate>
+            </Setter>
+            <Setter Property="Template">
+                <ControlTemplate>
+                    <Panel>
+                        <!-- An inset edge in the CSS, so the options are placed from outside it. -->
+                        <Border Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="{TemplateBinding CornerRadius}" />
+                        <ItemsPresenter x:Name="PART_ItemsPresenter"
+                                        Margin="{TemplateBinding Padding}"
+                                        ItemsPanel="{TemplateBinding ItemsPanel}" />
+                    </Panel>
+                </ControlTemplate>
+            </Setter>
+        </ControlTheme>
+    </Styles.Resources>
+
+    <Style Selector="TabStrip.segmented">
+        <Setter Property="Theme" Value="{StaticResource SegmentedTheme}" />
+    </Style>
+    <Style Selector="HeaderedContentControl.pane-header">
+        <Setter Property="Theme" Value="{StaticResource PaneHeaderTheme}" />
+    </Style>
+
+    <!-- A control theme can't reach the content, so these are set from here. -->
+
+    <Style Selector="HeaderedContentControl.pane-header > TextBlock, HeaderedContentControl.pane-header > DockPanel > TextBlock">
+        <Setter Property="VerticalAlignment" Value="Center" />
+        <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+    </Style>
+    <Style Selector="HeaderedContentControl.pane-header > DockPanel">
+        <Setter Property="HorizontalSpacing" Value="{DynamicResource Space3}" />
+    </Style>
+    <Style Selector="HeaderedContentControl.pane-header > StackPanel">
+        <Setter Property="Orientation" Value="Horizontal" />
+        <Setter Property="Spacing" Value="{DynamicResource Space1}" />
+    </Style>
+
+    <Style Selector="HeaderedContentControl.pane-header DockPanel.path">
+        <Setter Property="HorizontalAlignment" Value="Left" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+        <Setter Property="HorizontalSpacing" Value="{DynamicResource PaneHeaderFileGap}" />
+    </Style>
+    <Style Selector="HeaderedContentControl.pane-header DockPanel.path > PathIcon">
+        <Setter Property="Width" Value="{DynamicResource IconS}" />
+        <Setter Property="Height" Value="{DynamicResource IconS}" />
+        <Setter Property="Foreground" Value="{DynamicResource InkMutedBrush}" />
+    </Style>
+    <Style Selector="HeaderedContentControl.pane-header DockPanel.path > TextBlock">
+        <Setter Property="VerticalAlignment" Value="Center" />
+        <Setter Property="FontFamily" Value="{DynamicResource TypeAppMonoFamily}" />
+        <Setter Property="FontSize" Value="{DynamicResource TypeAppMonoSize}" />
+        <Setter Property="FontWeight" Value="{DynamicResource TypeAppMonoWeight}" />
+        <Setter Property="Foreground" Value="{DynamicResource InkMutedBrush}" />
+        <Setter Property="TextTrimming" Value="LeadingCharacterEllipsis" />
+    </Style>
+    <Style Selector="HeaderedContentControl.pane-header DockPanel.path > TextBlock.name">
+        <Setter Property="FontWeight" Value="{DynamicResource PaneHeaderNameWeight}" />
+        <Setter Property="Foreground" Value="{DynamicResource InkBrush}" />
+    </Style>
+    <Style Selector="HeaderedContentControl.pane-header TextBlock.facts">
+        <Setter Property="FontFamily" Value="{DynamicResource TypeAppMonoFamily}" />
+        <Setter Property="FontSize" Value="{DynamicResource TypeAppCaptionSize}" />
+        <Setter Property="FontWeight" Value="{DynamicResource TypeAppMonoWeight}" />
+        <Setter Property="Foreground" Value="{DynamicResource InkMutedBrush}" />
+    </Style>
+</Styles>

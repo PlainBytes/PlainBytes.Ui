@@ -1,0 +1,22 @@
+<StackPanel xmlns="https://github.com/avaloniaui"
+            xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+            Orientation="Horizontal"
+            Spacing="{DynamicResource Space12}">
+    <StackPanel Classes="radios" VerticalAlignment="Top">
+        <Label>After the run</Label>
+        <RadioButton x:Name="KeepWorktree" IsChecked="True">Keep the worktree</RadioButton>
+        <RadioButton x:Name="MergeIntoMain">Merge into main</RadioButton>
+        <RadioButton x:Name="OpenPullRequest" IsEnabled="False">Open a pull request</RadioButton>
+    </StackPanel>
+    <StackPanel Classes="radios" VerticalAlignment="Top">
+        <Label>Reviewer</Label>
+        <RadioButton x:Name="SameModel">Same model</RadioButton>
+        <RadioButton x:Name="SecondModel">Second model</RadioButton>
+        <TextBlock Classes="error">Pick a reviewer</TextBlock>
+    </StackPanel>
+    <StackPanel Classes="radios" VerticalAlignment="Top" IsEnabled="False">
+        <Label>Run in</Label>
+        <RadioButton x:Name="NewWorktree" IsChecked="True">New worktree</RadioButton>
+        <RadioButton x:Name="WorkingFolder">Working folder</RadioButton>
+    </StackPanel>
+</StackPanel>

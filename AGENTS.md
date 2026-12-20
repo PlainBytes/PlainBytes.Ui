@@ -51,7 +51,7 @@ To add a component to Avalonia:
 
 The check pairs the items by order. It compares sizes, spacing, colours, borders, corners, shadows, text, icon bounds, what is hidden behind an opaque box, and the accessible names that the web sets, in light and dark. Every item is also compared at hover, and what Tab stops at in pressed and keyboard focus too.
 
-- It allows less than 1px in sizes, spacing and text baselines, and 2 of 255 in a colour channel. Font sizes, corners, border widths and shadows must be equal. Weight 650 on the web may be 700 on Avalonia.
+- It allows less than 1px in sizes, spacing and text baselines, and 2 of 255 in a colour channel. Font sizes, corners, border widths and shadows must be equal. Weight 650 on the web may be 650 or 700 on Avalonia.
 - When the sides differ for a real reason, add the difference to the entry's `accepted` list with both values and an approved reason. Never loosen a tolerance. The check fails when an accepted difference no longer occurs.
 - `npm test` fails for a component without an entry, and for a variant or state that the CSS or a theme has and nothing shows. One that can't be shown goes in `notShown` under the name in the message, with an approved reason.
 - A control that draws itself, or a gradient, can't be measured on Avalonia. Set `gallery:Parity.IsDrawing="True"` on it in the sample, and it is compared by its bounds and colour: its `Foreground` has to be one of the colours on the web.
@@ -60,9 +60,10 @@ How to match parts that only the CSS draws:
 
 - **Chevron or tick made of borders:** a turned `Border` with the same edges, or a `Path`. Both are compared by the bounds of what they paint, so don't use a `PathIcon`, which counts as its whole box.
 - **SVG:** a `PathIcon` for one colour. Our web icons are strokes, and a `PathIcon` only fills its data, so a copied stroke draws nothing or a filled shape: turn it into an outline, or use a `Path` control with a `Stroke`. Put `M0 0M24 24` in front of the data. That is the frame of the 24px grid; without it the icon is stretched. The check fails for each of these. Use a `Panel` or `Viewbox` of `Path` controls for several. They are compared by the bounds of the whole icon, the part of it that is drawn, and its colours.
+- **Form controls:** put the label, the control and its hint or error in a `StackPanel` with the class `field`, and radio buttons in one with the class `radios`. A radio group counts as one Tab stop on both sides.
 - **Slider:** the whole track is one box and the filled part is a second box over it, which ends at the middle of the thumb. The check presses the thumb, so nothing moves.
 - **Progress bar:** the track and the filled part are two boxes.
-- **Spinner:** the web shows its still look for reduced motion. Mark the Avalonia control as a drawing, so its moment doesn't matter.
+- **Spinner:** the check asks for reduced motion on both sides, so both stand still. Mark the Avalonia control as a drawing, because the check can't see what it paints. For one inside a template, use a style with `/template/` in the sample.
 - **Focus ring round one part only**, such as the box of a checkbox: set `FocusAdorner` to `{x:Null}` on the control, and put a `Border` for the ring in the template, shown at `:focus-visible`. Its margin and corners have to match the outline on the web: the offset and the width outside the part, and the part's radius plus both. A control with the ring round all of it needs nothing, but must not clip.
 - **List or tree:** Tab stops at one row, the selected one, or else the first. In the sample, set `IsSelected` on the row that has `tabindex="0"` in the preview. Avalonia's `ListBox` and `TreeView` do the rest, so a row needs no setting of its own. Only that row is compared pressed and at focus; every row that is an item is compared at hover.
 - **Menu:** use `MenuItem` controls in a `Menu` or a `MenuFlyoutPresenter`, for elements with `role="menuitem"`. The arrow keys move in a menu on Avalonia, so its rows don't count as keyboard stops on either side. Each row is compared at hover, pressed and focus all the same, and the focus look has to be set at `:focus-visible`.

@@ -1,7 +1,16 @@
 {
   "AppButton": { "status": "matched", "theme": "Button", "items": ".pb-btn" },
   "AppExample": { "status": "skipped", "reason": "An example screen, not a component." },
-  "AppShell": { "status": "pending", "issue": 30, "reason": "Not on Avalonia yet." },
+  "AppShell": {
+    "status": "matched",
+    "items": ".pb-side__item, .pb-pagehead",
+    "notShown": [
+      {
+        "web": "is-open",
+        "reason": "The drawer is only there below 600px, and the preview is 900px wide. Tests of the Avalonia theme cover it."
+      }
+    ]
+  },
   "Button": { "status": "matched", "items": ".pb-btn" },
   "CodeView": { "status": "skipped", "reason": "Needs a code editor package, which the Avalonia package doesn't depend on." },
   "Cover": { "status": "skipped", "reason": "An example screen, not a component." },
@@ -10,24 +19,34 @@
   "DiffView": { "status": "skipped", "reason": "Needs a code editor package, which the Avalonia package doesn't depend on." },
   "EmptyState": { "status": "matched", "items": ".pb-empty" },
   "Expander": { "status": "pending", "issue": 31, "reason": "Not on Avalonia yet." },
-  "Field": { "status": "pending", "issue": 27, "reason": "Not on Avalonia yet." },
+  "Field": {
+    "status": "matched",
+    "theme": ["Field", "Select", "Check"],
+    "items": ".pb-field, .pb-check",
+    "notShown": [
+      { "avalonia": "clearButton", "reason": "Fluent's own class, which the web field doesn't have." },
+      { "avalonia": "revealPasswordButton", "reason": "Fluent's own class, which the web field doesn't have." }
+    ]
+  },
   "FileTree": { "status": "pending", "issue": 31, "reason": "Not on Avalonia yet." },
   "IconButton": {
     "status": "matched",
-    "items": ".pb-iconbtn, .pb-tip",
-    "notShown": [
-      {
-        "web": "pb-iconbtn--s",
-        "avalonia": "s",
-        "reason": "The small icon button appears in other components, such as the file tree, which are not matched yet."
-      }
-    ]
+    "items": ".pb-iconbtn, .pb-tip"
   },
   "InstallLine": { "status": "pending", "issue": 31, "reason": "Not on Avalonia yet." },
   "Menu": { "status": "pending", "issue": 29, "reason": "Not on Avalonia yet." },
   "MessageBar": { "status": "matched", "items": ".pb-msg" },
-  "NumberInput": { "status": "pending", "issue": 27, "reason": "Not on Avalonia yet." },
-  "PaneHeader": { "status": "pending", "issue": 30, "reason": "Not on Avalonia yet." },
+  "NumberInput": { "status": "matched", "items": ".pb-field" },
+  "PaneHeader": {
+    "status": "matched",
+    "items": ".pb-panehead, .pb-seg__opt",
+    "notShown": [
+      {
+        "web": "pb-pane--side",
+        "reason": "The header in a side pane is shown by the preview of the split view."
+      }
+    ]
+  },
   "ProgressBar": {
     "status": "matched",
     "items": ".pb-progress",
@@ -39,17 +58,20 @@
     ]
   },
   "ProjectCard": { "status": "web only", "reason": "Part of the PlainBytes site, which is a web page." },
-  "Radio": { "status": "pending", "issue": 27, "reason": "Not on Avalonia yet." },
+  "Radio": { "status": "matched", "items": ".pb-radio" },
   "ReleaseEntry": { "status": "web only", "reason": "Part of the PlainBytes site, which is a web page." },
   "ScrollBar": { "status": "avalonia only", "reason": "The web uses the browser's own scroll bars." },
   "Search": { "status": "web only", "reason": "Part of the PlainBytes site, which is a web page." },
   "SiteHeader": { "status": "web only", "reason": "Part of the PlainBytes site, which is a web page." },
-  "Slider": { "status": "pending", "issue": 27, "reason": "Not on Avalonia yet." },
+  "Slider": { "status": "matched", "items": ".pb-field" },
   "Spinner": { "status": "matched", "items": ".pb-spin:not(.pb-status--chip .pb-spin), .pb-status--chip" },
-  "SplitView": { "status": "pending", "issue": 30, "reason": "Not on Avalonia yet." },
+  "SplitView": {
+    "status": "matched",
+    "items": ".pb-pane, .pb-split__handle"
+  },
   "StatusBadge": { "status": "matched", "items": ".pb-status" },
   "Stepper": { "status": "pending", "issue": 31, "reason": "Not on Avalonia yet." },
-  "Tabs": { "status": "pending", "issue": 30, "reason": "Not on Avalonia yet." },
+  "Tabs": { "status": "matched", "items": ".pb-tab" },
   "Tag": { "status": "matched", "items": ".pb-tag, .pb-swatch" },
   "Terminal": { "status": "pending", "issue": 31, "reason": "Not on Avalonia yet." },
   "Tooltip": { "status": "pending", "issue": 29, "reason": "Not on Avalonia yet." },

@@ -1,0 +1,397 @@
+<!--
+    The file tree, its preview and the code in it are stand-ins. The FileTree replaces the tree when it is on Avalonia.
+    A code view needs a code editor package, so that one stays.
+-->
+<StackPanel xmlns="https://github.com/avaloniaui"
+            xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+            Spacing="{DynamicResource Space3}">
+    <StackPanel.Styles>
+        <Style Selector="Border.separator">
+            <Setter Property="Width" Value="{DynamicResource Hairline}" />
+            <Setter Property="Margin" Value="4" />
+            <Setter Property="Background" Value="{DynamicResource LineBrush}" />
+        </Style>
+        <!-- A row of the file tree. -->
+        <Style Selector="Border.row">
+            <Setter Property="Height" Value="28" />
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="Cursor" Value="Hand" />
+        </Style>
+        <Style Selector="Border.row:pointerover">
+            <Setter Property="Background" Value="{DynamicResource SurfaceHoverBrush}" />
+        </Style>
+        <Style Selector="Border.row.selected">
+            <Setter Property="Background" Value="{DynamicResource SurfaceSelectedBrush}" />
+            <Setter Property="Focusable" Value="True" />
+        </Style>
+        <Style Selector="Border.row > DockPanel">
+            <Setter Property="HorizontalSpacing" Value="4" />
+        </Style>
+        <Style Selector="Border.row PathIcon">
+            <Setter Property="Width" Value="{DynamicResource IconS}" />
+            <Setter Property="Height" Value="{DynamicResource IconS}" />
+            <Setter Property="Foreground" Value="{DynamicResource InkMutedBrush}" />
+        </Style>
+        <Style Selector="Border.row.selected PathIcon">
+            <Setter Property="Foreground" Value="{DynamicResource IndigoBrush}" />
+        </Style>
+        <Style Selector="Border.row Panel.twisty">
+            <Setter Property="Width" Value="{DynamicResource IconS}" />
+        </Style>
+        <Style Selector="Border.row DockPanel.name">
+            <Setter Property="HorizontalAlignment" Value="Left" />
+        </Style>
+        <Style Selector="Border.row TextBlock">
+            <Setter Property="VerticalAlignment" Value="Center" />
+            <Setter Property="FontFamily" Value="{DynamicResource FontSans}" />
+            <Setter Property="FontSize" Value="{DynamicResource TypeAppLabelSize}" />
+            <Setter Property="FontWeight" Value="{DynamicResource TypeAppBodyWeight}" />
+            <Setter Property="Foreground" Value="{DynamicResource InkBrush}" />
+        </Style>
+        <!-- The text and the code of a preview. -->
+        <Style Selector="TextBlock.title">
+            <Setter Property="FontFamily" Value="{DynamicResource TypeAppTitleFamily}" />
+            <Setter Property="FontSize" Value="{DynamicResource TypeAppTitleSize}" />
+            <Setter Property="FontWeight" Value="{DynamicResource TypeAppTitleWeight}" />
+            <Setter Property="LineHeight" Value="{DynamicResource TypeAppTitleLineHeight}" />
+            <Setter Property="LetterSpacing" Value="{DynamicResource TypeAppTitleLetterSpacing}" />
+            <Setter Property="Foreground" Value="{DynamicResource InkBrush}" />
+        </Style>
+        <Style Selector="TextBlock.heading">
+            <Setter Property="FontFamily" Value="{DynamicResource TypeAppHeadingFamily}" />
+            <Setter Property="FontSize" Value="{DynamicResource TypeAppHeadingSize}" />
+            <Setter Property="FontWeight" Value="{DynamicResource TypeAppHeadingWeight}" />
+            <Setter Property="LineHeight" Value="{DynamicResource TypeAppHeadingLineHeight}" />
+            <Setter Property="LetterSpacing" Value="{DynamicResource TypeAppHeadingLetterSpacing}" />
+            <Setter Property="Foreground" Value="{DynamicResource InkBrush}" />
+        </Style>
+        <Style Selector="TextBlock.body">
+            <Setter Property="FontFamily" Value="{DynamicResource TypeAppBodyFamily}" />
+            <Setter Property="FontSize" Value="{DynamicResource TypeAppBodySize}" />
+            <Setter Property="FontWeight" Value="{DynamicResource TypeAppBodyWeight}" />
+            <Setter Property="LineHeight" Value="{DynamicResource TypeAppBodyLineHeight}" />
+            <Setter Property="LetterSpacing" Value="{DynamicResource TypeAppBodyLetterSpacing}" />
+            <Setter Property="Foreground" Value="{DynamicResource InkBrush}" />
+            <Setter Property="TextWrapping" Value="Wrap" />
+        </Style>
+        <Style Selector="Border.code">
+            <Setter Property="Padding" Value="0,8" />
+            <Setter Property="CornerRadius" Value="{DynamicResource RadiusM}" />
+            <Setter Property="Background" Value="{DynamicResource SurfaceSunkenBrush}" />
+        </Style>
+        <!-- A line of text sits 1px lower than on the web, so it is moved up. -->
+        <Style Selector="Border.code TextBlock">
+            <Setter Property="Margin" Value="0,-1,0,1" />
+            <Setter Property="FontFamily" Value="{DynamicResource FontMono}" />
+            <Setter Property="FontSize" Value="{DynamicResource TypeAppMonoSize}" />
+            <Setter Property="LineHeight" Value="20.8" />
+            <Setter Property="Foreground" Value="{DynamicResource InkBrush}" />
+        </Style>
+    </StackPanel.Styles>
+    <Border Classes="split" Height="244">
+        <Grid>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="280" MinWidth="180" />
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="*" MinWidth="280" />
+            </Grid.ColumnDefinitions>
+            <DockPanel x:Name="Files" Classes="pane side" AutomationProperties.Name="Files">
+                <HeaderedContentControl DockPanel.Dock="Top" Classes="pane-header">
+                    <HeaderedContentControl.Header>
+                        <DockPanel>
+                            <TextBlock>Files</TextBlock>
+                            <TextBlock Classes="facts">23</TextBlock>
+                        </DockPanel>
+                    </HeaderedContentControl.Header>
+                    <StackPanel>
+                        <Button Classes="icon s" AutomationProperties.Name="Filter files" ToolTip.Tip="Filter files">
+                            <PathIcon Data="M0 0M24 24M15.63 5.37Q13.5 3.25 10.5 3.25Q7.5 3.25 5.37 5.37Q3.25 7.5 3.25 10.5Q3.25 13.5 5.37 15.63Q7.5 17.75 10.5 17.75Q13.12 17.75 15.07 16.13L20 21.06L21.06 20L16.13 15.07Q17.75 13.12 17.75 10.5Q17.75 7.5 15.63 5.37ZM6.43 6.43Q8.12 4.75 10.5 4.75Q12.88 4.75 14.57 6.43Q16.25 8.12 16.25 10.5Q16.25 12.88 14.57 14.57Q12.88 16.25 10.5 16.25Q8.12 16.25 6.43 14.57Q4.75 12.88 4.75 10.5Q4.75 8.12 6.43 6.43Z" />
+                        </Button>
+                        <Button Classes="icon s" AutomationProperties.Name="Collapse all" ToolTip.Tip="Collapse all">
+                            <PathIcon Data="M0 0M24 24M12 3.08L4.56 8.39L3.95 8.83L4.83 10.05L12 4.92L18.56 9.61L19.17 10.05L20.05 8.83L19.44 8.39L12 3.08ZM12 19.08L5.44 14.39L4.83 13.95L3.95 15.17L12 20.92L20.05 15.17L19.17 13.95L12 19.08Z" />
+                        </Button>
+                    </StackPanel>
+                </HeaderedContentControl>
+                <!-- Over the rows, so they are as wide as on the web. -->
+                <ScrollViewer AllowAutoHide="True">
+                    <StackPanel Margin="0,4">
+                        <Border Classes="row">
+                            <DockPanel Margin="8,0,8,0">
+                                <PathIcon Data="M0 0M24 24M12 13.94L7.53 9.47L7 8.94L5.94 10L12 16.06L18.06 10L17 8.94L12 13.94Z" />
+                                <PathIcon Data="M0 0M24 24M9.36 4.75L2.25 4.75L2.25 20.25L21.75 20.25L21.75 7.25L11.36 7.25L9.36 4.75ZM3.75 6.25L3.75 18.75L20.25 18.75L20.25 8.75L10.64 8.75L8.64 6.25L3.75 6.25Z" />
+                                <TextBlock>.whiphand</TextBlock>
+                            </DockPanel>
+                        </Border>
+                        <Border Classes="row">
+                            <DockPanel Margin="24,0,8,0">
+                                <PathIcon Data="M0 0M24 24M12 13.94L7.53 9.47L7 8.94L5.94 10L12 16.06L18.06 10L17 8.94L12 13.94Z" />
+                                <PathIcon Data="M0 0M24 24M9.36 4.75L2.25 4.75L2.25 20.25L21.75 20.25L21.75 7.25L11.36 7.25L9.36 4.75ZM3.75 6.25L3.75 18.75L20.25 18.75L20.25 8.75L10.64 8.75L8.64 6.25L3.75 6.25Z" />
+                                <TextBlock>runs</TextBlock>
+                            </DockPanel>
+                        </Border>
+                        <Border Classes="row">
+                            <DockPanel Margin="40,0,8,0">
+                                <PathIcon Data="M0 0M24 24M12 13.94L7.53 9.47L7 8.94L5.94 10L12 16.06L18.06 10L17 8.94L12 13.94Z" />
+                                <PathIcon Data="M0 0M24 24M9.36 4.75L2.25 4.75L2.25 20.25L21.75 20.25L21.75 7.25L11.36 7.25L9.36 4.75ZM3.75 6.25L3.75 18.75L20.25 18.75L20.25 8.75L10.64 8.75L8.64 6.25L3.75 6.25Z" />
+                                <TextBlock>20260312-130000-ff85</TextBlock>
+                            </DockPanel>
+                        </Border>
+                        <Border Classes="row">
+                            <DockPanel Margin="56,0,8,0">
+                                <Panel Classes="twisty" />
+                                <PathIcon Data="M0 0M24 24M13.25 2.25L5.25 2.25L5.25 21.75L18.75 21.75L18.75 6.25L18.31 6.25L14.75 2.69L14.75 2.25L13.25 2.25ZM13.25 3.75L6.75 3.75L6.75 20.25L17.25 20.25L17.25 7.75L13.25 7.75L13.25 3.75ZM16.19 6.25L14.75 4.81L14.75 6.25L16.19 6.25Z" />
+                                <TextBlock>implement.md</TextBlock>
+                            </DockPanel>
+                        </Border>
+                        <Border Classes="row selected">
+                            <DockPanel Margin="56,0,8,0">
+                                <Panel Classes="twisty" />
+                                <PathIcon Data="M0 0M24 24M13.25 2.25L5.25 2.25L5.25 21.75L18.75 21.75L18.75 6.25L18.31 6.25L14.75 2.69L14.75 2.25L13.25 2.25ZM13.25 3.75L6.75 3.75L6.75 20.25L17.25 20.25L17.25 7.75L13.25 7.75L13.25 3.75ZM16.19 6.25L14.75 4.81L14.75 6.25L16.19 6.25Z" />
+                                <TextBlock>plan.md</TextBlock>
+                            </DockPanel>
+                        </Border>
+                        <Border Classes="row">
+                            <DockPanel Margin="56,0,8,0">
+                                <Panel Classes="twisty" />
+                                <PathIcon Data="M0 0M24 24M13.25 2.25L5.25 2.25L5.25 21.75L18.75 21.75L18.75 6.25L18.31 6.25L14.75 2.69L14.75 2.25L13.25 2.25ZM13.25 3.75L6.75 3.75L6.75 20.25L17.25 20.25L17.25 7.75L13.25 7.75L13.25 3.75ZM16.19 6.25L14.75 4.81L14.75 6.25L16.19 6.25Z" />
+                                <TextBlock>review.md</TextBlock>
+                            </DockPanel>
+                        </Border>
+                        <Border Classes="row">
+                            <DockPanel Margin="56,0,8,0">
+                                <Panel Classes="twisty" />
+                                <PathIcon Data="M0 0M24 24M13.25 2.25L5.25 2.25L5.25 21.75L18.75 21.75L18.75 6.25L18.31 6.25L14.75 2.69L14.75 2.25L13.25 2.25ZM13.25 3.75L6.75 3.75L6.75 20.25L17.25 20.25L17.25 7.75L13.25 7.75L13.25 3.75ZM16.19 6.25L14.75 4.81L14.75 6.25L16.19 6.25Z" />
+                                <TextBlock>tests.log</TextBlock>
+                            </DockPanel>
+                        </Border>
+                        <Border Classes="row">
+                            <DockPanel Margin="40,0,8,0">
+                                <PathIcon Data="M0 0M24 24M16.06 12L10.53 6.47L10 5.94L8.94 7L13.94 12L8.94 17L10 18.06L16.06 12Z" />
+                                <PathIcon Data="M0 0M24 24M9.36 4.75L2.25 4.75L2.25 20.25L21.75 20.25L21.75 7.25L11.36 7.25L9.36 4.75ZM3.75 6.25L3.75 18.75L20.25 18.75L20.25 8.75L10.64 8.75L8.64 6.25L3.75 6.25Z" />
+                                <TextBlock>20260311-171502-0c2e</TextBlock>
+                            </DockPanel>
+                        </Border>
+                        <Border Classes="row">
+                            <DockPanel Margin="8,0,8,0">
+                                <PathIcon Data="M0 0M24 24M12 13.94L7.53 9.47L7 8.94L5.94 10L12 16.06L18.06 10L17 8.94L12 13.94Z" />
+                                <PathIcon Data="M0 0M24 24M9.36 4.75L2.25 4.75L2.25 20.25L21.75 20.25L21.75 7.25L11.36 7.25L9.36 4.75ZM3.75 6.25L3.75 18.75L20.25 18.75L20.25 8.75L10.64 8.75L8.64 6.25L3.75 6.25Z" />
+                                <TextBlock>src</TextBlock>
+                            </DockPanel>
+                        </Border>
+                        <Border Classes="row">
+                            <DockPanel Margin="24,0,8,0">
+                                <PathIcon Data="M0 0M24 24M12 13.94L7.53 9.47L7 8.94L5.94 10L12 16.06L18.06 10L17 8.94L12 13.94Z" />
+                                <PathIcon Data="M0 0M24 24M9.36 4.75L2.25 4.75L2.25 20.25L21.75 20.25L21.75 7.25L11.36 7.25L9.36 4.75ZM3.75 6.25L3.75 18.75L20.25 18.75L20.25 8.75L10.64 8.75L8.64 6.25L3.75 6.25Z" />
+                                <TextBlock>checkout</TextBlock>
+                            </DockPanel>
+                        </Border>
+                        <Border Classes="row">
+                            <DockPanel Margin="40,0,8,0">
+                                <PathIcon Data="M0 0M24 24M12 13.94L7.53 9.47L7 8.94L5.94 10L12 16.06L18.06 10L17 8.94L12 13.94Z" />
+                                <PathIcon Data="M0 0M24 24M9.36 4.75L2.25 4.75L2.25 20.25L21.75 20.25L21.75 7.25L11.36 7.25L9.36 4.75ZM3.75 6.25L3.75 18.75L20.25 18.75L20.25 8.75L10.64 8.75L8.64 6.25L3.75 6.25Z" />
+                                <TextBlock>components</TextBlock>
+                            </DockPanel>
+                        </Border>
+                        <Border Classes="row">
+                            <DockPanel Margin="56,0,8,0">
+                                <Panel Classes="twisty" />
+                                <PathIcon Data="M0 0M24 24M13.25 2.25L5.25 2.25L5.25 21.75L18.75 21.75L18.75 6.25L18.31 6.25L14.75 2.69L14.75 2.25L13.25 2.25ZM13.25 3.75L6.75 3.75L6.75 20.25L17.25 20.25L17.25 7.75L13.25 7.75L13.25 3.75ZM16.19 6.25L14.75 4.81L14.75 6.25L16.19 6.25Z" />
+                                <DockPanel Classes="name">
+                                    <TextBlock DockPanel.Dock="Right">dCards.tsx</TextBlock>
+                                    <Border ClipToBounds="True">
+                                        <TextBlock>PaymentMethodSelectorWithSave</TextBlock>
+                                    </Border>
+                                </DockPanel>
+                            </DockPanel>
+                        </Border>
+                        <Border Classes="row">
+                            <DockPanel Margin="56,0,8,0">
+                                <Panel Classes="twisty" />
+                                <PathIcon Data="M0 0M24 24M13.25 2.25L5.25 2.25L5.25 21.75L18.75 21.75L18.75 6.25L18.31 6.25L14.75 2.69L14.75 2.25L13.25 2.25ZM13.25 3.75L6.75 3.75L6.75 20.25L17.25 20.25L17.25 7.75L13.25 7.75L13.25 3.75ZM16.19 6.25L14.75 4.81L14.75 6.25L16.19 6.25Z" />
+                                <DockPanel Classes="name">
+                                    <TextBlock DockPanel.Dock="Right">mplete.tsx</TextBlock>
+                                    <Border ClipToBounds="True">
+                                        <TextBlock>AddressSectionWithAutoco</TextBlock>
+                                    </Border>
+                                </DockPanel>
+                            </DockPanel>
+                        </Border>
+                        <Border Classes="row">
+                            <DockPanel Margin="56,0,8,0">
+                                <Panel Classes="twisty" />
+                                <PathIcon Data="M0 0M24 24M13.25 2.25L5.25 2.25L5.25 21.75L18.75 21.75L18.75 6.25L18.31 6.25L14.75 2.69L14.75 2.25L13.25 2.25ZM13.25 3.75L6.75 3.75L6.75 20.25L17.25 20.25L17.25 7.75L13.25 7.75L13.25 3.75ZM16.19 6.25L14.75 4.81L14.75 6.25L16.19 6.25Z" />
+                                <DockPanel Classes="name">
+                                    <TextBlock DockPanel.Dock="Right">Picker.tsx</TextBlock>
+                                    <Border ClipToBounds="True">
+                                        <TextBlock>DeliverySlot</TextBlock>
+                                    </Border>
+                                </DockPanel>
+                            </DockPanel>
+                        </Border>
+                        <Border Classes="row">
+                            <DockPanel Margin="40,0,8,0">
+                                <Panel Classes="twisty" />
+                                <PathIcon Data="M0 0M24 24M13.25 2.25L5.25 2.25L5.25 21.75L18.75 21.75L18.75 6.25L18.31 6.25L14.75 2.69L14.75 2.25L13.25 2.25ZM13.25 3.75L6.75 3.75L6.75 20.25L17.25 20.25L17.25 7.75L13.25 7.75L13.25 3.75ZM16.19 6.25L14.75 4.81L14.75 6.25L16.19 6.25Z" />
+                                <TextBlock>CheckoutPage.tsx</TextBlock>
+                            </DockPanel>
+                        </Border>
+                        <Border Classes="row">
+                            <DockPanel Margin="40,0,8,0">
+                                <Panel Classes="twisty" />
+                                <PathIcon Data="M0 0M24 24M13.25 2.25L5.25 2.25L5.25 21.75L18.75 21.75L18.75 6.25L18.31 6.25L14.75 2.69L14.75 2.25L13.25 2.25ZM13.25 3.75L6.75 3.75L6.75 20.25L17.25 20.25L17.25 7.75L13.25 7.75L13.25 3.75ZM16.19 6.25L14.75 4.81L14.75 6.25L16.19 6.25Z" />
+                                <DockPanel Classes="name">
+                                    <TextBlock DockPanel.Dock="Right">idation.ts</TextBlock>
+                                    <Border ClipToBounds="True">
+                                        <TextBlock>checkout-val</TextBlock>
+                                    </Border>
+                                </DockPanel>
+                            </DockPanel>
+                        </Border>
+                        <Border Classes="row">
+                            <DockPanel Margin="24,0,8,0">
+                                <Panel Classes="twisty" />
+                                <PathIcon Data="M0 0M24 24M13.25 2.25L5.25 2.25L5.25 21.75L18.75 21.75L18.75 6.25L18.31 6.25L14.75 2.69L14.75 2.25L13.25 2.25ZM13.25 3.75L6.75 3.75L6.75 20.25L17.25 20.25L17.25 7.75L13.25 7.75L13.25 3.75ZM16.19 6.25L14.75 4.81L14.75 6.25L16.19 6.25Z" />
+                                <TextBlock>cart.ts</TextBlock>
+                            </DockPanel>
+                        </Border>
+                        <Border Classes="row">
+                            <DockPanel Margin="24,0,8,0">
+                                <Panel Classes="twisty" />
+                                <PathIcon Data="M0 0M24 24M13.25 2.25L5.25 2.25L5.25 21.75L18.75 21.75L18.75 6.25L18.31 6.25L14.75 2.69L14.75 2.25L13.25 2.25ZM13.25 3.75L6.75 3.75L6.75 20.25L17.25 20.25L17.25 7.75L13.25 7.75L13.25 3.75ZM16.19 6.25L14.75 4.81L14.75 6.25L16.19 6.25Z" />
+                                <TextBlock>money.ts</TextBlock>
+                            </DockPanel>
+                        </Border>
+                        <Border Classes="row">
+                            <DockPanel Margin="8,0,8,0">
+                                <PathIcon Data="M0 0M24 24M12 13.94L7.53 9.47L7 8.94L5.94 10L12 16.06L18.06 10L17 8.94L12 13.94Z" />
+                                <PathIcon Data="M0 0M24 24M9.36 4.75L2.25 4.75L2.25 20.25L21.75 20.25L21.75 7.25L11.36 7.25L9.36 4.75ZM3.75 6.25L3.75 18.75L20.25 18.75L20.25 8.75L10.64 8.75L8.64 6.25L3.75 6.25Z" />
+                                <TextBlock>tests</TextBlock>
+                            </DockPanel>
+                        </Border>
+                        <Border Classes="row">
+                            <DockPanel Margin="24,0,8,0">
+                                <Panel Classes="twisty" />
+                                <PathIcon Data="M0 0M24 24M13.25 2.25L5.25 2.25L5.25 21.75L18.75 21.75L18.75 6.25L18.31 6.25L14.75 2.69L14.75 2.25L13.25 2.25ZM13.25 3.75L6.75 3.75L6.75 20.25L17.25 20.25L17.25 7.75L13.25 7.75L13.25 3.75ZM16.19 6.25L14.75 4.81L14.75 6.25L16.19 6.25Z" />
+                                <TextBlock>cart.test.ts</TextBlock>
+                            </DockPanel>
+                        </Border>
+                        <Border Classes="row">
+                            <DockPanel Margin="24,0,8,0">
+                                <Panel Classes="twisty" />
+                                <PathIcon Data="M0 0M24 24M13.25 2.25L5.25 2.25L5.25 21.75L18.75 21.75L18.75 6.25L18.31 6.25L14.75 2.69L14.75 2.25L13.25 2.25ZM13.25 3.75L6.75 3.75L6.75 20.25L17.25 20.25L17.25 7.75L13.25 7.75L13.25 3.75ZM16.19 6.25L14.75 4.81L14.75 6.25L16.19 6.25Z" />
+                                <DockPanel Classes="name">
+                                    <TextBlock DockPanel.Dock="Right">2e.test.ts</TextBlock>
+                                    <Border ClipToBounds="True">
+                                        <TextBlock>checkout.e</TextBlock>
+                                    </Border>
+                                </DockPanel>
+                            </DockPanel>
+                        </Border>
+                        <Border Classes="row">
+                            <DockPanel Margin="8,0,8,0">
+                                <Panel Classes="twisty" />
+                                <PathIcon Data="M0 0M24 24M13.25 2.25L5.25 2.25L5.25 21.75L18.75 21.75L18.75 6.25L18.31 6.25L14.75 2.69L14.75 2.25L13.25 2.25ZM13.25 3.75L6.75 3.75L6.75 20.25L17.25 20.25L17.25 7.75L13.25 7.75L13.25 3.75ZM16.19 6.25L14.75 4.81L14.75 6.25L16.19 6.25Z" />
+                                <TextBlock>package.json</TextBlock>
+                            </DockPanel>
+                        </Border>
+                        <Border Classes="row">
+                            <DockPanel Margin="8,0,8,0">
+                                <Panel Classes="twisty" />
+                                <PathIcon Data="M0 0M24 24M13.25 2.25L5.25 2.25L5.25 21.75L18.75 21.75L18.75 6.25L18.31 6.25L14.75 2.69L14.75 2.25L13.25 2.25ZM13.25 3.75L6.75 3.75L6.75 20.25L17.25 20.25L17.25 7.75L13.25 7.75L13.25 3.75ZM16.19 6.25L14.75 4.81L14.75 6.25L16.19 6.25Z" />
+                                <TextBlock>README.md</TextBlock>
+                            </DockPanel>
+                        </Border>
+                    </StackPanel>
+                </ScrollViewer>
+            </DockPanel>
+            <GridSplitter x:Name="FilesDivider" Grid.Column="1" AutomationProperties.Name="Resize file tree" />
+            <DockPanel x:Name="Preview" Grid.Column="2" Classes="pane" AutomationProperties.Name="Preview">
+                <HeaderedContentControl DockPanel.Dock="Top" Classes="pane-header">
+                    <HeaderedContentControl.Header>
+                        <DockPanel>
+                            <DockPanel Classes="path" ToolTip.Tip=".whiphand/runs/20260312-130000-ff85/plan.md">
+                                <PathIcon Data="M0 0M24 24M13.25 2.25L5.25 2.25L5.25 21.75L18.75 21.75L18.75 6.25L18.31 6.25L14.75 2.69L14.75 2.25L13.25 2.25ZM13.25 3.75L6.75 3.75L6.75 20.25L17.25 20.25L17.25 7.75L13.25 7.75L13.25 3.75ZM16.19 6.25L14.75 4.81L14.75 6.25L16.19 6.25Z" />
+                                <TextBlock Classes="name" DockPanel.Dock="Right">plan.md</TextBlock>
+                                <TextBlock>.whiphand/runs/20260312-130000-ff85/</TextBlock>
+                            </DockPanel>
+                            <TextBlock Classes="facts">2.1 KB</TextBlock>
+                        </DockPanel>
+                    </HeaderedContentControl.Header>
+                    <StackPanel>
+                        <TabStrip Classes="segmented">
+                            <TabStripItem IsSelected="True">Rendered</TabStripItem>
+                            <TabStripItem>Source</TabStripItem>
+                        </TabStrip>
+                        <Border Classes="separator" />
+                        <Button Classes="icon" AutomationProperties.Name="Copy path" ToolTip.Tip="Copy path">
+                            <PathIcon Data="M0 0M24 24M14.75 9.25L9.25 9.25L9.25 18.75L18.75 18.75L18.75 9.25L14.75 9.25ZM16.25 7.75L16.25 3.75L3.75 3.75L3.75 16.25L7.75 16.25L7.75 20.25L20.25 20.25L20.25 7.75L16.25 7.75ZM14.75 7.75L7.75 7.75L7.75 14.75L5.25 14.75L5.25 5.25L14.75 5.25L14.75 7.75Z" />
+                        </Button>
+                        <Button Classes="icon" AutomationProperties.Name="Open in editor" ToolTip.Tip="Open in editor">
+                            <PathIcon Data="M0 0M24 24M20.75 4.31L20.75 10.75L19.25 10.75L19.25 5.81L11.53 13.53L11 14.06L9.94 13L18.19 4.75L13.25 4.75L13.25 3.25L19.69 3.25L20 2.94L20.31 3.25L20.75 3.25L20.75 3.69L21.06 4L20.75 4.31ZM18.75 20.75L18.75 13.25L17.25 13.25L17.25 19.25L4.75 19.25L4.75 6.75L10.75 6.75L10.75 5.25L3.25 5.25L3.25 20.75L18.75 20.75Z" />
+                        </Button>
+                        <Button>
+                            <StackPanel Orientation="Horizontal" Spacing="{DynamicResource AppButtonIconGap}">
+                                <PathIcon Width="{DynamicResource IconS}" Height="{DynamicResource IconS}"
+                                          Data="M0 0M24 24M3.25 15.69L3.25 20.75L8.31 20.75L17.5 11.56L18.56 10.5L20.56 8.5L15.5 3.44L13.5 5.44L12.44 6.5L3.25 15.69ZM13.5 7.56L4.75 16.31L4.75 19.25L7.69 19.25L16.44 10.5L13.5 7.56ZM17.5 9.44L18.44 8.5L15.5 5.56L14.56 6.5L17.5 9.44Z" />
+                                <TextBlock VerticalAlignment="Center">Edit</TextBlock>
+                            </StackPanel>
+                        </Button>
+                    </StackPanel>
+                </HeaderedContentControl>
+                <ScrollViewer Focusable="True" AllowAutoHide="True">
+                    <StackPanel Width="575" HorizontalAlignment="Left" Margin="24,16" UseLayoutRounding="False">
+                        <TextBlock Classes="title" Margin="0,0,0,12">Plan</TextBlock>
+                        <TextBlock Classes="heading" Margin="0,0,0,6">Context</TextBlock>
+                        <TextBlock Classes="body" Margin="0,0,0,12">Checkout is three pages today and loses a third of carts between the second and the third. Collapse it into one page without changing the order API.</TextBlock>
+                        <TextBlock Classes="heading" Margin="0,0,0,6">Verify</TextBlock>
+                        <Border Classes="code" Width="420" HorizontalAlignment="Left">
+                            <DockPanel>
+                                <Border Width="33.5" Padding="0,0,12,0" Margin="0,0,12,0"
+                                        BorderBrush="{DynamicResource LineBrush}" BorderThickness="0,0,1,0">
+                                    <TextBlock HorizontalAlignment="Right" Foreground="{DynamicResource InkMutedBrush}">1</TextBlock>
+                                </Border>
+                                <TextBlock>npm test</TextBlock>
+                            </DockPanel>
+                        </Border>
+                    </StackPanel>
+                </ScrollViewer>
+            </DockPanel>
+        </Grid>
+    </Border>
+    <Border Classes="split" Height="156">
+        <Grid>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="76" MinHeight="40" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="*" MinHeight="40" />
+            </Grid.RowDefinitions>
+            <DockPanel x:Name="Checks" Classes="pane side" AutomationProperties.Name="Checks">
+                <HeaderedContentControl DockPanel.Dock="Top" Classes="pane-header">
+                    <HeaderedContentControl.Header>
+                        <DockPanel>
+                            <TextBlock>Checks</TextBlock>
+                            <TextBlock Classes="facts">2</TextBlock>
+                        </DockPanel>
+                    </HeaderedContentControl.Header>
+                </HeaderedContentControl>
+                <ScrollViewer Focusable="True" AllowAutoHide="True">
+                    <TextBlock Classes="body" Margin="12,6">Unit tests and types</TextBlock>
+                </ScrollViewer>
+            </DockPanel>
+            <GridSplitter x:Name="ChecksDivider" Grid.Row="1" ResizeDirection="Rows" AutomationProperties.Name="Resize checks" />
+            <DockPanel x:Name="Output" Grid.Row="2" Classes="pane" AutomationProperties.Name="Output">
+                <HeaderedContentControl DockPanel.Dock="Top" Classes="pane-header">
+                    <HeaderedContentControl.Header>
+                        <DockPanel>
+                            <TextBlock>Output</TextBlock>
+                            <TextBlock Classes="facts">1 line</TextBlock>
+                        </DockPanel>
+                    </HeaderedContentControl.Header>
+                </HeaderedContentControl>
+                <ScrollViewer Focusable="True" AllowAutoHide="True">
+                    <TextBlock Classes="body" Margin="12,6">All 214 tests passed.</TextBlock>
+                </ScrollViewer>
+            </DockPanel>
+        </Grid>
+    </Border>
+</StackPanel>

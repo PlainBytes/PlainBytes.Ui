@@ -1,0 +1,111 @@
+<!--
+    Fluent's colours for the inputs that keep their Fluent theme, the AutoCompleteBox and the date and time pickers, so
+    they stand beside ours with the same fill and edge. The light values sit under Default, as in Accent.axaml.
+-->
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <ResourceDictionary.ThemeDictionaries>
+        <ResourceDictionary x:Key="Default">
+            <StaticResource x:Key="TextControlBackground" ResourceKey="SurfaceBrush" />
+            <StaticResource x:Key="TextControlBorderBrush" ResourceKey="LineStrongBrush" />
+            <StaticResource x:Key="TextControlBackgroundPointerOver" ResourceKey="SurfaceBrush" />
+            <StaticResource x:Key="TextControlBorderBrushPointerOver" ResourceKey="InkMutedBrush" />
+            <StaticResource x:Key="TextControlBackgroundFocused" ResourceKey="SurfaceBrush" />
+            <StaticResource x:Key="TextControlBorderBrushFocused" ResourceKey="IndigoBrush" />
+            <StaticResource x:Key="TextControlBackgroundDisabled" ResourceKey="SurfaceSunkenBrush" />
+            <StaticResource x:Key="TextControlBorderBrushDisabled" ResourceKey="LineBrush" />
+            <StaticResource x:Key="TextControlPlaceholderForeground" ResourceKey="InkMutedBrush" />
+            <StaticResource x:Key="TextControlForeground" ResourceKey="InkBrush" />
+            <StaticResource x:Key="TextControlSelectionHighlightColor" ResourceKey="FieldSelectionBrush" />
+
+            <StaticResource x:Key="AutoCompleteBoxSuggestionsListBackground" ResourceKey="SurfaceRaisedBrush" />
+            <StaticResource x:Key="AutoCompleteBoxSuggestionsListBorderBrush" ResourceKey="LineBrush" />
+
+            <StaticResource x:Key="CalendarDatePickerBackground" ResourceKey="SurfaceBrush" />
+            <StaticResource x:Key="CalendarDatePickerBorderBrush" ResourceKey="LineStrongBrush" />
+            <StaticResource x:Key="CalendarDatePickerBackgroundPointerOver" ResourceKey="SurfaceBrush" />
+            <StaticResource x:Key="CalendarDatePickerBorderBrushPointerOver" ResourceKey="InkMutedBrush" />
+            <StaticResource x:Key="CalendarDatePickerBackgroundPressed" ResourceKey="SurfaceBrush" />
+            <StaticResource x:Key="CalendarDatePickerBorderBrushPressed" ResourceKey="InkMutedBrush" />
+            <StaticResource x:Key="CalendarDatePickerBackgroundFocused" ResourceKey="SurfaceBrush" />
+            <StaticResource x:Key="CalendarDatePickerBackgroundDisabled" ResourceKey="SurfaceSunkenBrush" />
+            <StaticResource x:Key="CalendarDatePickerBorderBrushDisabled" ResourceKey="LineBrush" />
+
+            <StaticResource x:Key="DatePickerButtonBackground" ResourceKey="SurfaceBrush" />
+            <StaticResource x:Key="DatePickerButtonBorderBrush" ResourceKey="LineStrongBrush" />
+            <StaticResource x:Key="DatePickerButtonBackgroundPointerOver" ResourceKey="SurfaceBrush" />
+            <StaticResource x:Key="DatePickerButtonBorderBrushPointerOver" ResourceKey="InkMutedBrush" />
+            <StaticResource x:Key="DatePickerButtonBackgroundPressed" ResourceKey="SurfaceBrush" />
+            <StaticResource x:Key="DatePickerButtonBorderBrushPressed" ResourceKey="InkMutedBrush" />
+            <StaticResource x:Key="DatePickerButtonBackgroundDisabled" ResourceKey="SurfaceSunkenBrush" />
+            <StaticResource x:Key="DatePickerButtonBorderBrushDisabled" ResourceKey="LineBrush" />
+            <StaticResource x:Key="DatePickerSpacerFill" ResourceKey="LineStrongBrush" />
+            <StaticResource x:Key="DatePickerSpacerFillDisabled" ResourceKey="LineBrush" />
+
+            <StaticResource x:Key="TimePickerButtonBackground" ResourceKey="SurfaceBrush" />
+            <StaticResource x:Key="TimePickerButtonBorderBrush" ResourceKey="LineStrongBrush" />
+            <StaticResource x:Key="TimePickerButtonBackgroundPointerOver" ResourceKey="SurfaceBrush" />
+            <StaticResource x:Key="TimePickerButtonBorderBrushPointerOver" ResourceKey="InkMutedBrush" />
+            <StaticResource x:Key="TimePickerButtonBackgroundPressed" ResourceKey="SurfaceBrush" />
+            <StaticResource x:Key="TimePickerButtonBorderBrushPressed" ResourceKey="InkMutedBrush" />
+            <StaticResource x:Key="TimePickerButtonBackgroundDisabled" ResourceKey="SurfaceSunkenBrush" />
+            <StaticResource x:Key="TimePickerButtonBorderBrushDisabled" ResourceKey="LineBrush" />
+            <StaticResource x:Key="TimePickerSpacerFill" ResourceKey="LineStrongBrush" />
+            <StaticResource x:Key="TimePickerSpacerFillDisabled" ResourceKey="LineBrush" />
+
+            <!-- The edge of any control with an error. -->
+            <StaticResource x:Key="SystemControlErrorTextForegroundBrush" ResourceKey="SignalFailBrush" />
+        </ResourceDictionary>
+        <ResourceDictionary x:Key="Dark">
+            <StaticResource x:Key="TextControlBackground" ResourceKey="SurfaceBrush" />
+            <StaticResource x:Key="TextControlBorderBrush" ResourceKey="LineStrongBrush" />
+            <StaticResource x:Key="TextControlBackgroundPointerOver" ResourceKey="SurfaceBrush" />
+            <StaticResource x:Key="TextControlBorderBrushPointerOver" ResourceKey="InkMutedBrush" />
+            <StaticResource x:Key="TextControlBackgroundFocused" ResourceKey="SurfaceBrush" />
+            <StaticResource x:Key="TextControlBorderBrushFocused" ResourceKey="IndigoBrush" />
+            <StaticResource x:Key="TextControlBackgroundDisabled" ResourceKey="SurfaceSunkenBrush" />
+            <StaticResource x:Key="TextControlBorderBrushDisabled" ResourceKey="LineBrush" />
+            <StaticResource x:Key="TextControlPlaceholderForeground" ResourceKey="InkMutedBrush" />
+            <StaticResource x:Key="TextControlForeground" ResourceKey="InkBrush" />
+            <StaticResource x:Key="TextControlSelectionHighlightColor" ResourceKey="FieldSelectionBrush" />
+
+            <StaticResource x:Key="AutoCompleteBoxSuggestionsListBackground" ResourceKey="SurfaceRaisedBrush" />
+            <StaticResource x:Key="AutoCompleteBoxSuggestionsListBorderBrush" ResourceKey="LineBrush" />
+
+            <StaticResource x:Key="CalendarDatePickerBackground" ResourceKey="SurfaceBrush" />
+            <StaticResource x:Key="CalendarDatePickerBorderBrush" ResourceKey="LineStrongBrush" />
+            <StaticResource x:Key="CalendarDatePickerBackgroundPointerOver" ResourceKey="SurfaceBrush" />
+            <StaticResource x:Key="CalendarDatePickerBorderBrushPointerOver" ResourceKey="InkMutedBrush" />
+            <StaticResource x:Key="CalendarDatePickerBackgroundPressed" ResourceKey="SurfaceBrush" />
+            <StaticResource x:Key="CalendarDatePickerBorderBrushPressed" ResourceKey="InkMutedBrush" />
+            <StaticResource x:Key="CalendarDatePickerBackgroundFocused" ResourceKey="SurfaceBrush" />
+            <StaticResource x:Key="CalendarDatePickerBackgroundDisabled" ResourceKey="SurfaceSunkenBrush" />
+            <StaticResource x:Key="CalendarDatePickerBorderBrushDisabled" ResourceKey="LineBrush" />
+
+            <StaticResource x:Key="DatePickerButtonBackground" ResourceKey="SurfaceBrush" />
+            <StaticResource x:Key="DatePickerButtonBorderBrush" ResourceKey="LineStrongBrush" />
+            <StaticResource x:Key="DatePickerButtonBackgroundPointerOver" ResourceKey="SurfaceBrush" />
+            <StaticResource x:Key="DatePickerButtonBorderBrushPointerOver" ResourceKey="InkMutedBrush" />
+            <StaticResource x:Key="DatePickerButtonBackgroundPressed" ResourceKey="SurfaceBrush" />
+            <StaticResource x:Key="DatePickerButtonBorderBrushPressed" ResourceKey="InkMutedBrush" />
+            <StaticResource x:Key="DatePickerButtonBackgroundDisabled" ResourceKey="SurfaceSunkenBrush" />
+            <StaticResource x:Key="DatePickerButtonBorderBrushDisabled" ResourceKey="LineBrush" />
+            <StaticResource x:Key="DatePickerSpacerFill" ResourceKey="LineStrongBrush" />
+            <StaticResource x:Key="DatePickerSpacerFillDisabled" ResourceKey="LineBrush" />
+
+            <StaticResource x:Key="TimePickerButtonBackground" ResourceKey="SurfaceBrush" />
+            <StaticResource x:Key="TimePickerButtonBorderBrush" ResourceKey="LineStrongBrush" />
+            <StaticResource x:Key="TimePickerButtonBackgroundPointerOver" ResourceKey="SurfaceBrush" />
+            <StaticResource x:Key="TimePickerButtonBorderBrushPointerOver" ResourceKey="InkMutedBrush" />
+            <StaticResource x:Key="TimePickerButtonBackgroundPressed" ResourceKey="SurfaceBrush" />
+            <StaticResource x:Key="TimePickerButtonBorderBrushPressed" ResourceKey="InkMutedBrush" />
+            <StaticResource x:Key="TimePickerButtonBackgroundDisabled" ResourceKey="SurfaceSunkenBrush" />
+            <StaticResource x:Key="TimePickerButtonBorderBrushDisabled" ResourceKey="LineBrush" />
+            <StaticResource x:Key="TimePickerSpacerFill" ResourceKey="LineStrongBrush" />
+            <StaticResource x:Key="TimePickerSpacerFillDisabled" ResourceKey="LineBrush" />
+
+            <!-- The edge of any control with an error. -->
+            <StaticResource x:Key="SystemControlErrorTextForegroundBrush" ResourceKey="SignalFailBrush" />
+        </ResourceDictionary>
+    </ResourceDictionary.ThemeDictionaries>
+</ResourceDictionary>

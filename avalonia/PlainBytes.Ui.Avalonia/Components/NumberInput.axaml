@@ -1,0 +1,162 @@
+<!--
+    Number input: a NumericUpDown that looks like a text input, with two small chevrons. The upper half of the right
+    side adds a step and the lower half removes one. ShowButtonSpinner="False" leaves both out.
+-->
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:pb="using:PlainBytes.Ui">
+    <Styles.Resources>
+        <!-- Unseen: the chevrons are drawn over the two halves. -->
+        <ControlTheme x:Key="NumberInputStepTheme" TargetType="RepeatButton">
+            <Setter Property="Template">
+                <ControlTemplate>
+                    <Border Background="Transparent" />
+                </ControlTemplate>
+            </Setter>
+        </ControlTheme>
+
+        <ControlTheme x:Key="NumberInputSpinnerTheme" TargetType="ButtonSpinner">
+            <Setter Property="ClipToBounds" Value="False" />
+            <Setter Property="Template">
+                <ControlTemplate>
+                    <DockPanel>
+                        <Panel x:Name="Steps"
+                               DockPanel.Dock="Right"
+                               Width="{DynamicResource ControlM}"
+                               IsVisible="{TemplateBinding ShowButtonSpinner}">
+                            <Grid RowDefinitions="*,*">
+                                <RepeatButton x:Name="PART_IncreaseButton" Focusable="False" Theme="{StaticResource NumberInputStepTheme}" />
+                                <RepeatButton x:Name="PART_DecreaseButton" Grid.Row="1" Focusable="False" Theme="{StaticResource NumberInputStepTheme}" />
+                            </Grid>
+                            <!-- The edges of the two turned squares that the CSS draws, 4px apart. -->
+                            <Path x:Name="Up"
+                                  Width="{DynamicResource Chevron}"
+                                  Height="{DynamicResource Chevron}"
+                                  Margin="{DynamicResource NumberInputChevronMargin}"
+                                  HorizontalAlignment="Right"
+                                  VerticalAlignment="Center"
+                                  UseLayoutRounding="False"
+                                  IsHitTestVisible="False"
+                                  Fill="{DynamicResource InkMutedBrush}"
+                                  Data="M6.182 2.061L7.243 1L3 -3.243L-1.243 1L-0.182 2.061L3 -1.121Z" />
+                            <Path x:Name="Down"
+                                  Width="{DynamicResource Chevron}"
+                                  Height="{DynamicResource Chevron}"
+                                  Margin="{DynamicResource NumberInputChevronMargin}"
+                                  HorizontalAlignment="Right"
+                                  VerticalAlignment="Center"
+                                  UseLayoutRounding="False"
+                                  IsHitTestVisible="False"
+                                  Fill="{DynamicResource InkMutedBrush}"
+                                  Data="M6.182 3.939L7.243 5L3 9.243L-1.243 5L-0.182 3.939L3 7.121Z" />
+                        </Panel>
+                        <ContentPresenter x:Name="PART_ContentPresenter" ClipToBounds="False" Content="{TemplateBinding Content}" />
+                    </DockPanel>
+                </ControlTemplate>
+            </Setter>
+
+            <Style Selector="^:left /template/ Panel#Steps">
+                <Setter Property="DockPanel.Dock" Value="Left" />
+            </Style>
+            <Style Selector="^:disabled /template/ Path">
+                <Setter Property="Fill" Value="{DynamicResource LineStrongBrush}" />
+            </Style>
+        </ControlTheme>
+
+        <ControlTheme x:Key="{x:Type NumericUpDown}" TargetType="NumericUpDown">
+            <Setter Property="Background" Value="{DynamicResource SurfaceBrush}" />
+            <Setter Property="Foreground" Value="{DynamicResource InkBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource LineStrongBrush}" />
+            <Setter Property="BorderThickness" Value="{DynamicResource HairlineThickness}" />
+            <Setter Property="CornerRadius" Value="{DynamicResource RadiusS}" />
+            <Setter Property="MinHeight" Value="{DynamicResource ControlM}" />
+            <Setter Property="MinWidth" Value="{DynamicResource TextControlThemeMinWidth}" />
+            <Setter Property="Padding" Value="{DynamicResource FieldTextPadding}" />
+            <Setter Property="FontFamily" Value="{DynamicResource TypeAppBodyFamily}" />
+            <Setter Property="FontSize" Value="{DynamicResource TypeAppBodySize}" />
+            <Setter Property="FontWeight" Value="{DynamicResource TypeAppBodyWeight}" />
+            <Setter Property="PlaceholderForeground" Value="{DynamicResource InkMutedBrush}" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+            <Setter Property="VerticalContentAlignment" Value="Center" />
+            <!-- The ring is part of the template, so it leaves out the error below the box. -->
+            <Setter Property="FocusAdorner" Value="{x:Null}" />
+            <Setter Property="ClipToBounds" Value="False" />
+            <!-- Tab goes to the TextBox inside, and a focus on the control itself is passed on to it. -->
+            <Setter Property="IsTabStop" Value="False" />
+            <Setter Property="KeyboardNavigation.TabNavigation" Value="Local" />
+            <Setter Property="pb:InnerFocus.IsPassed" Value="True" />
+            <Setter Property="Template">
+                <ControlTemplate>
+                    <DataValidationErrors>
+                        <Panel x:Name="Box" MinHeight="{TemplateBinding MinHeight}">
+                            <Border x:Name="PART_BorderElement"
+                                    Background="{TemplateBinding Background}"
+                                    BorderBrush="{TemplateBinding BorderBrush}"
+                                    BorderThickness="{TemplateBinding BorderThickness}"
+                                    CornerRadius="{TemplateBinding CornerRadius}" />
+                            <ButtonSpinner x:Name="PART_Spinner"
+                                           Theme="{StaticResource NumberInputSpinnerTheme}"
+                                           Margin="{TemplateBinding BorderThickness}"
+                                           IsTabStop="False"
+                                           AllowSpin="{TemplateBinding AllowSpin}"
+                                           ShowButtonSpinner="{TemplateBinding ShowButtonSpinner}"
+                                           ButtonSpinnerLocation="{TemplateBinding ButtonSpinnerLocation}">
+                                <TextBox x:Name="PART_TextBox"
+                                         Theme="{DynamicResource FieldInnerTextTheme}"
+                                         Padding="{TemplateBinding Padding}"
+                                         Foreground="{TemplateBinding Foreground}"
+                                         FontFamily="{TemplateBinding FontFamily}"
+                                         FontSize="{TemplateBinding FontSize}"
+                                         FontWeight="{TemplateBinding FontWeight}"
+                                         HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                         VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}"
+                                         TextAlignment="{TemplateBinding TextAlignment}"
+                                         PlaceholderText="{TemplateBinding PlaceholderText}"
+                                         PlaceholderForeground="{TemplateBinding PlaceholderForeground}"
+                                         IsReadOnly="{TemplateBinding IsReadOnly}"
+                                         Text="{TemplateBinding Text}"
+                                         InnerLeftContent="{TemplateBinding InnerLeftContent}"
+                                         InnerRightContent="{TemplateBinding InnerRightContent}"
+                                         AutomationProperties.Name="{TemplateBinding (AutomationProperties.Name)}"
+                                         AutomationProperties.LabeledBy="{TemplateBinding (AutomationProperties.LabeledBy)}"
+                                         AutomationProperties.HelpText="{TemplateBinding (AutomationProperties.HelpText)}" />
+                            </ButtonSpinner>
+                            <Border x:Name="Ring"
+                                    IsVisible="False"
+                                    IsHitTestVisible="False"
+                                    Margin="{DynamicResource FocusWidthOutset}"
+                                    BorderBrush="{DynamicResource IndigoBrush}"
+                                    BorderThickness="{DynamicResource FocusWidthThickness}">
+                                <Border.CornerRadius>
+                                    <MultiBinding Converter="{x:Static pb:FocusRing.Corners}">
+                                        <Binding Path="CornerRadius" RelativeSource="{RelativeSource TemplatedParent}" />
+                                        <DynamicResource ResourceKey="FocusWidth" />
+                                    </MultiBinding>
+                                </Border.CornerRadius>
+                            </Border>
+                        </Panel>
+                    </DataValidationErrors>
+                </ControlTemplate>
+            </Setter>
+
+            <!-- In the order the CSS resolves them. -->
+            <Style Selector="^:pointerover">
+                <Setter Property="BorderBrush" Value="{DynamicResource InkMutedBrush}" />
+            </Style>
+            <Style Selector="^:focus-within">
+                <Setter Property="BorderBrush" Value="{DynamicResource IndigoBrush}" />
+                <Style Selector="^ /template/ Border#Ring">
+                    <Setter Property="IsVisible" Value="True" />
+                </Style>
+            </Style>
+            <Style Selector="^:error">
+                <Setter Property="BorderBrush" Value="{DynamicResource SignalFailBrush}" />
+            </Style>
+            <Style Selector="^:disabled">
+                <Setter Property="Background" Value="{DynamicResource SurfaceSunkenBrush}" />
+                <Setter Property="BorderBrush" Value="{DynamicResource LineBrush}" />
+                <Setter Property="Foreground" Value="{DynamicResource InkMutedBrush}" />
+            </Style>
+        </ControlTheme>
+    </Styles.Resources>
+</Styles>
