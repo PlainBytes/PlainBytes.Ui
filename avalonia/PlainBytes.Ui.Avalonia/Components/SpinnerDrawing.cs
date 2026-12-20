@@ -5,6 +5,7 @@ using Avalonia.Controls.Documents;
 using Avalonia.Controls.Metadata;
 using Avalonia.Media;
 using Avalonia.Styling;
+using Avalonia.VisualTree;
 
 namespace PlainBytes.Ui;
 
@@ -81,6 +82,13 @@ internal sealed class SpinnerDrawing : Control
         UpdateStill();
     }
 
+    protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
+    {
+        base.OnDetachedFromVisualTree(e);
+        // The animation ends here. In a tab or a popup the styles stay applied, so only a change starts it again.
+        PseudoClasses.Set(Still, true);
+    }
+
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
     {
         base.OnPropertyChanged(change);
@@ -121,7 +129,7 @@ internal sealed class SpinnerDrawing : Control
     private void UpdateStill()
     {
         _isStill = ReduceMotion ?? SystemMotion.IsReduced;
-        PseudoClasses.Set(Still, _isStill);
+        PseudoClasses.Set(Still, _isStill || !this.IsAttachedToVisualTree());
         InvalidateVisual();
     }
 }

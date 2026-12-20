@@ -2,6 +2,7 @@ using Avalonia;
 using Avalonia.Automation;
 using Avalonia.Automation.Peers;
 using Avalonia.Controls;
+using Avalonia.Controls.Primitives;
 using Avalonia.Headless;
 using Avalonia.Headless.XUnit;
 using Avalonia.Media;
@@ -118,6 +119,52 @@ public class SpinnerTests
         Assert.True(await scene.Moves());
     }
 
+    // Both keep their content in the logical tree, so its styles stay applied.
+    [AvaloniaTheory]
+    [InlineData("tab", false, false)]
+    [InlineData("tab", true, false)]
+    [InlineData("popup", false, false)]
+    [InlineData("popup", true, false)]
+    [InlineData("tab", false, true)]
+    [InlineData("popup", false, true)]
+    public async Task It_turns_each_time_a_tab_or_a_popup_shows_it(string place, bool isInStatus, bool changesWhileAway)
+    {
+        Control content = isInStatus ? new ContentControl { Content = "running", Classes = { "status", "running" } } : new PathIcon { Classes = { "spinner" } };
+        var tabs = new TabControl { Items = { new TabItem { Header = "Run" }, new TabItem { Header = "Log", Content = "Log" } } };
+        var popup = new Popup();
+        if (place == "tab") ((TabItem)tabs.Items[0]!).Content = content;
+        else popup.Child = content;
+        var window = Show(new Panel { Children = { tabs, popup } }, "Light", 400, 300);
+        try
+        {
+            for (var i = 0; i < 3; i++)
+            {
+                SetShown(true);
+                await Scene.Frames(3);
+                var drawing = content.GetVisualDescendants().OfType<Control>().Single(control => control.GetType().Name == "SpinnerDrawing");
+                Assert.True(await Scene.Moves(drawing), $"It stands still the {i + 1}. time");
+
+                SetShown(false);
+                await Scene.Frames(2);
+                Assert.False(await Scene.Moves(drawing));
+                // A change of the setting while it is away doesn't start it too early.
+                if (changesWhileAway) window.Resources[Key] = true;
+                if (changesWhileAway) window.Resources[Key] = false;
+                await Scene.Frames(2);
+            }
+        }
+        finally
+        {
+            window.Close();
+        }
+
+        void SetShown(bool isShown)
+        {
+            if (place == "tab") tabs.SelectedIndex = isShown ? 0 : 1;
+            else popup.IsOpen = isShown;
+        }
+    }
+
     [AvaloniaTheory]
     [InlineData("l")]
     [InlineData("rhombi l")]
@@ -218,9 +265,13 @@ public class SpinnerTests
         public Control Drawing { get; }
 
         // The drawing is internal to the package.
-        public double Turn => (double)Drawing.GetValue(AvaloniaPropertyRegistry.Instance.FindRegistered(Drawing, "Turn")!)!;
+        public double Turn => TurnOf(Drawing);
 
-        public async Task Run(int frames)
+        private static double TurnOf(Control drawing) => (double)drawing.GetValue(AvaloniaPropertyRegistry.Instance.FindRegistered(drawing, "Turn")!)!;
+
+        public Task Run(int frames) => Frames(frames);
+
+        public static async Task Frames(int frames)
         {
             for (var i = 0; i < frames; i++)
             {
@@ -230,13 +281,15 @@ public class SpinnerTests
             }
         }
 
-        public async Task<bool> Moves()
+        public Task<bool> Moves() => Moves(Drawing);
+
+        public static async Task<bool> Moves(Control drawing)
         {
             var turns = new HashSet<double>();
             for (var i = 0; i < 10; i++)
             {
-                turns.Add(Turn);
-                await Run(1);
+                turns.Add(TurnOf(drawing));
+                await Frames(1);
             }
             return turns.Count > 1;
         }

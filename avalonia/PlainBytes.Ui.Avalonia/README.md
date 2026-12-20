@@ -116,7 +116,15 @@ The theme sets Fluent's `ScrollBarSize` to 8. Controls that size their bars from
 
 When the word is beside the spinner, set `AutomationProperties.AccessibilityView="Raw"` on it instead of a name, so a screen reader doesn't say it twice.
 
-A spinner redraws in every frame while it is visible, and stops when it or a parent is hidden. One that is only scrolled out of view keeps running, so hide spinners you don't need.
+A spinner redraws in every frame while it is visible, and stops when it or a parent is hidden. One that is only scrolled out of view or see-through, such as with `Opacity="0"`, keeps redrawing, so set `IsVisible` to hide spinners you don't need.
+
+A spinner is `indigo` wherever it stands, which can't be seen on a `primary` button and hardly on a `danger-fill` one. Give it the colour of the label there, `OnIndigoBrush` or `SurfaceBrush`:
+
+```xml
+<Button Classes="primary">
+    <PathIcon Classes="spinner" Foreground="{DynamicResource OnIndigoBrush}" AutomationProperties.Name="Saving" />
+</Button>
+```
 
 It stands still when the system asks for less motion, which is when "Animation effects" is turned off on Windows or "Reduce motion" is turned on in macOS. The setting is read when a spinner appears. On Linux there is nothing to read, so offer your own setting there. `ReduceMotion` in the app's resources wins over the system on every platform:
 
