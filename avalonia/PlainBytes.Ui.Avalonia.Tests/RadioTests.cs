@@ -1,6 +1,9 @@
+using System.Collections.ObjectModel;
+using System.Windows.Input;
 using Avalonia;
 using Avalonia.Automation.Peers;
 using Avalonia.Controls;
+using Avalonia.Controls.Templates;
 using Avalonia.Headless;
 using Avalonia.Headless.XUnit;
 using Avalonia.Input;
@@ -132,6 +135,146 @@ public class RadioTests
     }
 
     [AvaloniaFact]
+    public void An_option_that_leaves_gives_its_stop_back_and_the_group_gets_a_new_one()
+    {
+        var options = Options(3);
+        options[0].IsChecked = true;
+        var group = Group(options);
+        var elsewhere = new StackPanel();
+        WithWindow(group, window =>
+        {
+            ((StackPanel)group.Parent!).Children.Add(elsewhere);
+            group.Children.Remove(options[0]);
+            _before.Focus();
+            Assert.Equal([options[1], _after], Tab(window, 2));
+
+            group.Children.Remove(options[2]);
+            elsewhere.Children.Add(options[2]);
+            window.CaptureRenderedFrame()?.Dispose();
+            _before.Focus();
+            Assert.Equal([options[1], _after, options[2]], Tab(window, 3));
+        });
+    }
+
+    [AvaloniaFact]
+    public void Options_made_from_items_keep_one_stop_when_items_come_and_go()
+    {
+        var items = new ObservableCollection<string> { "A", "B", "C" };
+        var list = new ItemsControl { ItemsSource = items, ItemTemplate = new FuncDataTemplate<string>((text, _) => new RadioButton { Content = text, GroupName = "after" }) };
+        WithWindow(Group([list]), window =>
+        {
+            Expect("A");
+            items.RemoveAt(0);
+            Expect("B");
+            items.Insert(0, "D");
+            window.CaptureRenderedFrame()?.Dispose();
+            Expect("D");
+
+            void Expect(string first)
+            {
+                _before.Focus();
+                var stops = Tab(window, 2);
+                Assert.Equal(first, Assert.IsType<RadioButton>(stops[0]).Content);
+                Assert.Same(_after, stops[1]);
+            }
+        });
+    }
+
+    [AvaloniaFact]
+    public void The_arrows_click_an_option_once_as_space_does()
+    {
+        var options = Options(2);
+        options[0].IsChecked = true;
+        var (commands, clicks) = (0, 0);
+        options[1].Command = new Command(() => commands++);
+        options[1].Click += (_, _) => clicks++;
+        WithWindow(Group(options), window =>
+        {
+            options[0].Focus(NavigationMethod.Tab);
+            window.KeyPressQwerty(PhysicalKey.ArrowDown, RawInputModifiers.None);
+            window.KeyReleaseQwerty(PhysicalKey.ArrowDown, RawInputModifiers.None);
+            Assert.Equal((true, 1, 1), (options[1].IsChecked, commands, clicks));
+
+            options[0].IsChecked = true;
+            options[1].Focus(NavigationMethod.Tab);
+            window.KeyPressQwerty(PhysicalKey.Space, RawInputModifiers.None);
+            window.KeyReleaseQwerty(PhysicalKey.Space, RawInputModifiers.None);
+            Assert.Equal((true, 2, 2), (options[1].IsChecked, commands, clicks));
+        });
+    }
+
+    [AvaloniaFact]
+    public void Options_in_a_hidden_panel_do_not_count_until_it_shows()
+    {
+        var options = Options(4);
+        foreach (var option in options) option.GroupName = "after";
+        options[0].IsChecked = true;
+        var inner = new StackPanel { Children = { options[0], options[1] }, IsVisible = false };
+        WithWindow(Group([inner, options[2], options[3]]), window =>
+        {
+            _before.Focus();
+            Assert.Equal([options[2], _after], Tab(window, 2));
+            inner.IsVisible = true;
+            window.UpdateLayout();
+            _before.Focus();
+            Assert.Equal([options[0], _after], Tab(window, 2));
+            inner.IsVisible = false;
+            _before.Focus();
+            Assert.Equal([options[2], _after], Tab(window, 2));
+
+            options[3].Focus();
+            window.KeyPressQwerty(PhysicalKey.ArrowDown, RawInputModifiers.None);
+            Assert.True(options[2].IsChecked);
+            Assert.True(options[2].IsFocused);
+        });
+    }
+
+    [AvaloniaFact]
+    public void A_group_inside_another_one_works_on_its_own()
+    {
+        var (outer, inner) = (Options(2), Options(2));
+        outer[0].IsChecked = inner[0].IsChecked = true;
+        WithWindow(Group([outer[0], Group(inner), outer[1]]), window =>
+        {
+            _before.Focus();
+            Assert.Equal([outer[0], inner[0], _after], Tab(window, 3));
+            outer[1].IsChecked = true;
+            _before.Focus();
+            Assert.Equal([inner[0], outer[1], _after], Tab(window, 3));
+
+            foreach (var (from, to) in new[] { (outer[1], outer[0]), (outer[0], outer[1]), (inner[0], inner[1]), (inner[1], inner[0]) })
+            {
+                from.Focus();
+                window.KeyPressQwerty(PhysicalKey.ArrowUp, RawInputModifiers.None);
+                Assert.True(to.IsFocused);
+                Assert.Equal((true, false), (to.IsChecked, from.IsChecked));
+            }
+            Assert.Equal((true, true), (outer[1].IsChecked, inner[0].IsChecked));
+        });
+    }
+
+    [AvaloniaFact]
+    public void Two_group_names_in_one_panel_are_two_groups()
+    {
+        var options = Options(4);
+        foreach (var (option, i) in options.Select((option, i) => (option, i))) option.GroupName = i < 2 ? "after" : "reviewer";
+        options[1].IsChecked = true;
+        WithWindow(Group(options), window =>
+        {
+            _before.Focus();
+            Assert.Equal([options[1], options[2], _after], Tab(window, 3));
+            options[1].Focus();
+            window.KeyPressQwerty(PhysicalKey.ArrowDown, RawInputModifiers.None);
+            Assert.True(options[0].IsFocused);
+            Assert.All(options.Skip(2), option => Assert.False(option.IsChecked));
+
+            options[2].GroupName = "after";
+            _before.Focus();
+            Assert.Equal([options[0], options[3], _after], Tab(window, 3));
+        });
+    }
+
+    [AvaloniaFact]
     public void The_label_names_the_group()
     {
         var group = Group(Options(2));
@@ -209,6 +352,15 @@ public class RadioTests
             group.Classes.Clear();
             Assert.All(options, option => Assert.True(option.IsTabStop));
         });
+    }
+
+    private sealed class Command(Action run) : ICommand
+    {
+        public event EventHandler? CanExecuteChanged { add { } remove { } }
+
+        public bool CanExecute(object? parameter) => true;
+
+        public void Execute(object? parameter) => run();
     }
 
     private static List<RadioButton> Options(int count) => [.. Enumerable.Range(1, count).Select(i => new RadioButton { Content = $"Option {i}" })];

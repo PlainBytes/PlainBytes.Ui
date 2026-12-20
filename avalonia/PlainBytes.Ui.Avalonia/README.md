@@ -173,7 +173,7 @@ With `IsThreeState`, a checkbox without a value shows a bar, for some of several
 </StackPanel>
 ```
 
-Tab stops once, at the chosen option or else the first. The arrow keys choose the next or previous option and pass one that is disabled. Another control between the options, such as a `TextBox`, keeps its own stop. Set `GroupName` when the options are in more than one panel.
+Tab stops once, at the chosen option or else the first. The arrow keys click the next or previous option, so its `Command` runs, and pass one that is disabled or hidden. Another control between the options, such as a `TextBox`, keeps its own stop. Set `GroupName` when the options of one group are in more than one panel or come from a template. Options with another `GroupName`, or in a `radios` panel of their own, are a group with its own stop.
 
 An error text turns the edge of every option red. Avalonia has no data validation for `IsChecked`, so use the `TextBlock` with the class `error`. A `hint` works here too.
 
