@@ -73,7 +73,8 @@ public partial class SamplesTests
                 foreach (var item in Samples.Items(host.Child))
                 {
                     Assert.True(item.Bounds.Width > 0 && item.Bounds.Height > 0, $"{item.Name} has no size");
-                    var area = new Rect(item.TranslatePoint(default, window)!.Value, item.Bounds.Size);
+                    // A pixel outside the frame would be read from other memory.
+                    var area = new Rect(item.TranslatePoint(default, window)!.Value, item.Bounds.Size).Intersect(new Rect(frame.PixelSize.ToSize(1)));
                     Assert.True(Drawn(area).Any(colour => colour != surface), $"{item.Name} draws nothing");
                 }
 
