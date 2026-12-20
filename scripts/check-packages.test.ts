@@ -53,7 +53,23 @@ test('every version that differs is named', (t) => {
 
 test('a tag with another version fails', (t) => {
   assert.deepEqual(checkPackages(pack(t), { ...expected, tag: 'v1.3.0' }), [
-    'The tag is v1.3.0, but packages/ui/package.json says 1.2.3.',
+    'The tag is v1.3.0, expected v1.2.3 from packages/ui/package.json.',
+  ]);
+});
+
+test('a tag without its v fails', (t) => {
+  assert.deepEqual(checkPackages(pack(t), { ...expected, tag: '1.2.3' }), [
+    'The tag is 1.2.3, expected v1.2.3 from packages/ui/package.json.',
+  ]);
+});
+
+test('a pre-release packs, but fails as a release', (t) => {
+  const version = '1.2.3-beta.1';
+  const folder = pack(t, { npm: version, nuget: version });
+  const beta = { version, changelog: `## ${version}\n` };
+  assert.deepEqual(checkPackages(folder, beta), []);
+  assert.deepEqual(checkPackages(folder, { ...beta, tag: `v${version}` }), [
+    "1.2.3-beta.1 is a pre-release, which this release can't publish to npm.",
   ]);
 });
 

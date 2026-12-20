@@ -76,7 +76,7 @@ One GitHub release publishes `@plainbytes/ui` to npm and `PlainBytes.Ui.Avalonia
 2. Publish a GitHub release tagged `v<version>`. `release.yml` runs the whole CI for the tag, then publishes the two packages that CI packed and tested. When the `npm` or `nuget` environment asks for approval, its job waits for it. `pages.yml` deploys the catalogue and `notify-site.yml` refreshes the project on plainbytes.github.io.
 3. Check that the version is on both npmjs.com and nuget.org.
 
-CI stops the release before anything is published when a package version differs from the tag, or when the changelog section is missing.
+CI stops the release before anything is published when a package version differs from the tag, when the changelog section is missing, or when the version is a pre-release such as `1.2.0-beta.1`, which npm would refuse after NuGet has taken it.
 
 The two packages are published by separate jobs, so one can fail while the other is out. Fix the setting of the registry that failed and choose "Re-run failed jobs" on the run, within 30 days. A version that is already out is skipped. A re-run uses the tagged commit, so a mistake in the code or in a workflow needs a new version. A published version can't be replaced.
 

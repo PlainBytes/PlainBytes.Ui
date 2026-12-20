@@ -39,7 +39,9 @@ export function checkPackages(folder: string, expected: { version: string; chang
   }
 
   if (tag) {
-    if (tag.replace(/^v/, '') !== version) problems.push(`The tag is ${tag}, but packages/ui/package.json says ${version}.`);
+    // npm refuses a pre-release without a tag of its own, after NuGet has already taken it.
+    if (version.includes('-')) problems.push(`${version} is a pre-release, which this release can't publish to npm.`);
+    if (tag !== `v${version}`) problems.push(`The tag is ${tag}, expected v${version} from packages/ui/package.json.`);
     if (!changelog.split(/\r?\n/).includes(`## ${version}`)) problems.push(`CHANGELOG.md has no "## ${version}" section.`);
   }
   return problems;
