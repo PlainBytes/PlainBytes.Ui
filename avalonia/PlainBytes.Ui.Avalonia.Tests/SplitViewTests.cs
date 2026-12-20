@@ -199,6 +199,51 @@ public class SplitViewTests
         }
     }
 
+    [AvaloniaFact]
+    public void Content_taken_out_of_the_frame_is_whole_again()
+    {
+        var grid = new Grid();
+        var (frame, plain) = (new Border { Classes = { "split" }, Width = 200, Child = grid }, new Border { Width = 600 });
+        InWindow(new StackPanel { Children = { frame, plain } }, window =>
+        {
+            Assert.NotNull(grid.Clip);
+            frame.Child = null;
+            plain.Child = grid;
+            window.UpdateLayout();
+            Assert.Null(grid.Clip);
+
+            plain.Child = null;
+            frame.Child = grid;
+            window.UpdateLayout();
+            Assert.NotNull(grid.Clip);
+            frame.Classes.Remove("split");
+            window.UpdateLayout();
+            Assert.Null(grid.Clip);
+        });
+    }
+
+    [AvaloniaFact]
+    public void A_clip_that_the_app_set_is_left_alone()
+    {
+        var clips = new[] { new RectangleGeometry(new Rect(0, 0, 10, 10)), new RectangleGeometry(new Rect(0, 0, 20, 20)) };
+        var grid = new Grid { Clip = clips[0] };
+        var frame = new Border { Classes = { "split" }, Child = grid };
+        InWindow(frame, window =>
+        {
+            Assert.Same(clips[0], grid.Clip);
+            grid.Clip = null;
+            frame.Width = 300;
+            window.UpdateLayout();
+            Assert.NotNull(grid.Clip);
+            grid.Clip = clips[1];
+            frame.Width = 400;
+            window.UpdateLayout();
+            Assert.Same(clips[1], grid.Clip);
+            frame.Child = null;
+            Assert.Same(clips[1], grid.Clip);
+        });
+    }
+
     private static void InWindow(Control content, Action<Window> check)
     {
         var window = Show(content, "Light", Whole);

@@ -4,7 +4,6 @@ using Avalonia.Controls.Primitives;
 using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Layout;
-using Avalonia.Media;
 
 namespace PlainBytes.Ui;
 
@@ -119,38 +118,5 @@ internal sealed class SplitterKeys : AvaloniaObject
         {
             if (lengths.TryGetValue(definition, out var length)) definition.SetValue(definition is ColumnDefinition ? ColumnDefinition.WidthProperty : RowDefinition.HeightProperty, length);
         }
-    }
-}
-
-/// <summary>
-/// Cuts the content of a <see cref="Border"/> along the inside of its line. A Border cuts along the outside only, so
-/// content with a fill of its own would cover the line at the rounded corners. The theme turns it on.
-/// </summary>
-internal sealed class InnerClip : AvaloniaObject
-{
-    public static readonly AttachedProperty<bool> IsEnabledProperty =
-        AvaloniaProperty.RegisterAttached<InnerClip, Border, bool>("IsEnabled");
-
-    static InnerClip()
-    {
-        IsEnabledProperty.Changed.AddClassHandler<Border>((border, change) =>
-        {
-            border.LayoutUpdated -= OnLayoutUpdated;
-            if (change.NewValue is true) border.LayoutUpdated += OnLayoutUpdated;
-            else if (border.Child is { } child) child.ClearValue(Visual.ClipProperty);
-        });
-    }
-
-    public static bool GetIsEnabled(Border border) => border.GetValue(IsEnabledProperty);
-
-    public static void SetIsEnabled(Border border, bool value) => border.SetValue(IsEnabledProperty, value);
-
-    private static void OnLayoutUpdated(object? sender, EventArgs e)
-    {
-        if (sender is not Border { Child: { } child } border) return;
-        var radius = Math.Max(0, border.CornerRadius.TopLeft - border.BorderThickness.Left);
-        var inside = new Rect(border.Bounds.Size).Deflate(border.BorderThickness).Translate(-child.Bounds.Position);
-        if (child.Clip is RectangleGeometry clip && clip.Rect == inside && clip.RadiusX == radius) return;
-        child.Clip = new RectangleGeometry(inside, radius, radius);
     }
 }
