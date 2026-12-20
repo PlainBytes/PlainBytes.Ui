@@ -69,6 +69,23 @@ public class EmptyStateTests
         Assert.Equal([2, 0], texts.Select(text => ControlAutomationPeer.CreatePeerForElement(text).GetHeadingLevel()));
     }
 
+    [AvaloniaFact]
+    public void A_spinner_stays_a_spinner()
+    {
+        var spinner = new PathIcon { Classes = { "spinner", "l" } };
+        var window = Show(new StackPanel { Classes = { "empty" }, Children = { spinner, new TextBlock { Text = "Loading" } } }, "Light", 400, 300);
+        try
+        {
+            Assert.Equal(new Size(32, 32), spinner.Bounds.Size);
+            Assert.Equal(Resource<Color>("Indigo"), ColourOf(spinner.Foreground));
+            Assert.True(ControlAutomationPeer.CreatePeerForElement(spinner).IsContentElement());
+        }
+        finally
+        {
+            window.Close();
+        }
+    }
+
     private sealed class Scene
     {
         public Scene(string variant)

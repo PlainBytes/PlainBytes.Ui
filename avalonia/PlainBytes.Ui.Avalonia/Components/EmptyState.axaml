@@ -13,7 +13,7 @@
         <Setter Property="HorizontalAlignment" Value="Center" />
     </Style>
 
-    <Style Selector="StackPanel.empty > PathIcon">
+    <Style Selector="StackPanel.empty > PathIcon:not(.spinner)">
         <Setter Property="Width" Value="{DynamicResource EmptyStateGlyphSize}" />
         <Setter Property="Height" Value="{DynamicResource EmptyStateGlyphSize}" />
         <Setter Property="Foreground" Value="{DynamicResource LineStrongBrush}" />
