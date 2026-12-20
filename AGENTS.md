@@ -44,25 +44,27 @@ A new component, variant or state lands on both sides in one pull request. If it
 
 To add a component to Avalonia:
 
-1. Write its theme in `avalonia/PlainBytes.Ui.Avalonia/Components/`.
+1. Write its theme in `avalonia/PlainBytes.Ui.Avalonia/Components/`, and add a `StyleInclude` for it to `PlainBytesTheme.axaml`. Without that line the theme isn't used. Other branches add their line there too, so keep them all when you merge.
 2. Add `Samples/<Name>.axaml` to the gallery. Show what `preview.html` shows, in the same order, and give every part to compare an `x:Name`. The gallery lists the file by itself.
 3. In `components/parity.json`, set the entry to `"status": "matched"` and `"items"` to a CSS selector that finds the same parts in the preview. Add `"theme"` when the theme file has another name.
 4. Run `node scripts/parity.ts` after `npm run build`, and look at the images in `avalonia/artifacts/parity/index.html`.
 
-The check pairs the items by order. It compares sizes, spacing, colours, borders, corners, shadows, text, icon bounds and the accessible names that the web sets, in light and dark. Items that can take focus are also compared at hover, pressed and keyboard focus.
+The check pairs the items by order. It compares sizes, spacing, colours, borders, corners, shadows, text, icon bounds, what is hidden behind an opaque box, and the accessible names that the web sets, in light and dark. Items that can take focus are also compared at hover, pressed and keyboard focus.
 
 - It allows less than 1px in sizes, spacing and text baselines, and 2 of 255 in a colour channel. Font sizes, corners, border widths and shadows must be equal. Weight 650 on the web may be 700 on Avalonia.
 - When the sides differ for a real reason, add the difference to the entry's `accepted` list with both values and an approved reason. Never loosen a tolerance. The check fails when an accepted difference no longer occurs.
-- A variant or state that the preview has but one side can't show goes in `notShown`, with a reason.
+- `npm test` fails for a component without an entry, and for a variant or state that the CSS or a theme has and nothing shows. One that can't be shown goes in `notShown` under the name in the message, with an approved reason.
 - A control that draws itself, or a gradient, can't be measured on Avalonia. Set `gallery:Parity.IsDrawing="True"` on it in the sample, and it is compared by its bounds and colour: its `Foreground` has to be one of the colours on the web.
 
 How to match parts that only the CSS draws:
 
 - **Chevron or tick made of borders:** a turned `Border` with the same edges, or a `Path`. Both are compared by the bounds of what they paint, so don't use a `PathIcon`, which counts as its whole box.
-- **SVG:** a `PathIcon` for one colour, or a `Panel` or `Viewbox` of `Path` controls for several. They are compared by the bounds of the whole icon and its colours.
+- **SVG:** a `PathIcon` for one colour, with the strokes as outlines and `M0 0M24 24` in front of the data. That is the frame of the 24px grid; without it the icon is stretched, and the check fails. Use a `Panel` or `Viewbox` of `Path` controls for several. They are compared by the bounds of the whole icon, the part of it that is drawn, and its colours.
 - **Slider:** the whole track is one box and the filled part is a second box over it, which ends at the middle of the thumb. The check presses the thumb, so nothing moves.
 - **Progress bar:** the track and the filled part are two boxes.
 - **Spinner:** the web shows its still look for reduced motion. Mark the Avalonia control as a drawing, so its moment doesn't matter.
+- **Focus ring round one part only**, such as the box of a checkbox: set `FocusAdorner` to `{x:Null}` on the control, and put a `Border` for the ring in the template, shown at `:focus-visible`. Its margin and corners have to match the outline on the web: the offset and the width outside the part, and the part's radius plus both. A control with the ring round all of it needs nothing, but must not clip.
+- **List or tree:** Tab stops at one row, the selected one, or else the first. In the sample, set `IsSelected` on the row that has `tabindex="0"` in the preview. Avalonia's `ListBox` and `TreeView` do the rest, so a row needs no setting of its own. Only that row is compared at hover, pressed and focus.
 - **Open tooltip:** put a `ToolTip` in a `Popup` with `IsOpen="True"`. `ToolTip.IsOpen` in a sample does nothing, because the window isn't shown yet. A tooltip that waits before it opens stays closed while the check hovers.
 
 ## Releasing

@@ -140,16 +140,18 @@ Spinners, status marks, tags, pane headers, steppers and the rest stay plain mar
 - A consumer smoke test: a tiny Astro page and a tiny React and Fluent page install the packed tarballs (`npm pack`) and build.
 - xUnit with Avalonia's headless platform, in its own CI job: every button kind, size and state against the tokens in both themes, label positions against the browser's, scroll bars, and the package contents. One test fails when a theme hard-codes a value. Others choose every component in the gallery in both themes.
 - An Avalonia consumer: `avalonia/consumer` installs the packed NuGet package and checks the rendered buttons in both themes.
-- The parity check, `scripts/parity.ts`, in its own CI job. It measures each matched `preview.html` in Chromium and its gallery sample on Avalonia's headless platform, at 100% scale, and compares what is painted: boxes, text and icons with their places, sizes and colours. It does so in light and dark, at rest and, for items that can take focus, at hover, pressed and keyboard focus. `components/parity.json` lists every component as matched, pending, skipped or on one side only, with reasons and accepted differences. A missing or undeclared component, variant or sample fails. Each run saves side-by-side images, and `--self-check` runs broken fixtures to prove that the check finds what it should.
+- The parity check, `scripts/parity.ts`, in its own CI job. It measures each matched `preview.html` in Chromium and its gallery sample on Avalonia's headless platform, at 100% scale, and compares what is painted: boxes, text and icons with their places, sizes and colours. It does so in light and dark, at rest and, for items that can take focus, at hover, pressed and keyboard focus. `components/parity.json` lists every component as matched, pending, skipped or on one side only, with reasons and accepted differences. `npm test` runs the part that reads the files, `scripts/parity/presence.test.ts`: it fails for a component, theme or sample without an entry, and for a variant or state that no preview or sample shows. Each run saves side-by-side images, and `--self-check` runs broken fixtures to prove that the check finds what it should.
 
 The parity check has limits:
 
-- Letter shapes and icon outlines aren't compared, only their bounds, text style and colours. The images are there to look at.
-- The order in which things overlap, text carets, scroll bars and motion aren't compared.
+- Letter shapes and icon outlines aren't compared, only their bounds, text style and colours. Another icon of the same size passes. The images are there to look at.
+- Something behind an opaque box fails when the box covers all of it. Other overlaps, text carets, scroll bars and motion aren't compared.
+- Space on the right of a text or icon that differs by less than 1px passes, because it only shows in the width. So does any padding that differs by less than 1px.
+- The offset of an underline and the cursor aren't compared. Neither is movement of a whole item at hover, pressed or focus, because its place on the page is only compared at rest.
 - Effects, masks, background images and several backgrounds on one element can't be measured, so they fail. So does a control that the browser draws itself. One that our CSS styles is measured, with the parts that the browser builds it from, such as the thumb of a slider.
 - A gradient on the web counts as an icon with its colours, and a gradient of one colour as a box. A drawing or gradient on Avalonia is compared by its bounds and one colour.
 - The web is measured with reduced motion. A tooltip that waits before it opens is compared only where the preview shows it open. The list that a `<select>` opens is drawn by the browser and isn't compared.
-- Only what the preview shows is compared. An item that can't take focus is measured at rest only, unless it is disabled, which is also hovered.
+- Only what the preview shows is compared. In a list or tree, only the row that Tab stops at is measured at hover, pressed and focus. An item that can't take focus is measured at rest only, unless it is disabled, which is also hovered.
 - Accessible names are compared where the web sets an `aria-label`. Roles aren't compared.
 
 ## Versioning and release
