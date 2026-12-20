@@ -1,0 +1,356 @@
+<!--
+    Menus and flyouts: the stock MenuFlyout, ContextMenu, Menu and Flyout. The danger class makes a destructive row red.
+    A horizontal menu flyout, which phones show over selected text, keeps Fluent's look.
+-->
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:pb="using:PlainBytes.Ui">
+    <Styles.Resources>
+        <pb:KeyText x:Key="MenuKeyText" />
+
+        <ControlTheme x:Key="{x:Type MenuFlyoutPresenter}" TargetType="MenuFlyoutPresenter">
+            <Setter Property="Background" Value="{DynamicResource SurfaceRaisedBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource LineBrush}" />
+            <Setter Property="BorderThickness" Value="{DynamicResource HairlineThickness}" />
+            <Setter Property="CornerRadius" Value="{DynamicResource RadiusL}" />
+            <Setter Property="Padding" Value="{DynamicResource MenuInset}" />
+            <Setter Property="MinWidth" Value="{DynamicResource MenuMinWidth}" />
+            <Setter Property="MaxWidth" Value="{DynamicResource FlyoutThemeMaxWidth}" />
+            <!-- The shadow is outside the control. -->
+            <Setter Property="ClipToBounds" Value="False" />
+            <Setter Property="pb:ShadowRoom.For" Value="{DynamicResource ShadowOverlay}" />
+            <Setter Property="Margin" Value="{Binding (pb:ShadowRoom.Room), RelativeSource={RelativeSource Self}}" />
+            <Setter Property="Template">
+                <ControlTemplate>
+                    <Border Background="{TemplateBinding Background}"
+                            BorderBrush="{TemplateBinding BorderBrush}"
+                            BorderThickness="{TemplateBinding BorderThickness}"
+                            CornerRadius="{TemplateBinding CornerRadius}"
+                            BoxShadow="{TemplateBinding pb:ShadowRoom.For}"
+                            pb:InnerClip.IsEnabled="True">
+                        <ScrollViewer IsScrollChainingEnabled="False">
+                            <ItemsPresenter x:Name="PART_ItemsPresenter"
+                                            Margin="{TemplateBinding Padding}"
+                                            ItemsPanel="{TemplateBinding ItemsPanel}"
+                                            KeyboardNavigation.TabNavigation="Continue" />
+                        </ScrollViewer>
+                    </Border>
+                </ControlTemplate>
+            </Setter>
+        </ControlTheme>
+
+        <ControlTheme x:Key="{x:Type ContextMenu}" TargetType="ContextMenu">
+            <Setter Property="Background" Value="{DynamicResource SurfaceRaisedBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource LineBrush}" />
+            <Setter Property="BorderThickness" Value="{DynamicResource HairlineThickness}" />
+            <Setter Property="CornerRadius" Value="{DynamicResource RadiusL}" />
+            <Setter Property="Padding" Value="{DynamicResource MenuInset}" />
+            <Setter Property="MinWidth" Value="{DynamicResource MenuMinWidth}" />
+            <Setter Property="MaxWidth" Value="{DynamicResource FlyoutThemeMaxWidth}" />
+            <!-- The shadow is outside the control. -->
+            <Setter Property="ClipToBounds" Value="False" />
+            <Setter Property="pb:ShadowRoom.For" Value="{DynamicResource ShadowOverlay}" />
+            <Setter Property="Margin" Value="{Binding (pb:ShadowRoom.Room), RelativeSource={RelativeSource Self}}" />
+            <Setter Property="Focusable" Value="True" />
+            <Setter Property="WindowManagerAddShadowHint" Value="False" />
+            <Setter Property="Template">
+                <ControlTemplate>
+                    <Border Background="{TemplateBinding Background}"
+                            BorderBrush="{TemplateBinding BorderBrush}"
+                            BorderThickness="{TemplateBinding BorderThickness}"
+                            CornerRadius="{TemplateBinding CornerRadius}"
+                            BoxShadow="{TemplateBinding pb:ShadowRoom.For}"
+                            pb:InnerClip.IsEnabled="True">
+                        <ScrollViewer IsScrollChainingEnabled="False">
+                            <ItemsPresenter x:Name="PART_ItemsPresenter"
+                                            Margin="{TemplateBinding Padding}"
+                                            ItemsPanel="{TemplateBinding ItemsPanel}"
+                                            KeyboardNavigation.TabNavigation="Continue" />
+                        </ScrollViewer>
+                    </Border>
+                </ControlTemplate>
+            </Setter>
+        </ControlTheme>
+
+        <ControlTheme x:Key="{x:Type MenuItem}" TargetType="MenuItem">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="Foreground" Value="{DynamicResource InkBrush}" />
+            <Setter Property="FontFamily" Value="{DynamicResource TypeAppBodyFamily}" />
+            <Setter Property="FontSize" Value="{DynamicResource TypeAppBodySize}" />
+            <Setter Property="FontWeight" Value="{DynamicResource TypeAppBodyWeight}" />
+            <Setter Property="MinHeight" Value="{DynamicResource ControlM}" />
+            <Setter Property="Padding" Value="{DynamicResource MenuItemPadding}" />
+            <Setter Property="CornerRadius" Value="{DynamicResource RadiusS}" />
+            <Setter Property="Cursor" Value="Hand" />
+            <!-- The fill shows the focus, as on the web. -->
+            <Setter Property="FocusAdorner" Value="{x:Null}" />
+            <Setter Property="Template">
+                <ControlTemplate>
+                    <Panel>
+                        <Border x:Name="PART_LayoutRoot"
+                                Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="{TemplateBinding CornerRadius}"
+                                Padding="{TemplateBinding Padding}">
+                            <Grid ColumnDefinitions="Auto,Auto,*,Auto,Auto">
+                                <Panel x:Name="Mark"
+                                       IsVisible="False"
+                                       Width="{DynamicResource IconS}"
+                                       Height="{DynamicResource IconS}"
+                                       Margin="{DynamicResource MenuIconGap}"
+                                       VerticalAlignment="Center">
+                                    <PathIcon x:Name="Tick"
+                                              IsVisible="False"
+                                              Width="{DynamicResource IconS}"
+                                              Height="{DynamicResource IconS}"
+                                              Foreground="{TemplateBinding Foreground}"
+                                              Data="M0 0M24 24M5 11.44L9.5 15.94L19 6.44L20.06 7.5L9.5 18.06L3.94 12.5Z" />
+                                    <Border x:Name="Square"
+                                            IsVisible="False"
+                                            Width="{DynamicResource StatusMark}"
+                                            Height="{DynamicResource StatusMark}"
+                                            CornerRadius="{DynamicResource RadiusXs}"
+                                            Background="{TemplateBinding Foreground}"
+                                            HorizontalAlignment="Center"
+                                            VerticalAlignment="Center" />
+                                </Panel>
+                                <!-- Any content, such as a check box, gets the size of an icon. -->
+                                <Viewbox x:Name="IconBox"
+                                         Grid.Column="1"
+                                         IsVisible="False"
+                                         Width="{DynamicResource IconS}"
+                                         Height="{DynamicResource IconS}"
+                                         Margin="{DynamicResource MenuIconGap}"
+                                         StretchDirection="DownOnly"
+                                         VerticalAlignment="Center">
+                                    <ContentPresenter x:Name="PART_IconPresenter" Content="{TemplateBinding Icon}" />
+                                </Viewbox>
+                                <ContentPresenter x:Name="PART_HeaderPresenter"
+                                                  Grid.Column="2"
+                                                  Content="{TemplateBinding Header}"
+                                                  ContentTemplate="{TemplateBinding HeaderTemplate}"
+                                                  RecognizesAccessKey="True"
+                                                  VerticalAlignment="Center" />
+                                <TextBlock x:Name="PART_InputGestureText"
+                                           Grid.Column="3"
+                                           Margin="{DynamicResource MenuKeyGap}"
+                                           Text="{TemplateBinding InputGesture, Converter={StaticResource MenuKeyText}}"
+                                           FontFamily="{DynamicResource FontMono}"
+                                           FontSize="{DynamicResource MenuKeySize}"
+                                           FontWeight="{DynamicResource MenuKeyWeight}"
+                                           Foreground="{DynamicResource InkMutedBrush}"
+                                           VerticalAlignment="Center" />
+                                <PathIcon x:Name="PART_ChevronPath"
+                                          Grid.Column="4"
+                                          Width="{DynamicResource IconS}"
+                                          Height="{DynamicResource IconS}"
+                                          Margin="{DynamicResource MenuKeyGap}"
+                                          Foreground="{DynamicResource InkMutedBrush}"
+                                          VerticalAlignment="Center"
+                                          Data="M0 0M24 24M16.06 12L10.53 6.47L10 5.94L8.94 7L13.94 12L8.94 17L10 18.06L16.06 12Z" />
+                            </Grid>
+                        </Border>
+                        <Popup x:Name="PART_Popup"
+                               Placement="RightEdgeAlignedTop"
+                               VerticalOffset="{DynamicResource MenuSubmenuOffset}"
+                               IsLightDismissEnabled="False"
+                               WindowManagerAddShadowHint="False"
+                               IsOpen="{TemplateBinding IsSubMenuOpen, Mode=TwoWay}">
+                            <Border x:Name="SubmenuPanel"
+                                    MinWidth="{DynamicResource MenuMinWidth}"
+                                    MaxWidth="{DynamicResource FlyoutThemeMaxWidth}"
+                                    Background="{DynamicResource SurfaceRaisedBrush}"
+                                    BorderBrush="{DynamicResource LineBrush}"
+                                    BorderThickness="{DynamicResource HairlineThickness}"
+                                    CornerRadius="{DynamicResource RadiusL}"
+                                    BoxShadow="{DynamicResource ShadowOverlay}"
+                                    pb:ShadowRoom.For="{DynamicResource ShadowOverlay}"
+                                    Margin="{Binding (pb:ShadowRoom.Room), RelativeSource={RelativeSource Self}}"
+                                    pb:InnerClip.IsEnabled="True">
+                                <ScrollViewer IsScrollChainingEnabled="False">
+                                    <ItemsPresenter x:Name="PART_ItemsPresenter"
+                                                    Margin="{DynamicResource MenuInset}"
+                                                    ItemsPanel="{TemplateBinding ItemsPanel}" />
+                                </ScrollViewer>
+                            </Border>
+                        </Popup>
+                    </Panel>
+                </ControlTemplate>
+            </Setter>
+
+            <Style Selector="^:icon /template/ Viewbox#IconBox">
+                <Setter Property="IsVisible" Value="True" />
+            </Style>
+            <!-- The place stays when the choice is off, so the label doesn't move. -->
+            <Style Selector="^:toggle /template/ Panel#Mark, ^:radio /template/ Panel#Mark">
+                <Setter Property="IsVisible" Value="True" />
+            </Style>
+            <Style Selector="^:toggle:checked /template/ PathIcon#Tick, ^:radio:checked /template/ Border#Square">
+                <Setter Property="IsVisible" Value="True" />
+            </Style>
+            <Style Selector="^:empty /template/ PathIcon#PART_ChevronPath">
+                <Setter Property="IsVisible" Value="False" />
+            </Style>
+            <Style Selector="^:selected, ^:open">
+                <Setter Property="Background" Value="{DynamicResource SurfaceHoverBrush}" />
+            </Style>
+            <Style Selector="^.danger">
+                <Setter Property="Foreground" Value="{DynamicResource SignalFailBrush}" />
+            </Style>
+            <Style Selector="^:disabled">
+                <Setter Property="Foreground" Value="{DynamicResource InkMutedBrush}" />
+                <Setter Property="Background" Value="Transparent" />
+            </Style>
+            <!-- A MenuItem with the header "-". -->
+            <Style Selector="^:separator">
+                <Setter Property="MinHeight" Value="0" />
+                <Setter Property="Template">
+                    <ControlTemplate>
+                        <Separator />
+                    </ControlTemplate>
+                </Setter>
+            </Style>
+        </ControlTheme>
+
+        <ControlTheme x:Key="MenuBarItemTheme" TargetType="MenuItem">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="Foreground" Value="{DynamicResource InkBrush}" />
+            <Setter Property="FontFamily" Value="{DynamicResource TypeAppBodyFamily}" />
+            <Setter Property="FontSize" Value="{DynamicResource TypeAppBodySize}" />
+            <Setter Property="FontWeight" Value="{DynamicResource TypeAppBodyWeight}" />
+            <Setter Property="Padding" Value="{DynamicResource MenuItemPadding}" />
+            <Setter Property="CornerRadius" Value="{DynamicResource RadiusS}" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="FocusAdorner" Value="{x:Null}" />
+            <Setter Property="Template">
+                <ControlTemplate>
+                    <Border x:Name="PART_LayoutRoot"
+                            Background="{TemplateBinding Background}"
+                            BorderBrush="{TemplateBinding BorderBrush}"
+                            BorderThickness="{TemplateBinding BorderThickness}"
+                            CornerRadius="{TemplateBinding CornerRadius}"
+                            Padding="{TemplateBinding Padding}">
+                        <Panel>
+                            <ContentPresenter x:Name="PART_HeaderPresenter"
+                                              Content="{TemplateBinding Header}"
+                                              ContentTemplate="{TemplateBinding HeaderTemplate}"
+                                              RecognizesAccessKey="True"
+                                              VerticalAlignment="Center" />
+                            <Popup x:Name="PART_Popup"
+                                   Placement="BottomEdgeAlignedLeft"
+                                   PlacementTarget="PART_LayoutRoot"
+                                   IsLightDismissEnabled="True"
+                                   OverlayInputPassThroughElement="{Binding $parent[Menu]}"
+                                   WindowManagerAddShadowHint="False"
+                                   IsOpen="{TemplateBinding IsSubMenuOpen, Mode=TwoWay}">
+                                <Border x:Name="SubmenuPanel"
+                                        MinWidth="{DynamicResource MenuMinWidth}"
+                                        MaxWidth="{DynamicResource FlyoutThemeMaxWidth}"
+                                        Background="{DynamicResource SurfaceRaisedBrush}"
+                                        BorderBrush="{DynamicResource LineBrush}"
+                                        BorderThickness="{DynamicResource HairlineThickness}"
+                                        CornerRadius="{DynamicResource RadiusL}"
+                                        BoxShadow="{DynamicResource ShadowOverlay}"
+                                        pb:ShadowRoom.For="{DynamicResource ShadowOverlay}"
+                                        Margin="{Binding (pb:ShadowRoom.Room), RelativeSource={RelativeSource Self}}"
+                                        pb:InnerClip.IsEnabled="True">
+                                    <ScrollViewer IsScrollChainingEnabled="False">
+                                        <ItemsPresenter x:Name="PART_ItemsPresenter"
+                                                        Margin="{DynamicResource MenuInset}"
+                                                        ItemsPanel="{TemplateBinding ItemsPanel}" />
+                                    </ScrollViewer>
+                                </Border>
+                            </Popup>
+                        </Panel>
+                    </Border>
+                </ControlTemplate>
+            </Setter>
+
+            <Style Selector="^:selected, ^:open">
+                <Setter Property="Background" Value="{DynamicResource SurfaceHoverBrush}" />
+            </Style>
+            <Style Selector="^:disabled">
+                <Setter Property="Foreground" Value="{DynamicResource InkMutedBrush}" />
+                <Setter Property="Background" Value="Transparent" />
+            </Style>
+        </ControlTheme>
+
+        <ControlTheme x:Key="{x:Type Menu}" TargetType="Menu">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="Height" Value="{DynamicResource ControlM}" />
+            <Setter Property="ItemContainerTheme" Value="{StaticResource MenuBarItemTheme}" />
+            <Setter Property="Template">
+                <ControlTemplate>
+                    <Border Background="{TemplateBinding Background}"
+                            BorderBrush="{TemplateBinding BorderBrush}"
+                            BorderThickness="{TemplateBinding BorderThickness}"
+                            CornerRadius="{TemplateBinding CornerRadius}"
+                            Padding="{TemplateBinding Padding}">
+                        <ItemsPresenter x:Name="PART_ItemsPresenter"
+                                        ItemsPanel="{TemplateBinding ItemsPanel}"
+                                        KeyboardNavigation.TabNavigation="Continue" />
+                    </Border>
+                </ControlTemplate>
+            </Setter>
+        </ControlTheme>
+
+        <ControlTheme x:Key="{x:Type FlyoutPresenter}" TargetType="FlyoutPresenter">
+            <Setter Property="Background" Value="{DynamicResource SurfaceRaisedBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource LineBrush}" />
+            <Setter Property="BorderThickness" Value="{DynamicResource HairlineThickness}" />
+            <Setter Property="CornerRadius" Value="{DynamicResource RadiusL}" />
+            <Setter Property="Foreground" Value="{DynamicResource InkBrush}" />
+            <Setter Property="FontFamily" Value="{DynamicResource TypeAppBodyFamily}" />
+            <Setter Property="FontSize" Value="{DynamicResource TypeAppBodySize}" />
+            <Setter Property="FontWeight" Value="{DynamicResource TypeAppBodyWeight}" />
+            <Setter Property="Padding" Value="{DynamicResource FlyoutInset}" />
+            <Setter Property="MaxWidth" Value="{DynamicResource FlyoutThemeMaxWidth}" />
+            <Setter Property="MaxHeight" Value="{DynamicResource FlyoutThemeMaxHeight}" />
+            <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+            <Setter Property="VerticalContentAlignment" Value="Stretch" />
+            <Setter Property="ScrollViewer.HorizontalScrollBarVisibility" Value="Auto" />
+            <Setter Property="ScrollViewer.VerticalScrollBarVisibility" Value="Auto" />
+            <!-- The shadow is outside the control. -->
+            <Setter Property="ClipToBounds" Value="False" />
+            <Setter Property="pb:ShadowRoom.For" Value="{DynamicResource ShadowOverlay}" />
+            <Setter Property="Margin" Value="{Binding (pb:ShadowRoom.Room), RelativeSource={RelativeSource Self}}" />
+            <Setter Property="Template">
+                <ControlTemplate>
+                    <Border x:Name="LayoutRoot"
+                            Background="{TemplateBinding Background}"
+                            BorderBrush="{TemplateBinding BorderBrush}"
+                            BorderThickness="{TemplateBinding BorderThickness}"
+                            CornerRadius="{TemplateBinding CornerRadius}"
+                            BoxShadow="{TemplateBinding pb:ShadowRoom.For}"
+                            pb:InnerClip.IsEnabled="True">
+                        <ScrollViewer HorizontalScrollBarVisibility="{TemplateBinding (ScrollViewer.HorizontalScrollBarVisibility)}"
+                                      VerticalScrollBarVisibility="{TemplateBinding (ScrollViewer.VerticalScrollBarVisibility)}">
+                            <ContentPresenter x:Name="PART_ContentPresenter"
+                                              Margin="{TemplateBinding Padding}"
+                                              Content="{TemplateBinding Content}"
+                                              ContentTemplate="{TemplateBinding ContentTemplate}"
+                                              HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                              VerticalAlignment="{TemplateBinding VerticalContentAlignment}" />
+                        </ScrollViewer>
+                    </Border>
+                </ControlTemplate>
+            </Setter>
+        </ControlTheme>
+    </Styles.Resources>
+
+    <!-- A control theme can't reach the icon. -->
+    <Style Selector="MenuItem > PathIcon">
+        <Setter Property="Width" Value="{DynamicResource IconS}" />
+        <Setter Property="Height" Value="{DynamicResource IconS}" />
+        <Setter Property="Foreground" Value="{DynamicResource InkMutedBrush}" />
+    </Style>
+    <Style Selector="MenuItem.danger:not(:disabled) > PathIcon">
+        <Setter Property="Foreground" Value="{DynamicResource SignalFailBrush}" />
+    </Style>
+    <Style Selector="MenuFlyoutPresenter Separator, ContextMenu Separator, MenuItem Separator">
+        <Setter Property="Background" Value="{DynamicResource LineBrush}" />
+        <Setter Property="Height" Value="{DynamicResource Hairline}" />
+        <Setter Property="Margin" Value="{DynamicResource MenuSeparatorGap}" />
+    </Style>
+</Styles>

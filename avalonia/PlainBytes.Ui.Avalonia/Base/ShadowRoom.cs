@@ -149,6 +149,8 @@ internal sealed class ShadowRoom : AvaloniaObject
         }
         window = next;
         if (window is null) return;
+        // Without a background, a press in the room would reach nothing.
+        if (window.Background is null) window.SetCurrentValue(TemplatedControl.BackgroundProperty, Brushes.Transparent);
         window.PositionChanged += OnWindowMoved;
         window.LayoutUpdated += OnWindowMoved;
     }

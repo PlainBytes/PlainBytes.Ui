@@ -109,9 +109,8 @@
         <Setter Property="ScrollViewer.AllowAutoHide" Value="False" />
     </Style>
 
-    <!-- Fluent's rounded popups, whose corners the square thumb would stick out of. -->
-    <Style Selector="AutoCompleteBox /template/ Border#PART_SuggestionsContainer,
-                     FlyoutPresenter /template/ Border#LayoutRoot">
+    <!-- Fluent's rounded popup, whose corners the square thumb would stick out of. -->
+    <Style Selector="AutoCompleteBox /template/ Border#PART_SuggestionsContainer">
         <Setter Property="ClipToBounds" Value="True" />
     </Style>
 </Styles>

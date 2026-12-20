@@ -500,4 +500,15 @@
   <x:Double x:Key="AppShellHeaderHeight">56</x:Double>
   <Thickness x:Key="AppShellHeaderPadding">24,12,24,12</Thickness>
   <Thickness x:Key="AppShellBodyPadding">24,16,24,16</Thickness>
+  <x:Double x:Key="MenuMinWidth">200</x:Double>
+  <Thickness x:Key="MenuInset">4,4,4,4</Thickness>
+  <Thickness x:Key="MenuItemPadding">10,0</Thickness>
+  <x:Double x:Key="MenuItemGap">10</x:Double>
+  <Thickness x:Key="MenuIconGap">0,0,10,0</Thickness>
+  <Thickness x:Key="MenuKeyGap">10,0,0,0</Thickness>
+  <x:Double x:Key="MenuKeySize">11</x:Double>
+  <FontWeight x:Key="MenuKeyWeight">500</FontWeight>
+  <Thickness x:Key="MenuSeparatorGap">0,4,0,4</Thickness>
+  <x:Double x:Key="MenuSubmenuOffset">-5</x:Double>
+  <Thickness x:Key="FlyoutInset">12,12,12,12</Thickness>
 </ResourceDictionary>

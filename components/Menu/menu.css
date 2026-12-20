@@ -1,8 +1,21 @@
 /* Menu */
-.pb-menu { display: grid; min-width: 200px; padding: 4px; background: var(--surface-raised); border: var(--hairline) solid var(--line); border-radius: var(--radius-l); box-shadow: var(--shadow-overlay); }
-.pb-menu__item { display: flex; align-items: center; gap: 10px; min-height: var(--control-m); padding: 0 10px; border: 0; border-radius: var(--radius-s); background: none; color: var(--ink); font: 400 14px/1 var(--font-sans); text-align: left; cursor: pointer; }
+.pb-menu { display: grid; min-width: var(--menu-min-width); padding: var(--menu-inset); background: var(--surface-raised); border: var(--hairline) solid var(--line); border-radius: var(--radius-l); box-shadow: var(--shadow-overlay); }
+.pb-menu__item { display: flex; align-items: center; gap: var(--menu-item-gap); min-height: var(--control-m); padding: 0 var(--menu-item-padding); border: 0; border-radius: var(--radius-s); background: none; color: var(--ink); font: var(--type-app-body-weight) var(--type-app-body-size)/1 var(--font-sans); text-align: left; cursor: pointer; }
 .pb-menu__item:hover, .pb-menu__item:focus-visible { background: var(--surface-hover); outline: none; }
 .pb-menu__item .pb-icon { color: var(--ink-muted); }
-.pb-menu__item kbd { margin-left: auto; font: 500 11px/1 var(--font-mono); color: var(--ink-muted); }
+.pb-menu__item kbd { margin-left: auto; font: var(--menu-key-weight) var(--menu-key-size)/1 var(--font-mono); color: var(--ink-muted); }
 .pb-menu__item--danger, .pb-menu__item--danger .pb-icon { color: var(--signal-fail); }
-.pb-menu__sep { height: var(--hairline); margin: 4px 0; background: var(--line); }
+/* A choice: the mark is a tick, as an icon, or the square of one choice out of several. Its place stays when it's off. */
+.pb-menu__item .pb-menu__mark { flex: none; color: inherit; }
+span.pb-menu__mark { display: grid; place-items: center; width: var(--icon-s); height: var(--icon-s); }
+span.pb-menu__mark::before { content: ""; width: var(--status-mark); height: var(--status-mark); border-radius: var(--radius-xs); background: currentColor; }
+.pb-menu__item[aria-checked="false"] .pb-menu__mark { visibility: hidden; }
+/* A row that opens a submenu keeps its fill while that is open. */
+.pb-menu__item[aria-expanded="true"] { background: var(--surface-hover); }
+.pb-menu__item .pb-menu__more { margin-left: auto; }
+.pb-menu__item:disabled, .pb-menu__item:disabled .pb-icon { color: var(--ink-muted); }
+.pb-menu__item:disabled { background: none; cursor: not-allowed; }
+.pb-menu__sep { height: var(--hairline); margin: var(--menu-separator-gap); background: var(--line); }
+@media (forced-colors: active) {
+  span.pb-menu__mark::before { background: CanvasText; }
+}

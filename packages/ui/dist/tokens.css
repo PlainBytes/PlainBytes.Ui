@@ -163,6 +163,17 @@
   --app-shell-header-height: 56px;
   --app-shell-header-padding: var(--space-3) var(--space-6);
   --app-shell-body-padding: var(--space-4) var(--space-6);
+  --menu-min-width: 200px;
+  --menu-inset: var(--space-1);
+  --menu-item-padding: 10px;
+  --menu-item-gap: 10px;
+  --menu-icon-gap: 0 10px 0 0;
+  --menu-key-gap: 0 0 0 10px;
+  --menu-key-size: 11px;
+  --menu-key-weight: 500;
+  --menu-separator-gap: var(--space-1) 0;
+  --menu-submenu-offset: -5px;
+  --flyout-inset: var(--space-3);
 }
 
 :root, :root[data-theme="light"] {

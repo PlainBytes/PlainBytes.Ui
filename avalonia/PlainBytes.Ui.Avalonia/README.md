@@ -29,7 +29,7 @@ Light and dark follow the app's theme variant, which follows the system unless y
 - The design tokens, as resources.
 - Archivo in weights 400, 500, 600 and 700, and JetBrains Mono in 400 and 500, as `FontSans` and `FontMono`. Both fonts are in the package.
 - The Fluent accent, corner radii and focus ring.
-- The look of buttons, icon buttons, fields, text inputs, selects, checkboxes, switches, radio buttons, number inputs, sliders, tabs, tooltips and scroll bars, and the parts of an app's layout below. Other controls keep their Fluent look, with the accent, radii and font above.
+- The look of buttons, icon buttons, fields, text inputs, selects, checkboxes, switches, radio buttons, number inputs, sliders, tabs, tooltips, menus, flyouts and scroll bars, and the parts of an app's layout below. Other controls keep their Fluent look, with the accent, radii and font above.
 
 ## Buttons
 
@@ -116,6 +116,54 @@ Set `ToolTip.Tip` on any control that can take the focus or the pointer:
 - Use a few words. A text longer than 320px, such as a path, wraps.
 - With `ToolTip.ServiceEnabled="False"`, your app opens and closes it, and the keyboard does neither.
 - A screen reader gets a tooltip that is only text as the help text of the control.
+
+## Menus
+
+`MenuFlyout`, `ContextMenu` and `Menu` need no class:
+
+```xml
+<Button Classes="icon" AutomationProperties.Name="More">
+    <Button.Flyout>
+        <MenuFlyout Placement="BottomEdgeAlignedRight">
+            <MenuItem Header="Run again" InputGesture="Ctrl+R">
+                <MenuItem.Icon>
+                    <PathIcon Data="{StaticResource RunIcon}" />
+                </MenuItem.Icon>
+            </MenuItem>
+            <MenuItem Header="Show timestamps" ToggleType="CheckBox" IsChecked="{Binding ShowTimestamps}" />
+            <MenuItem Header="Sort steps by">
+                <MenuItem Header="Start time" ToggleType="Radio" GroupName="sort" IsChecked="True" />
+                <MenuItem Header="Duration" ToggleType="Radio" GroupName="sort" />
+            </MenuItem>
+            <Separator />
+            <MenuItem Classes="danger" Header="Delete run" />
+        </MenuFlyout>
+    </Button.Flyout>
+    <PathIcon Data="{StaticResource MoreIcon}" />
+</Button>
+```
+
+- `danger` is for a destructive row. Put it last, after a `Separator`.
+- `InputGesture` only shows the shortcut. Add a `KeyBinding` to your window to make it work.
+- `ToggleType` and `IsChecked` make a choice: a tick for `CheckBox`, a square for `Radio`. Don't use both in one menu.
+- A row with rows inside opens a submenu. Keep to one level.
+- The arrow keys skip disabled rows. Escape closes a submenu first and then the menu, and the focus goes back to where it was.
+- A menu with many rows scrolls.
+- A `Menu` is the menu bar of a window, 32px high.
+
+## Flyouts
+
+A plain `Flyout` is a panel with the same edge, corners and shadow, and 12px round its content. Escape closes it.
+
+```xml
+<Button Content="Filter">
+    <Button.Flyout>
+        <Flyout Placement="BottomEdgeAlignedLeft">
+            <CheckBox>Only failed runs</CheckBox>
+        </Flyout>
+    </Button.Flyout>
+</Button>
+```
 
 ## Fields
 
