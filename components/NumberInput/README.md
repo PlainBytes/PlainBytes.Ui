@@ -4,8 +4,7 @@ A field for a number. It looks like the text input in `Field`: 32px tall, `surfa
 
 - Wrap the `<input type="number">` in a `pb-number` span, inside a `pb-field` with its label and its hint or error.
 - The top half of the right side adds one step and the bottom half removes one. Set `min`, `max` and `step` on the input.
-- Hover, focus and invalid look as they do on the text input.
-- Disabled: `surface-sunken` fill, `line` edge, `ink-muted` number and `line-strong` chevrons.
+- Hover, focus, invalid and disabled look as they do on the text input. Disabled chevrons are `line-strong`.
 - Firefox shows its own spin buttons, because they can't be styled.
 
 ## Markup
