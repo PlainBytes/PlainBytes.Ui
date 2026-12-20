@@ -22,6 +22,7 @@ internal sealed class MessageLayout : Panel
 
     private double _sentenceWidth = double.NaN;
     private bool _isStacked;
+    private double _dropped;
     private Control? _actions;
 
     static MessageLayout() => AffectsMeasure<MessageLayout>(ColumnSpacingProperty, RowSpacingProperty, TextWidthProperty);
@@ -68,8 +69,10 @@ internal sealed class MessageLayout : Panel
         // The actions need to fit as well, because they stay right of the word.
         _isStacked = beside + Math.Max(TextWidth, actions) > availableSize.Width;
         var width = _isStacked ? availableSize.Width : availableSize.Width - beside;
+        var isDropped = actions > 0 && TextWidth + ColumnSpacing + actions > width;
+        _dropped = isDropped ? RowSpacing + _actions!.DesiredSize.Height : 0;
         SentenceWidth = double.IsInfinity(width) ? double.NaN
-            : actions > 0 && TextWidth + ColumnSpacing + actions <= width ? width - ColumnSpacing - actions
+            : actions > 0 && !isDropped ? width - ColumnSpacing - actions
             : width;
 
         if (_isStacked) Word.Measure(availableSize);
@@ -92,7 +95,8 @@ internal sealed class MessageLayout : Panel
         else
         {
             var left = word.Width + ColumnSpacing;
-            Word.Arrange(new Rect(0, 0, word.Width, finalSize.Height));
+            // The word stays on the line of the sentence when the actions are below it.
+            Word.Arrange(new Rect(0, 0, word.Width, Math.Max(word.Height, finalSize.Height - _dropped)));
             Content.Arrange(new Rect(left, 0, Math.Max(0, finalSize.Width - left), finalSize.Height));
         }
         return finalSize;

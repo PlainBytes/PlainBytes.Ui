@@ -418,6 +418,7 @@ public class MessageBarTests
             var inside = InWindow(Bar).Deflate(new Thickness(12, 8)).Inflate(0.5);
             var parts = new[] { HeaderBounds, InWindow(Text), InWindow(Actions) };
             Assert.All(parts, part => Assert.True(part.Width > 0 && inside.Contains(part), $"{part} in {inside}"));
+            if (Lines().StartsWith("word sentence")) Assert.Equal(parts[1].Center.Y, parts[0].Center.Y, 1.0);
             Assert.All(parts.Zip(parts.Skip(1)), pair => Assert.False(pair.First.Deflate(0.5).Intersects(pair.Second.Deflate(0.5)), $"{pair.First} over {pair.Second}"));
         }
 
