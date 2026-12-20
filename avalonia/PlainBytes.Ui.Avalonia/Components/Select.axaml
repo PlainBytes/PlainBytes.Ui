@@ -54,7 +54,7 @@
                                     </TextBlock.IsVisible>
                                 </TextBlock>
                                 <ContentPresenter x:Name="ContentPresenter"
-                                                  Margin="{TemplateBinding Padding}"
+                                                  Padding="{TemplateBinding Padding}"
                                                   IsVisible="{TemplateBinding IsEditable, Converter={x:Static BoolConverters.Not}}"
                                                   VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
                                                   HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"

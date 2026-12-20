@@ -217,6 +217,25 @@ public class SelectTests
         });
     }
 
+    [AvaloniaTheory]
+    [InlineData(HorizontalAlignment.Left)]
+    [InlineData(HorizontalAlignment.Center)]
+    [InlineData(HorizontalAlignment.Right)]
+    public void The_text_stands_where_the_alignment_says(HorizontalAlignment alignment)
+    {
+        var select = new ComboBox { ItemsSource = new[] { "a" }, SelectedIndex = 0, Width = 200, HorizontalContentAlignment = alignment };
+        WithSelect(select, (_, window) =>
+        {
+            var chosen = Place(select.GetVisualDescendants().OfType<TextBlock>().Single(text => text.Text == "a"));
+            var (left, right) = (1 + select.Padding.Left, 199 - select.Padding.Right);
+            var expected = alignment switch { HorizontalAlignment.Left => left, HorizontalAlignment.Right => right, _ => (left + right) / 2 };
+            Assert.Equal(expected, alignment switch { HorizontalAlignment.Left => chosen.Left, HorizontalAlignment.Right => chosen.Right, _ => chosen.Center.X }, 1d);
+
+            // Of the letters, because the TextBlock round them can be wider.
+            Rect Place(TextBlock text) => new(text.TranslatePoint(default, select)!.Value, new Size(text.TextLayout.Width, text.Bounds.Height));
+        });
+    }
+
     /// <summary>Opens the list. It gets its place with the frames after that.</summary>
     private static void Open(ComboBox select, Window window)
     {

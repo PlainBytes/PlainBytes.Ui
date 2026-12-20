@@ -27,8 +27,9 @@
                                     BorderBrush="{DynamicResource LineStrongBrush}"
                                     BorderThickness="{DynamicResource HairlineThickness}"
                                     CornerRadius="{DynamicResource RadiusXs}" />
-                            <!-- The outline of the two turned edges that the CSS draws. -->
+                            <!-- The outline of the two turned edges that the CSS draws. A tick is the same in right-to-left. -->
                             <Path x:Name="Tick"
+                                  FlowDirection="LeftToRight"
                                   IsVisible="False"
                                   UseLayoutRounding="False"
                                   Fill="{DynamicResource OnIndigoBrush}"

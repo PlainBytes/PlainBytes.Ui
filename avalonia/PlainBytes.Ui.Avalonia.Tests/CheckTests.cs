@@ -48,6 +48,61 @@ public class CheckTests
         }, variant);
     }
 
+    // By pixels. In right-to-left the mark's box moves to the other side, but the mark itself isn't turned round.
+    public static TheoryData<string, Func<Control>> Marks() => new()
+    {
+        { "Tick", () => new CheckBox { IsChecked = true } },
+        { "Bar", () => new CheckBox { IsThreeState = true, IsChecked = null } },
+        { "Mark", () => new RadioButton { IsChecked = true } },
+        { "Chevron", () => new ComboBox { Width = 100 } },
+        { "Up", () => new NumericUpDown { Width = 100 } },
+        { "Down", () => new NumericUpDown { Width = 100 } },
+    };
+
+    [AvaloniaTheory]
+    [MemberData(nameof(Marks), DisableDiscoveryEnumeration = true)]
+    public void A_mark_looks_the_same_in_right_to_left(string name, Func<Control> make)
+    {
+        var (left, right) = (Shot(FlowDirection.LeftToRight), Shot(FlowDirection.RightToLeft));
+        Assert.True(left.Distinct().Count() > 1);
+        Assert.All(left.Zip(right), pair => Assert.True(
+            Math.Abs(pair.First.R - pair.Second.R) + Math.Abs(pair.First.G - pair.Second.G) + Math.Abs(pair.First.B - pair.Second.B) < 12, $"{pair}"));
+
+        List<Color> Shot(FlowDirection direction)
+        {
+            var control = make();
+            control.FlowDirection = direction;
+            var colours = new List<Color>();
+            WithWindow(control, window =>
+            {
+                window.CaptureRenderedFrame()?.Dispose();
+                using var frame = window.CaptureRenderedFrame()!;
+                var mark = control.GetVisualDescendants().OfType<Control>().Single(part => part.Name == name);
+                var middle = mark.TranslatePoint(new Rect(mark.Bounds.Size).Center, window)!.Value;
+                for (var y = -6; y < 6; y++)
+                for (var x = -6; x < 6; x++) colours.Add(Pixel(frame, new Point(middle.X + x, middle.Y + y)));
+            });
+            return colours;
+        }
+    }
+
+    [AvaloniaTheory]
+    [InlineData(FlowDirection.LeftToRight, false, 3)]
+    [InlineData(FlowDirection.LeftToRight, true, 19)]
+    [InlineData(FlowDirection.RightToLeft, false, 19)]
+    [InlineData(FlowDirection.RightToLeft, true, 3)]
+    public void The_thumb_goes_to_the_end_of_the_reading_direction(FlowDirection direction, bool on, double left)
+    {
+        var toggle = new ToggleSwitch { IsChecked = on, FlowDirection = direction };
+        WithWindow(toggle, window =>
+        {
+            var (box, thumb) = (Part<Border>(toggle, "Box"), Part<Border>(toggle, "Thumb"));
+            Assert.Equal(left, Left(thumb) - Left(box));
+
+            double Left(Visual part) => Math.Min(part.TranslatePoint(default, window)!.Value.X, part.TranslatePoint(new Point(part.Bounds.Width, 0), window)!.Value.X);
+        });
+    }
+
     [AvaloniaFact]
     public void Space_goes_through_the_states()
     {
