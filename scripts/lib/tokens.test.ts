@@ -152,6 +152,21 @@ test('component values become typed resources', () => {
   assert.match(axaml, /<x:Double x:Key="ScrollBarWidth">8<\/x:Double>/);
 });
 
+test('a component padding is a CSS shorthand and a Thickness', () => {
+  const padded = (value: string) => ({ ...tokens, component: { Bar: [{ name: 'padding', type: 'padding', value }] } }) as Tokens;
+  const thickness = (value: string) => /<Thickness x:Key="BarPadding">([^<]+)</.exec(tokensAvalonia(padded(value), '0.1.0'))?.[1];
+  assert.match(tokensCss(padded('0 {space-2} 6px'), '0.1.0'), /--bar-padding: 0 var\(--space-2\) 6px;/);
+  // Avalonia starts at the left, CSS at the top.
+  assert.equal(thickness('2px'), '2,2,2,2');
+  assert.equal(thickness('{space-3} {space-2}'), '8,12,8,12');
+  assert.equal(thickness('6px {space-2} {space-3}'), '8,6,8,12');
+  assert.equal(thickness('0 {space-2} 1px {space-3}'), '12,0,8,1');
+  assert.equal(thickness('-4px 0'), '0,-4,0,-4');
+  assert.throws(() => thickness('{nope}'), /bar-padding: \{nope\}/);
+  assert.throws(() => thickness('1em'), /bar-padding: 1em/);
+  assert.throws(() => thickness('1px 1px 1px 1px 1px'), /one to four sides/);
+});
+
 test('hover mixes are worked out per theme in axaml', () => {
   for (const [theme, primary, danger] of [['Light', '#4641BB', '#A6372B'], ['Dark', '#A6A2F7', '#F39281']] as const) {
     const block = axamlTheme(theme);
