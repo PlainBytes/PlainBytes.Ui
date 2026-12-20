@@ -65,6 +65,10 @@ public partial class SamplesTests
             var window = Show(host, variant, 900, 400);
             try
             {
+                // Tall enough for the whole sample, because what lies outside the window isn't drawn.
+                host.Measure(new Size(900, double.PositiveInfinity));
+                window.Height = Math.Max(window.Height, host.DesiredSize.Height);
+                window.UpdateLayout();
                 using var frame = window.CaptureRenderedFrame()!;
                 foreach (var item in Samples.Items(host.Child))
                 {

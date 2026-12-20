@@ -29,7 +29,7 @@ Light and dark follow the app's theme variant, which follows the system unless y
 - The design tokens, as resources.
 - Archivo in weights 400, 500, 600 and 700, and JetBrains Mono in 400 and 500, as `FontSans` and `FontMono`. Both fonts are in the package.
 - The Fluent accent, corner radii and focus ring.
-- The look of buttons, icon buttons, tabs and scroll bars, and the parts of an app's layout below. Other controls keep their Fluent look, with the accent, radii and font above.
+- The look of buttons, icon buttons, fields, text inputs, selects, checkboxes, switches, radio buttons, number inputs, sliders, tabs and scroll bars, and the parts of an app's layout below. Other controls keep their Fluent look, with the accent, radii and font above.
 
 ## Buttons
 
@@ -92,6 +92,118 @@ A plain button that sets only `Background` keeps its edge. `BorderThickness="0"`
 ```
 
 A `PathIcon` stretches its drawing to the full size. Start the path data with `M0 0M24 24` to keep the margin of an icon drawn on a 24px grid.
+
+## Fields
+
+`field` on a `StackPanel` puts a label, a control and a hint together:
+
+```xml
+<StackPanel Classes="field">
+    <Label>_Run name</Label>
+    <TextBox Text="{Binding Name}" />
+    <TextBlock Classes="hint">Shown in the runs list. Optional.</TextBlock>
+</StackPanel>
+```
+
+A click on the label or its access key focuses the control. The label is also the control's accessible name, and the hint its help text. The control may sit in a panel of its own, such as beside a Browse button. A `Target`, a name or a help text that you set yourself wins. A `DatePicker`, `TimePicker` or `ListBox` isn't connected, so set its name with `AutomationProperties.Name`.
+
+An error turns the edge red, takes the place of the hint and becomes the help text. There are two ways to give one:
+
+- Avalonia's data validation, such as `INotifyDataErrorInfo`, shows its message below the control. This also works without a field.
+- A `TextBlock` with the class `error`, for an app that keeps the message in a property. It takes no room while it is empty:
+
+```xml
+<StackPanel Classes="field">
+    <Label>Workflow name</Label>
+    <TextBox Classes="mono" Text="{Binding WorkflowName}" />
+    <TextBlock Classes="error" Text="{Binding WorkflowNameError}" />
+</StackPanel>
+```
+
+The text classes `hint`, `error` and `mono` work on any `TextBlock`. `mono` is for paths, ids and values.
+
+## Text input
+
+| On a `TextBox` | Effect |
+|---|---|
+| `Classes="mono"` | the code font, for paths, commands and ids |
+| `AcceptsReturn="True"` | a text area, which wraps and grows with its text; set `MaxHeight` to make it scroll |
+| `Classes="clearButton"` | a button that empties it, while it has the focus |
+| `Classes="revealPasswordButton"` | a button that shows the password; set `PasswordChar` too |
+
+The buttons are called "Clear" and "Show password". To translate them, set the string resources `FieldClearText` and `FieldShowPasswordText` in the app's resources.
+
+`UseFloatingPlaceholder` has no effect, because a label always stands above its control. An `AutoCompleteBox` and the date and time pickers keep their Fluent shape, with the fill and edge of a text input.
+
+## Select
+
+A `ComboBox` is as wide as its container and works as you know it from Avalonia: the arrow keys change the choice, Enter opens the list and typing finds an item.
+
+```xml
+<StackPanel Classes="field">
+    <Label>Workflow</Label>
+    <ComboBox ItemsSource="{Binding Workflows}" SelectedItem="{Binding Workflow}" />
+</StackPanel>
+```
+
+A long list scrolls and builds only the rows in view. `IsEditable="True"` lets the user type a value too. The list has no shadow.
+
+## Checkboxes and switches
+
+The label stands to the right of the box or the track:
+
+```xml
+<CheckBox IsChecked="{Binding KeepBranch}">Keep the branch</CheckBox>
+<CheckBox IsThreeState="True" IsChecked="{Binding AllChecks}">All checks</CheckBox>
+<ToggleSwitch IsChecked="{Binding RemoteAccess}">Remote access</ToggleSwitch>
+```
+
+With `IsThreeState`, a checkbox without a value shows a bar, for some of several items. A checkbox or switch has no room for a validation message, so show its error in a `TextBlock` with the class `error`. A switch shows no "On" and "Off" unless you set `OnContent` and `OffContent`.
+
+## Radio buttons
+
+`radios` on a `StackPanel` makes a group. The label names it:
+
+```xml
+<StackPanel Classes="radios">
+    <Label>After the run</Label>
+    <RadioButton IsChecked="{Binding KeepWorktree}">Keep the worktree</RadioButton>
+    <RadioButton IsChecked="{Binding MergeIntoMain}">Merge into main</RadioButton>
+    <TextBlock Classes="error" Text="{Binding AfterRunError}" />
+</StackPanel>
+```
+
+Tab stops once, at the chosen option or else the first. The arrow keys click the next or previous option, so its `Command` runs, and pass one that is disabled or hidden. Another control between the options, such as a `TextBox`, keeps its own stop. Set `GroupName` when the options of one group are in more than one panel or come from a template. Options with another `GroupName`, or in a `radios` panel of their own, are a group with its own stop. Avalonia applies a `GroupName` to the whole window, so give separate groups different names.
+
+An error text turns the edge of every option red. Avalonia has no data validation for `IsChecked`, so use the `TextBlock` with the class `error`. A `hint` works here too.
+
+## Number input
+
+A `NumericUpDown` looks like a text input with two small chevrons. Type a number, use the arrow keys, or click the upper or lower half of the right side:
+
+```xml
+<StackPanel Classes="field">
+    <Label>Parallel runs</Label>
+    <NumericUpDown Minimum="1" Maximum="8" Value="{Binding Runs}" />
+    <TextBlock Classes="hint">1 to 8</TextBlock>
+</StackPanel>
+```
+
+`ShowButtonSpinner="False"` leaves out the chevrons. Letters typed into it show no error, which is how Avalonia's control works, so give the limits in the hint.
+
+## Slider
+
+```xml
+<StackPanel Classes="field">
+    <Label>Context to keep</Label>
+    <DockPanel HorizontalSpacing="{DynamicResource Space3}">
+        <TextBlock DockPanel.Dock="Right" Classes="mono" VerticalAlignment="Center" Text="{Binding Keep}" />
+        <Slider Maximum="100" Value="{Binding Keep}" />
+    </DockPanel>
+</StackPanel>
+```
+
+Show the value beside it, because the track alone doesn't say it. A vertical or reversed slider and tick marks have the same colours, but prefer the plain horizontal one.
 
 ## App shell
 

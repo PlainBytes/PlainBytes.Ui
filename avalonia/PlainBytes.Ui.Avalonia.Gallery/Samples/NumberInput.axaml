@@ -1,0 +1,28 @@
+<Grid xmlns="https://github.com/avaloniaui"
+      xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+      Width="700"
+      HorizontalAlignment="Left"
+      ColumnDefinitions="*,*,*"
+      ColumnSpacing="{DynamicResource Space6}">
+    <StackPanel x:Name="ParallelRuns" Classes="field">
+        <Label>Parallel runs</Label>
+        <NumericUpDown Minimum="1" Maximum="8" Value="3" />
+        <TextBlock Classes="hint">1 to 8</TextBlock>
+    </StackPanel>
+    <StackPanel x:Name="FixCycles" Grid.Column="1" Classes="field">
+        <Label>Fix cycles</Label>
+        <NumericUpDown Value="12">
+            <DataValidationErrors.Error>
+                <DataValidationException>
+                    <x:Arguments>
+                        <x:String>Use 0 to 5</x:String>
+                    </x:Arguments>
+                </DataValidationException>
+            </DataValidationErrors.Error>
+        </NumericUpDown>
+    </StackPanel>
+    <StackPanel x:Name="Timeout" Grid.Column="2" Classes="field" IsEnabled="False">
+        <Label>Timeout in minutes</Label>
+        <NumericUpDown Value="30" />
+    </StackPanel>
+</Grid>

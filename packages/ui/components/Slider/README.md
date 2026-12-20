@@ -1,10 +1,11 @@
 # Slider
 
-Pick a rough amount between two ends. A 4px `line-strong` track with square ends, filled in `indigo` up to the thumb, and a 12 by 20px `indigo` thumb with `radius-xs` corners. 24px tall and as wide as its container. Horizontal only.
+Pick a rough amount between two ends. A 4px `line-strong` track with square ends, filled in `indigo` up to the thumb, and a 12 by 20px `indigo` thumb with `radius-xs` corners. 24px tall and as wide as its container. Horizontal only on the web.
 
 - Put it in a `pb-field` with its label. Show the value beside it in `pb-mono`, because the track alone doesn't say it.
 - Hover: the thumb darkens a step. Focus: the standard `indigo` ring round the whole control.
 - Disabled: `line` track, with the filled part and the thumb in `line-strong`.
+- An Avalonia `Slider` can also be vertical, reversed or have tick marks, in the same colours. Prefer the plain horizontal one.
 - There is no invalid state, because every position is a valid value.
 
 ## Markup

@@ -4,6 +4,8 @@ on:
   push:
     branches: [main]
   pull_request:
+  # release.yml runs all of this for the tag before it publishes.
+  workflow_call:
 
 permissions:
   contents: read
@@ -31,9 +33,41 @@ jobs:
           dotnet-version: 10.0.x
       - run: dotnet build avalonia/PlainBytes.Ui.slnx -c Release
       - run: dotnet test avalonia/PlainBytes.Ui.slnx -c Release --no-build
-      # The packed package, in an app that has nothing else of ours.
+
+  # Packs both packages once. release.yml publishes these files, so what is tested here is what goes out.
+  packages:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          dotnet-version: 10.0.x
+      - run: mkdir -p avalonia/artifacts
+      - run: npm pack -w packages/ui --pack-destination avalonia/artifacts
       - run: dotnet pack avalonia/PlainBytes.Ui.Avalonia -o avalonia/artifacts
+      # The tag is empty outside a release, and then only the package versions are compared.
+      - name: Check the versions
+        run: node scripts/check-packages.ts avalonia/artifacts --tag "$RELEASE_TAG"
+        env:
+          RELEASE_TAG: ${{ github.event.release.tag_name }}
+      # The packed package, in an app that has nothing else of ours.
       - run: dotnet run --project avalonia/consumer
+      # Kept for 30 days, as long as GitHub allows a re-run.
+      - name: Upload the packages
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: packages
+          path: |
+            avalonia/artifacts/*.tgz
+            avalonia/artifacts/*.nupkg
+          if-no-files-found: error
+          overwrite: true
+          retention-days: 30
 
   # Compares the web previews with the Avalonia samples, after it has shown that it can find a difference.
   parity:

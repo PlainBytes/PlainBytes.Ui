@@ -1,4 +1,4 @@
-<!-- @dsCard group="App forms" height=250 width=760 subtitle="Input, mono, select, error, check, switch" summary="Text inputs, selects, text areas, checkboxes and switches with labels and errors." -->
+<!-- @dsCard group="App forms" height=500 width=760 subtitle="Input, mono, select, error, text area, disabled, check, switch" summary="Text inputs, selects, text areas, checkboxes and switches with labels and errors." -->
 <!doctype html>
 <html><head><meta charset="utf-8"><title>Field</title></head>
 <body class="pb pb-app" style="margin:0;padding:24px">
@@ -7,8 +7,22 @@
   <div class="pb-field"><label class="pb-field__label" for="f2">Working folder</label><input class="pb-input pb-input--mono" id="f2" value="/home/dev/shop"></div>
   <div class="pb-field"><label class="pb-field__label" for="f3">Workflow</label><span class="pb-select"><select class="pb-input" id="f3"><option>iterate</option><option>develop</option></select></span></div>
   <div class="pb-field"><label class="pb-field__label" for="f4">Workflow name</label><input class="pb-input pb-input--mono" id="f4" value="Review PR" aria-invalid="true"><span class="pb-field__error">Use lower case letters, digits and dashes: review-pr</span></div>
+  <div class="pb-field"><label class="pb-field__label" for="f5">Note for the reviewer</label><textarea class="pb-input" id="f5">Check the login page first. The token refresh changed, so sign out and in again.</textarea></div>
+  <div class="pb-field"><label class="pb-field__label" for="f6">Branch name</label><input class="pb-input" id="f6" placeholder="Such as fix-login"></div>
+  <div class="pb-field"><label class="pb-field__label" for="f7">Repository</label><input class="pb-input" id="f7" value="shop" disabled><span class="pb-field__hint">Set by the project.</span></div>
+  <div class="pb-field"><label class="pb-field__label" for="f8">Model</label><span class="pb-select"><select class="pb-input" id="f8" disabled><option>Same as the workflow</option></select></span></div>
   <label class="pb-check"><input type="checkbox" checked> Run in a new worktree</label>
   <label class="pb-check"><input class="pb-switch" type="checkbox" role="switch" checked> Remote access</label>
+  <label class="pb-check"><input type="checkbox"> Keep the branch</label>
+  <label class="pb-check"><input class="pb-switch" type="checkbox" role="switch"> Notify me</label>
+  <label class="pb-check"><input type="checkbox" indeterminate> All checks</label>
+  <label class="pb-check"><input class="pb-switch" type="checkbox" role="switch" checked disabled> Audit log</label>
+  <label class="pb-check"><input type="checkbox" checked disabled> Sign commits</label>
+  <label class="pb-check"><input class="pb-switch" type="checkbox" role="switch" disabled> Send reports</label>
+  <label class="pb-check"><input type="checkbox" indeterminate disabled> All files</label>
 </div>
-<script>/* static */</script>
+<script>
+// Only a script can set this state. The attribute marks which boxes have it.
+for (const box of document.querySelectorAll('[indeterminate]')) box.indeterminate = true;
+</script>
 </body></html>

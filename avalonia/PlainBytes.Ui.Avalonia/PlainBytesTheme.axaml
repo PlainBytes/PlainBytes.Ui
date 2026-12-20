@@ -8,6 +8,7 @@
                 <MergeResourceInclude Source="/Generated/Tokens.axaml" />
                 <MergeResourceInclude Source="/Base/Accent.axaml" />
                 <MergeResourceInclude Source="/Base/Radii.axaml" />
+                <MergeResourceInclude Source="/Base/Inputs.axaml" />
             </ResourceDictionary.MergedDictionaries>
             <StaticResource x:Key="ContentControlThemeFontFamily" ResourceKey="FontSans" />
         </ResourceDictionary>
@@ -16,6 +17,12 @@
     <StyleInclude Source="/Base/Focus.axaml" />
     <StyleInclude Source="/Components/Button.axaml" />
     <StyleInclude Source="/Components/IconButton.axaml" />
+    <StyleInclude Source="/Components/Field.axaml" />
+    <StyleInclude Source="/Components/Select.axaml" />
+    <StyleInclude Source="/Components/Check.axaml" />
+    <StyleInclude Source="/Components/Radio.axaml" />
+    <StyleInclude Source="/Components/NumberInput.axaml" />
+    <StyleInclude Source="/Components/Slider.axaml" />
     <StyleInclude Source="/Components/ScrollBar.axaml" />
     <StyleInclude Source="/Components/AppShell.axaml" />
     <StyleInclude Source="/Components/Tabs.axaml" />
