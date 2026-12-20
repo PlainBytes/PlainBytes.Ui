@@ -97,6 +97,72 @@ public class ShadowRoomTests
     }
 
     [AvaloniaTheory]
+    [InlineData(PlacementMode.Bottom, "bottom", 0, 1)]
+    [InlineData(PlacementMode.Bottom, "bottom", 0, 1.5)]
+    [InlineData(PlacementMode.Bottom, "corner", 0, 1)]
+    [InlineData(PlacementMode.Top, "top", 0, 1)]
+    [InlineData(PlacementMode.Bottom, "middle", -6, 1)]
+    public void A_tip_in_its_own_window_settles_at_the_edge_of_the_screen(PlacementMode placement, string edge, double offset, double scale)
+    {
+        using var popups = new PopupWindows(true);
+        var button = new Button { Content = "Run" };
+        var tip = new ToolTip { Content = "Run this again" };
+        ToolTip.SetTip(button, tip);
+        ToolTip.SetPlacement(button, placement);
+        ToolTip.SetVerticalOffset(button, offset);
+        var window = ShowOnWholeScreen(button, edge, scale);
+        try
+        {
+            var places = new List<Rect>();
+            for (var i = 0; i < 2; i++)
+            {
+                ToolTip.SetIsOpen(button, true);
+                Settle(window);
+                places.Add(PlaceOf(tip, window));
+                ToolTip.SetIsOpen(button, false);
+                Settle(window);
+            }
+            Assert.Equal(places[1], places[0]);
+            var (side, gap) = ShadowRoom.Between(places[0], PlaceOf(button, window));
+            Assert.Equal(edge is "bottom" or "corner" ? ShadowRoom.Side.Above : ShadowRoom.Side.Below, side);
+            // The place of a window is a whole pixel.
+            Assert.InRange(gap, 8 + offset - 1, 8 + offset + 1);
+        }
+        finally
+        {
+            window.Close();
+        }
+    }
+
+    [AvaloniaTheory]
+    [InlineData("right")]
+    [InlineData("bottom")]
+    public void A_menu_that_opens_on_the_other_side_is_in_its_place_the_first_time(string edge)
+    {
+        using var popups = new PopupWindows(true);
+        var row = new MenuItem { Header = "Start time" };
+        var sort = new MenuItem { Header = "Sort by", Items = { row } };
+        var button = new Button { Content = "Run", Flyout = new MenuFlyout { Items = { sort } } };
+        var window = ShowOnWholeScreen(button, edge, 1);
+        var places = new List<(Rect, Rect)>();
+        for (var i = 0; i < 2; i++)
+        {
+            button.Flyout.ShowAt(button);
+            Settle(window);
+            sort.Open();
+            Settle(window);
+            places.Add((PlaceOf(sort, window), PlaceOf(row, window)));
+            button.Flyout.Hide();
+            Settle(window);
+        }
+        Assert.Equal(places[1], places[0]);
+        var (first, nested) = places[0];
+        if (edge == "bottom") Assert.True(first.Bottom <= PlaceOf(button, window).Top);
+        else Assert.True(nested.Center.X < first.Left);
+        window.Close();
+    }
+
+    [AvaloniaTheory]
     [InlineData(false)]
     [InlineData(true)]
     public void Right_to_left_keeps_the_panel_in_its_place(bool ownWindow)
@@ -210,6 +276,21 @@ public class ShadowRoomTests
         var (place, at) = (PlaceOf(list, window), PlaceOf(select, window));
         Assert.Equal((at.Left, at.Bottom + 4, at.Width), (place.Left, place.Top, place.Width));
         window.Close();
+    }
+
+    /// <summary>A control at an edge of a window that is as large as the screen, so a popup has no place beyond it.</summary>
+    private static Window ShowOnWholeScreen(Control control, string edge, double scale)
+    {
+        var window = Show(new Canvas { Children = { control } }, "Light", 800, 600);
+        window.SetRenderScaling(scale);
+        var screen = window.Screens.Primary!.WorkingArea;
+        (window.Width, window.Height) = (screen.Width / window.DesktopScaling, screen.Height / window.DesktopScaling);
+        window.Position = screen.Position;
+        Settle(window);
+        Canvas.SetLeft(control, edge is "right" or "corner" ? window.Width - control.Bounds.Width - 4 : 300);
+        Canvas.SetTop(control, edge switch { "top" => 2, "bottom" or "corner" => window.Height - 36, _ => 300 });
+        Settle(window);
+        return window;
     }
 
     private sealed class Scene : IDisposable

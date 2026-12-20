@@ -170,6 +170,8 @@ internal sealed class ShadowRoom : AvaloniaObject
         // Less than half a pixel is how the window was rounded, and following that would never end.
         if (Math.Abs(room.Left - now.Left) < 0.5 && Math.Abs(room.Top - now.Top) < 0.5 && Math.Abs(room.Right - now.Right) < 0.5 && Math.Abs(room.Bottom - now.Bottom) < 0.5) return;
         panel.SetValue(RoomProperty, room);
+        // The window reads the margin only when it is arranged, which a room of the same size would not cause.
+        window?.InvalidateArrange();
     }
 
     private Thickness Find()
@@ -183,28 +185,28 @@ internal sealed class ShadowRoom : AvaloniaObject
         var expected = SideOf(asked ?? popup.Placement);
         if (expected == Side.None) return reach;
 
-        var room = Place() is { } place ? Limit(reach, place.Side, place.Gap) : reach;
-        // Until the window is at its place, the side it was asked for. The room then rarely changes when it is shown.
-        if (room == reach) room = Limit(reach, expected, GetGap(panel) + OffsetOn(expected));
+        // Only the side is measured. The gap is known, and a measured one lags behind the window, which never settles.
+        var side = MeasureSide() ?? expected;
+        var room = Limit(reach, side, Math.Max(0, GetGap(panel) + OffsetOn(side)));
         if (panel.FlowDirection == FlowDirection.LeftToRight) return room;
         // Avalonia takes the margin out as if the window weren't mirrored, so different sides would move the panel.
-        var side = Math.Min(room.Left, room.Right);
-        return new Thickness(side, room.Top, side, room.Bottom);
+        var both = Math.Min(room.Left, room.Right);
+        return new Thickness(both, room.Top, both, room.Bottom);
     }
 
     private double OffsetOn(Side side) => side switch
     {
-        Side.Above => Math.Max(0, -popup!.VerticalOffset),
-        Side.Below => Math.Max(0, popup!.VerticalOffset),
-        Side.Left => Math.Max(0, -popup!.HorizontalOffset),
-        _ => Math.Max(0, popup!.HorizontalOffset),
+        Side.Above => -popup!.VerticalOffset,
+        Side.Below => popup!.VerticalOffset,
+        Side.Left => -popup!.HorizontalOffset,
+        _ => popup!.HorizontalOffset,
     };
 
-    private (Side Side, double Gap)? Place()
+    private Side? MeasureSide()
     {
         var target = popup?.PlacementTarget ?? popup?.FindLogicalAncestorOfType<Control>();
         if (window is not { IsVisible: true } || target is null || panel.Bounds.Width <= 0 || TopLevel.GetTopLevel(target) is null) return null;
-        return Between(OnScreen(panel), OnScreen(target));
+        return Between(OnScreen(panel), OnScreen(target)).Side;
 
         Rect OnScreen(Control control)
         {
