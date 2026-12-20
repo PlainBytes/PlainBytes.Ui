@@ -268,6 +268,85 @@ public class FileTreeTests
         scene.TabThrough("a");
     }
 
+    // The tree handles the focus event of an arrow key.
+    [AvaloniaFact]
+    public void Shutting_a_folder_keeps_the_focus_that_an_arrow_key_moved()
+    {
+        using var scene = new Scene();
+        scene.Enter("a");
+        scene.Press(PhysicalKey.ArrowDown);
+        scene.Press(PhysicalKey.ArrowDown);
+        Assert.Equal("deep", scene.Focused);
+        scene["a"].IsExpanded = false;
+        scene.Settle();
+        Assert.Equal("a", scene.Selected);
+        Assert.Equal("a", scene.Focused);
+    }
+
+    // Avalonia gives Tab to the selected row, or else the first one, also when that row can't take the focus.
+    [AvaloniaTheory]
+    [InlineData("in a shut folder", "a")]
+    [InlineData("disabled", "b")]
+    [InlineData("hidden", "b")]
+    [InlineData("in a hidden folder", "a")]
+    [InlineData("first disabled", "c")]
+    public void Tab_passes_a_tree_whose_row_cannot_take_the_focus(string kind, string row)
+    {
+        using var scene = new Scene();
+        var deep = scene["deep"];
+        if (kind == "in a shut folder")
+        {
+            scene["a"].IsExpanded = false;
+            scene.Settle();
+        }
+        if (kind != "first disabled") scene.Tree.SelectedItem = deep;
+        if (kind == "disabled") deep.IsEnabled = false;
+        if (kind == "hidden") deep.IsVisible = false;
+        if (kind == "in a hidden folder") scene["b"].IsVisible = false;
+        if (kind == "first disabled") scene["a"].IsEnabled = false;
+        scene.Settle();
+        scene.TabThrough(row);
+        // The app chose the selection.
+        Assert.Equal(kind == "first disabled" ? null : "deep", scene.Selected);
+    }
+
+    [AvaloniaFact]
+    public void Tab_passes_a_tree_without_a_row_that_can_take_the_focus()
+    {
+        using var scene = new Scene();
+        scene["a"].IsEnabled = false;
+        scene["c"].IsEnabled = false;
+        scene.Settle();
+        scene.Before.Focus();
+        scene.Press(PhysicalKey.Tab);
+        Assert.Equal("after", scene.Focused);
+        scene.Press(PhysicalKey.Tab, RawInputModifiers.Shift);
+        Assert.Equal("before", scene.Focused);
+    }
+
+    [AvaloniaFact]
+    public void Tab_goes_into_the_next_tree_and_not_another_one()
+    {
+        var other = new TreeView { Items = { Row("x", Row("y")), Row("z") } };
+        using var scene = new Scene();
+        ((StackPanel)scene.Window.Content!).Children.Insert(0, other);
+        scene.Settle();
+        other.SelectedItem = ((TreeViewItem)other.Items[0]!).Items[0];
+        scene.Tree.SelectedItem = scene["deep"];
+        ((TreeViewItem)other.SelectedItem!).IsEnabled = false;
+        scene["deep"].IsEnabled = false;
+        scene.Settle();
+        scene.TabThrough("b");
+        scene.Press(PhysicalKey.Tab, RawInputModifiers.Shift);
+        Assert.Equal("x", scene.Focused);
+
+        // A tree that was taken out leaves the keys of the window alone.
+        ((StackPanel)scene.Window.Content!).Children.Remove(scene.Tree);
+        scene.Before.Focus();
+        scene.Press(PhysicalKey.Tab);
+        Assert.Equal("after", scene.Focused);
+    }
+
     [AvaloniaFact]
     public void The_keys_go_through_the_rows_in_sight()
     {

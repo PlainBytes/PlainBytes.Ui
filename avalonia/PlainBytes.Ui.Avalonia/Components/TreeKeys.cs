@@ -3,13 +3,15 @@ using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.LogicalTree;
+using Avalonia.VisualTree;
 
 namespace PlainBytes.Ui;
 
 /// <summary>
 /// What a stock TreeView leaves out. Up and down go to the next row in sight, also past a disabled one, and Home and End
 /// to the first and last. Shutting a folder round the selected row selects the folder, and focuses it when the focus was
-/// inside: Tab goes to the selected row only, so it would get stuck before the tree while that row can't be seen.
+/// inside. Tab goes to the selected row only, and would get stuck before the tree while that row can't take the focus, so
+/// another row gets it then.
 /// </summary>
 internal sealed class TreeKeys
 {
@@ -20,6 +22,9 @@ internal sealed class TreeKeys
     private static readonly AttachedProperty<Focused?> FocusedProperty =
         AvaloniaProperty.RegisterAttached<TreeKeys, TreeView, Focused?>("Focused");
 
+    private static readonly AttachedProperty<TabInto?> TabIntoProperty =
+        AvaloniaProperty.RegisterAttached<TreeKeys, TreeView, TabInto?>("TabInto");
+
     static TreeKeys()
     {
         // On the rows, because the tree handles the arrow keys itself when they get to it.
@@ -27,12 +32,16 @@ internal sealed class TreeKeys
         IsOnProperty.Changed.AddClassHandler<TreeView>((tree, change) =>
         {
             tree.RemoveHandler(TreeViewItem.CollapsedEvent, OnCollapsed);
-            tree.GotFocus -= OnGotFocus;
+            tree.RemoveHandler(InputElement.GotFocusEvent, OnGotFocus);
             tree.LostFocus -= OnLostFocus;
+            tree.GetValue(TabIntoProperty)?.Leave();
+            tree.ClearValue(TabIntoProperty);
             if (change.NewValue is not true) return;
             tree.AddHandler(TreeViewItem.CollapsedEvent, OnCollapsed);
-            tree.GotFocus += OnGotFocus;
+            // The tree handles the event when an arrow key moves the focus.
+            tree.AddHandler(InputElement.GotFocusEvent, OnGotFocus, handledEventsToo: true);
             tree.LostFocus += OnLostFocus;
+            tree.SetValue(TabIntoProperty, new TabInto(tree));
         });
     }
 
@@ -91,4 +100,52 @@ internal sealed class TreeKeys
     }
 
     private sealed record Focused(Control Control, bool ShowsRing);
+
+    /// <summary>Takes a Tab that the window tried and that moved nothing, because it went to a row that can't have the focus.</summary>
+    private sealed class TabInto
+    {
+        private readonly TreeView tree;
+        private TopLevel? window;
+
+        public TabInto(TreeView tree)
+        {
+            this.tree = tree;
+            tree.AttachedToVisualTree += OnAttached;
+            tree.DetachedFromVisualTree += OnDetached;
+            Follow(TopLevel.GetTopLevel(tree));
+        }
+
+        public void Leave()
+        {
+            tree.AttachedToVisualTree -= OnAttached;
+            tree.DetachedFromVisualTree -= OnDetached;
+            Follow(null);
+        }
+
+        private void OnAttached(object? sender, VisualTreeAttachmentEventArgs e) => Follow(TopLevel.GetTopLevel(tree));
+
+        private void OnDetached(object? sender, VisualTreeAttachmentEventArgs e) => Follow(null);
+
+        // The window's own handler is older, so it comes first.
+        private void Follow(TopLevel? next)
+        {
+            window?.RemoveHandler(InputElement.KeyDownEvent, OnWindowKeyDown);
+            window = next;
+            window?.AddHandler(InputElement.KeyDownEvent, OnWindowKeyDown);
+        }
+
+        private void OnWindowKeyDown(object? sender, KeyEventArgs e)
+        {
+            if (e.Key != Key.Tab || e.KeyModifiers is not (KeyModifiers.None or KeyModifiers.Shift) || tree.IsKeyboardFocusWithin) return;
+            var chosen = tree.SelectedItem is { } item ? tree.TreeContainerFromItem(item) : tree.ContainerFromIndex(0);
+            if (chosen is null or { IsEffectivelyVisible: true, IsEffectivelyEnabled: true }) return;
+            var direction = e.KeyModifiers == KeyModifiers.Shift ? NavigationDirection.Previous : NavigationDirection.Next;
+            if (window?.FocusManager?.FindNextElement(direction) is not Visual next || !tree.IsVisualAncestorOf(next)) return;
+
+            // The nearest folder round it, or else the first row.
+            var rows = RowsIn(tree).ToList();
+            var row = chosen.GetLogicalAncestors().OfType<TreeViewItem>().FirstOrDefault(rows.Contains) ?? rows.FirstOrDefault();
+            e.Handled = row?.Focus(NavigationMethod.Tab) == true;
+        }
+    }
 }
