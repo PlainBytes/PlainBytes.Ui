@@ -1,6 +1,6 @@
 # Working in PlainBytes.Ui
 
-This repo owns the PlainBytes design tokens, rules and components, and publishes them as `@plainbytes/ui` on npm. `PlainBytes.Ui.Avalonia` brings them to Avalonia; publishing it to NuGet is planned. The design is in [docs/design.md](docs/design.md).
+This repo owns the PlainBytes design tokens, rules and components, and publishes them as `@plainbytes/ui` on npm. `PlainBytes.Ui.Avalonia` brings them to Avalonia, and the same release publishes it on NuGet at the same version. The design is in [docs/design.md](docs/design.md).
 
 ## Layout
 
@@ -8,7 +8,7 @@ This repo owns the PlainBytes design tokens, rules and components, and publishes
 - `rules/` holds the brand book (`README.md`) and the app rules (`apps.md`).
 - `components/<Name>/` holds a component's `README.md` (guidelines), `preview.html` (live preview) and `<kebab-name>.css`. `components/order.json` fixes the order the stylesheets are joined in; `styles/` holds the shared base rules it also lists.
 - `assets/` holds logos and project marks.
-- `packages/ui/` is the published package. Its `README.md` is the npm page and is edited by hand. `site/` is the catalogue site. `components/parity.json` says where each component stands on the web and Avalonia. `scripts/` holds the build, the contrast check, the parity check (`parity.ts` and `parity/`) and their tests (Node 24, TypeScript run directly by node).
+- `packages/ui/` is the published package. Its `README.md` is the npm page and is edited by hand. `site/` is the catalogue site. `components/parity.json` says where each component stands on the web and Avalonia. `scripts/` holds the build, the contrast check, the parity check (`parity.ts` and `parity/`), the check of the packed packages (`check-packages.ts`) and their tests (Node 24, TypeScript run directly by node).
 - `avalonia/` is the .NET side. `PlainBytes.Ui.Avalonia/` is the NuGet package: hand-written themes in `Base/` and `Components/`, where a test rejects any value that doesn't come from a token, and a `README.md` that is the nuget.org page. `PlainBytes.Ui.Avalonia.Gallery/` is the sample app, with a sample for each matched `preview.html`. `PlainBytes.Ui.Avalonia.Parity/` measures the samples for the parity check. `PlainBytes.Ui.Avalonia.Tests/` holds the tests, and `consumer/` is an app that uses the packed package.
 
 ## Generated files: never edit by hand
@@ -70,8 +70,17 @@ How to match parts that only the CSS draws:
 
 ## Releasing
 
-1. Bump `version` in `packages/ui/package.json` and add a `## <version>` section to `CHANGELOG.md`. Merge to main.
-2. Publish a GitHub release tagged `v<version>`. `release.yml` publishes `@plainbytes/ui` to npm, `pages.yml` deploys the catalogue and `notify-site.yml` refreshes the project on plainbytes.github.io.
+One GitHub release publishes `@plainbytes/ui` to npm and `PlainBytes.Ui.Avalonia` to NuGet, at the same version.
+
+1. Bump `version` in `packages/ui/package.json`, add a `## <version>` section to `CHANGELOG.md` and run `npm run build`, which gives the NuGet package the same version. Merge to main.
+2. Publish a GitHub release tagged `v<version>`. `release.yml` runs the whole CI for the tag, then publishes the two packages that CI packed and tested. When the `npm` or `nuget` environment asks for approval, its job waits for it. `pages.yml` deploys the catalogue and `notify-site.yml` refreshes the project on plainbytes.github.io.
+3. Check that the version is on both npmjs.com and nuget.org.
+
+CI stops the release before anything is published when a package version differs from the tag, when the changelog section is missing, or when the version is a pre-release such as `1.2.0-beta.1`, which npm would refuse after NuGet has taken it.
+
+The two packages are published by separate jobs, so one can fail while the other is out. Fix the setting of the registry that failed and choose "Re-run failed jobs" on the run, within 30 days. A version that is already out is skipped. A re-run uses the tagged commit, so a mistake in the code or in a workflow needs a new version. A published version can't be replaced.
+
+There are no API keys. Both registries trust `release.yml` and its environment, so don't rename the file, `npm` or `nuget`. The header of `release.yml` lists the setup on each side.
 
 ## Rules
 

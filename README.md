@@ -35,7 +35,7 @@ The theme follows the system. To force one, set `data-theme="light"` or `data-th
 
 ## Avalonia
 
-`PlainBytes.Ui.Avalonia` has the tokens, the fonts and the first control themes for Avalonia 12. It isn't on NuGet yet; it will be released together with the npm package. Then add it to the app:
+`PlainBytes.Ui.Avalonia` has the tokens, the fonts and the first control themes for Avalonia 12. It is released on NuGet together with the npm package, at the same version. Add it to the app:
 
 ```sh
 dotnet add package PlainBytes.Ui.Avalonia

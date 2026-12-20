@@ -1,5 +1,15 @@
-# Publishes @plainbytes/ui to npm for a published GitHub release, with provenance.
-# npm trusted publishing: on npmjs.com, add this repo, this workflow file and the `npm` environment as a trusted publisher.
+# Publishes @plainbytes/ui to npm and PlainBytes.Ui.Avalonia to NuGet for a published GitHub release.
+# The whole CI runs for the tag first, and both jobs publish the files that it packed and tested.
+#
+# Setup. Both registries trust this file by its name and the environment, so there are no API keys. Don't rename either.
+# - npm: on npmjs.com, add this repo, release.yml and the `npm` environment as a trusted publisher.
+# - NuGet: on nuget.org, add a trusted publishing policy for this repo, release.yml and the `nuget` environment,
+#   with the right to push new packages. Set the repository variable NUGET_USER to the nuget.org profile name
+#   of the policy's creator, not an email address or an organisation.
+#
+# When one registry fails: fix its setting, then choose "Re-run failed jobs" within 30 days. A version that is already
+# out is skipped, so "Re-run all jobs" works too. A re-run uses the tagged commit, so a mistake in the code or in a
+# workflow needs a new version.
 name: Release
 
 on:
@@ -10,29 +20,61 @@ permissions:
   contents: read
 
 jobs:
-  publish:
+  ci:
+    uses: ./.github/workflows/ci.yml
+
+  npm:
+    needs: ci
     runs-on: ubuntu-latest
     environment: npm
     permissions:
       contents: read
       id-token: write
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: packages
+          path: packages
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
-          node-version-file: .nvmrc
+          node-version: 24
           registry-url: https://registry.npmjs.org
       # Trusted publishing needs npm 11.5.1 or later, newer than some Node versions ship.
       - run: npm install --global npm@11.21.2
-      - run: npm ci
-      - run: npm run typecheck
-      - run: npm test
-      - run: npm run build
-      - run: npm run check
-      - name: Check the tag matches packages/ui/package.json
+      - name: Publish, unless this version is already out
         shell: bash
-        run: test "${GITHUB_REF_NAME#v}" = "$(node -p "require('./packages/ui/package.json').version")"
-      - name: Check CHANGELOG.md has a section for this version
+        env:
+          TAG: ${{ github.event.release.tag_name }}
+        run: |
+          version="${TAG#v}"
+          if npm view "@plainbytes/ui@$version" version; then
+            echo "@plainbytes/ui $version is already on npm."
+            exit 0
+          fi
+          npm publish ./packages/*.tgz --provenance --access public
+
+  nuget:
+    needs: ci
+    runs-on: ubuntu-latest
+    environment: nuget
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: packages
+          path: packages
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          dotnet-version: 10.0.x
+      # The key lasts an hour, so log in right before the push.
+      - id: login
+        uses: NuGet/login@8d196754b4036150537f80ac539e15c2f1028841 # v1.2.0
+        with:
+          user: ${{ vars.NUGET_USER }}
+      - name: Push, unless this version is already out
         shell: bash
-        run: grep -qxF "## ${GITHUB_REF_NAME#v}" CHANGELOG.md
-      - run: npm publish --provenance --access public -w packages/ui
+        env:
+          NUGET_API_KEY: ${{ steps.login.outputs.NUGET_API_KEY }}
+        run: dotnet nuget push ./packages/*.nupkg --api-key "$NUGET_API_KEY" --source https://api.nuget.org/v3/index.json --skip-duplicate
