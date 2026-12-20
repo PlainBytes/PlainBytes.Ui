@@ -1,4 +1,3 @@
-using System.Collections.Specialized;
 using System.Globalization;
 using Avalonia;
 using Avalonia.Automation;
@@ -14,27 +13,38 @@ namespace PlainBytes.Ui;
 /// Connects the parts of a field, for the field class on a StackPanel. The label names the control and passes its
 /// clicks and access key to it, and the hint or the error is its help text. An error marks the panel and the control
 /// with :error. What the app sets on the control itself wins. With the radios class, the panel itself is the control:
-/// the label names the group.
+/// the label names the group. Any change in a field works out all of this again, and what leaves it loses what it got.
 /// </summary>
 internal static class FieldParts
 {
     public static readonly AttachedProperty<bool> IsWiredProperty =
         AvaloniaProperty.RegisterAttached<StackPanel, bool>("IsWired", typeof(FieldParts));
 
-    /// <summary>The control that the panel is connected to.</summary>
-    private static readonly AttachedProperty<Control?> ControlProperty =
-        AvaloniaProperty.RegisterAttached<StackPanel, Control?>("Control", typeof(FieldParts));
+    /// <summary>The nearest field. It is inherited, so it changes when a part comes or goes.</summary>
+    private static readonly AttachedProperty<StackPanel?> FieldProperty =
+        AvaloniaProperty.RegisterAttached<Control, StackPanel?>("Field", typeof(FieldParts), inherits: true);
 
-    /// <summary>The help text that a field gave the control, to tell it from the app's own.</summary>
-    private static readonly AttachedProperty<string?> GivenHelpProperty =
-        AvaloniaProperty.RegisterAttached<Control, string?>("GivenHelp", typeof(FieldParts));
-
-    private static readonly AttachedProperty<NotifyCollectionChangedEventHandler?> ChildrenHandlerProperty =
-        AvaloniaProperty.RegisterAttached<StackPanel, NotifyCollectionChangedEventHandler?>("ChildrenHandler", typeof(FieldParts));
+    private static readonly AttachedProperty<Link?> LinkProperty =
+        AvaloniaProperty.RegisterAttached<StackPanel, Link?>("Link", typeof(FieldParts));
 
     static FieldParts()
     {
-        IsWiredProperty.Changed.AddClassHandler<StackPanel>(OnIsWiredChanged);
+        IsWiredProperty.Changed.AddClassHandler<StackPanel>((panel, e) =>
+        {
+            if (e.NewValue is true) panel.SetValue(FieldProperty, panel);
+            else panel.ClearValue(FieldProperty);
+            Update(panel);
+        });
+        FieldProperty.Changed.AddClassHandler<Control>((control, e) =>
+        {
+            if (!IsPart(control)) return;
+            Update(e.GetOldValue<StackPanel?>());
+            Update(e.GetNewValue<StackPanel?>());
+        });
+        Control.LoadedEvent.AddClassHandler<Control>((control, _) =>
+        {
+            if (IsPart(control)) UpdateAround(control);
+        });
         DataValidationErrors.HasErrorsProperty.Changed.AddClassHandler<Control>((control, _) => UpdateAround(control));
         DataValidationErrors.ErrorsProperty.Changed.AddClassHandler<Control>((control, _) => UpdateAround(control));
         TextBlock.TextProperty.Changed.AddClassHandler<TextBlock>(OnTextChanged);
@@ -45,63 +55,39 @@ internal static class FieldParts
 
     public static void SetIsWired(StackPanel panel, bool value) => panel.SetValue(IsWiredProperty, value);
 
-    private static void OnIsWiredChanged(StackPanel panel, AvaloniaPropertyChangedEventArgs e)
-    {
-        panel.AttachedToLogicalTree -= OnAttached;
-        panel.Children.CollectionChanged -= panel.GetValue(ChildrenHandlerProperty);
-        panel.ClearValue(ChildrenHandlerProperty);
-        if (e.NewValue is not true) return;
-
-        // The collection doesn't say whose children it has.
-        NotifyCollectionChangedEventHandler onChildrenChanged = (_, _) => Update(panel);
-        panel.SetValue(ChildrenHandlerProperty, onChildrenChanged);
-        panel.AttachedToLogicalTree += OnAttached;
-        panel.Children.CollectionChanged += onChildrenChanged;
-        Update(panel);
-    }
-
-    private static void OnAttached(object? sender, LogicalTreeAttachmentEventArgs e) => Update((StackPanel)sender!);
-
     private static void OnTextChanged(TextBlock text, AvaloniaPropertyChangedEventArgs e)
     {
-        if (text.Classes.Contains("error") || text.Classes.Contains("hint")) UpdateAround(text);
+        if (IsPart(text)) UpdateAround(text);
     }
 
-    private static void UpdateAround(Control control)
+    /// <summary>Whether a control can be the label, the control or a text of a field. The parts of a control's own template aren't.</summary>
+    private static bool IsPart(Control control) => control.TemplatedParent is null && control switch
     {
-        for (var at = ((ILogical)control).LogicalParent; at is not null; at = at.LogicalParent)
+        Label => true,
+        TextBlock => control.Classes.Contains("error") || control.Classes.Contains("hint"),
+        _ => control is TemplatedControl { Focusable: true },
+    };
+
+    private static void UpdateAround(Control control) => Update(control.GetValue(FieldProperty));
+
+    private static void Update(StackPanel? panel)
+    {
+        if (panel is null) return;
+        var isWired = GetIsWired(panel);
+        var control = isWired ? ControlOf(panel) : null;
+        var label = isWired ? panel.Children.OfType<Label>().FirstOrDefault() : null;
+        var link = panel.GetValue(LinkProperty);
+        if (link is null || link.Control != control || link.Label != label)
         {
-            if (at is not StackPanel panel || !GetIsWired(panel)) continue;
-            Update(panel);
-            return;
+            link?.Undo();
+            link = control is null ? null : new Link(control, label);
+            panel.SetValue(LinkProperty, link);
         }
-    }
 
-    private static void Update(StackPanel panel)
-    {
-        var control = ControlOf(panel);
-        var before = panel.GetValue(ControlProperty);
-        panel.SetValue(ControlProperty, control);
-
-        var label = panel.Children.OfType<Label>().FirstOrDefault();
-        var error = TextOf(panel, "error");
+        var error = isWired ? TextOf(panel, "error") : null;
         var invalid = control is not null && DataValidationErrors.GetHasErrors(control);
-        var isError = error is not null || invalid;
-        ((IPseudoClasses)panel.Classes).Set(":error", isError);
-        if (control is null) return;
-
-        ((IPseudoClasses)control.Classes).Set(":error", isError);
-        if (label is not null)
-        {
-            if (control != panel && (label.Target is null || label.Target == before)) label.SetCurrentValue(Label.TargetProperty, control);
-            if (AutomationProperties.GetLabeledBy(control) is null) control.SetCurrentValue(AutomationProperties.LabeledByProperty, label);
-        }
-
-        var help = error ?? (invalid ? Messages(control) : TextOf(panel, "hint"));
-        var current = AutomationProperties.GetHelpText(control);
-        if (!string.IsNullOrEmpty(current) && current != control.GetValue(GivenHelpProperty)) return;
-        control.SetValue(GivenHelpProperty, help);
-        control.SetCurrentValue(AutomationProperties.HelpTextProperty, help);
+        ((IPseudoClasses)panel.Classes).Set(":error", error is not null || invalid);
+        link?.Give(error is not null || invalid, error ?? (invalid ? Messages(control!) : TextOf(panel, "hint")));
     }
 
     /// <summary>The group of radio buttons, or the first control that takes focus, also in a panel beside a button. A button only when there is nothing else.</summary>
@@ -114,6 +100,8 @@ internal static class FieldParts
         static IEnumerable<Control> Controls(ILogical parent) => parent.LogicalChildren.SelectMany(child => child switch
         {
             Label => [],
+            // It has its own field.
+            StackPanel inner when GetIsWired(inner) => [],
             TemplatedControl { Focusable: true } control => [control],
             _ => Controls(child),
         });
@@ -128,6 +116,51 @@ internal static class FieldParts
 
     private static string Messages(Control control) =>
         string.Join(Environment.NewLine, DataValidationErrors.GetErrors(control)!.Select(ErrorText.Of));
+
+    /// <summary>What a field gave its control and label, to take back only that. Anything else is the app's own.</summary>
+    private sealed class Link(Control control, Label? label)
+    {
+        private bool targetGiven;
+        private bool nameGiven;
+        private string? help;
+
+        public Control Control => control;
+
+        public Label? Label => label;
+
+        public void Give(bool isError, string? text)
+        {
+            ((IPseudoClasses)control.Classes).Set(":error", isError);
+            // A group isn't a target: it takes no focus itself.
+            if (label is { Target: null } && control is not StackPanel)
+            {
+                label.SetCurrentValue(Label.TargetProperty, control);
+                targetGiven = true;
+            }
+            if (label is not null && AutomationProperties.GetLabeledBy(control) is null)
+            {
+                control.SetCurrentValue(AutomationProperties.LabeledByProperty, label);
+                nameGiven = true;
+            }
+            GiveHelp(text);
+        }
+
+        public void Undo()
+        {
+            ((IPseudoClasses)control.Classes).Set(":error", DataValidationErrors.GetHasErrors(control));
+            if (targetGiven && label!.Target == control) label.SetCurrentValue(Label.TargetProperty, null);
+            if (nameGiven && AutomationProperties.GetLabeledBy(control) == label) control.SetCurrentValue(AutomationProperties.LabeledByProperty, null!);
+            GiveHelp(null);
+        }
+
+        private void GiveHelp(string? text)
+        {
+            var current = AutomationProperties.GetHelpText(control);
+            if (!string.IsNullOrEmpty(current) && current != help) return;
+            help = text;
+            control.SetCurrentValue(AutomationProperties.HelpTextProperty, text);
+        }
+    }
 }
 
 /// <summary>The message of a validation error. An exception gives its message, without the name of its type.</summary>

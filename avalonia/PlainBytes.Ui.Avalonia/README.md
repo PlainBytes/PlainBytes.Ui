@@ -105,7 +105,7 @@ A `PathIcon` stretches its drawing to the full size. Start the path data with `M
 </StackPanel>
 ```
 
-A click on the label or its access key focuses the control. The label is also the control's accessible name, and the hint its help text. The control may sit in a panel of its own, such as beside a Browse button. A `Target`, a name or a help text that you set yourself wins.
+A click on the label or its access key focuses the control. The label is also the control's accessible name, and the hint its help text. The control may sit in a panel of its own, such as beside a Browse button. A `Target`, a name or a help text that you set yourself wins. A `DatePicker`, `TimePicker` or `ListBox` isn't connected, so set its name with `AutomationProperties.Name`.
 
 An error turns the edge red, takes the place of the hint and becomes the help text. There are two ways to give one:
 
@@ -158,7 +158,7 @@ The label stands to the right of the box or the track:
 <ToggleSwitch IsChecked="{Binding RemoteAccess}">Remote access</ToggleSwitch>
 ```
 
-With `IsThreeState`, a checkbox without a value shows a bar, for some of several items. A switch shows no "On" and "Off" unless you set `OnContent` and `OffContent`.
+With `IsThreeState`, a checkbox without a value shows a bar, for some of several items. A checkbox or switch has no room for a validation message, so show its error in a `TextBlock` with the class `error`. A switch shows no "On" and "Off" unless you set `OnContent` and `OffContent`.
 
 ## Radio buttons
 

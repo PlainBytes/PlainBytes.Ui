@@ -6,6 +6,7 @@ using Avalonia.Automation.Peers;
 using Avalonia.Controls;
 using Avalonia.Controls.Presenters;
 using Avalonia.Controls.Primitives;
+using Avalonia.Controls.Templates;
 using Avalonia.Data;
 using Avalonia.Headless;
 using Avalonia.Headless.XUnit;
@@ -103,6 +104,94 @@ public class FieldTests
             Assert.Null(((Label)field.Children[0]).Target);
             field.Classes.Add("field");
             Assert.Same(input, ((Label)field.Children[0]).Target);
+        });
+    }
+
+    [AvaloniaFact]
+    public void A_control_that_arrives_later_is_connected()
+    {
+        var input = new TextBox();
+        var made = new TextBox();
+        var grid = new Grid();
+        var content = new ContentControl { ContentTemplate = new FuncDataTemplate<string>((_, _) => made) };
+        var fields = new[] { Field("Run name", grid, Hint("Optional.")), Field("Run name", content, Hint("Optional.")) };
+        WithWindow(new StackPanel { Children = { fields[0], fields[1] } }, window =>
+        {
+            grid.Children.Add(input);
+            content.Content = "shop";
+            window.CaptureRenderedFrame()?.Dispose();
+            foreach (var (field, control) in new[] { (fields[0], input), (fields[1], made) })
+            {
+                Assert.Same(control, ((Label)field.Children[0]).Target);
+                Assert.Equal(("Run name", "Optional."), (Peer(control).GetName(), Peer(control).GetHelpText()));
+                DataValidationErrors.SetError(control, new DataValidationException("Too long"));
+                Assert.Contains(":error", field.Classes);
+            }
+        });
+    }
+
+    [AvaloniaFact]
+    public void A_control_that_leaves_loses_what_the_field_gave_it_and_gets_the_new_fields()
+    {
+        var (input, next) = (new TextBox(), new TextBox());
+        var first = Field("Run name", new Grid { Children = { input } }, new TextBlock { Classes = { "error" }, Text = "Too long" });
+        var second = Field("Branch", Hint("Optional."));
+        WithWindow(new StackPanel { Children = { first, second } }, _ =>
+        {
+            Assert.Contains(":error", input.Classes);
+            ((Grid)first.Children[1]).Children.Remove(input);
+            Expect(first, null);
+            Assert.DoesNotContain(":error", input.Classes);
+            Assert.True(string.IsNullOrEmpty(Peer(input).GetName()));
+            Assert.True(string.IsNullOrEmpty(Peer(input).GetHelpText()));
+
+            second.Children.Add(input);
+            Expect(second, input);
+            Assert.Equal(("Branch", "Optional."), (Peer(input).GetName(), Peer(input).GetHelpText()));
+
+            first.Children.Add(next);
+            Expect(first, next);
+            second.Classes.Clear();
+            Expect(second, null);
+            Assert.True(string.IsNullOrEmpty(Peer(input).GetName()));
+        });
+
+        static void Expect(StackPanel field, Control? target) => Assert.Same(target, field.Children.OfType<Label>().Single().Target);
+    }
+
+    [AvaloniaFact]
+    public void A_label_that_leaves_lets_go_of_the_control()
+    {
+        var input = new TextBox();
+        var field = Field("Run name", input);
+        var label = (Label)field.Children[0];
+        WithWindow(field, _ =>
+        {
+            field.Children.Remove(label);
+            Assert.Null(label.Target);
+            Assert.Null(AutomationProperties.GetLabeledBy(input));
+            field.Children.Insert(0, new Label { Content = "Branch" });
+            Assert.Equal("Branch", Peer(input).GetName());
+        });
+    }
+
+    [AvaloniaFact]
+    public void What_the_app_set_stays_when_a_control_leaves()
+    {
+        var input = new TextBox();
+        var own = new Label { Content = "Own name" };
+        AutomationProperties.SetLabeledBy(input, own);
+        AutomationProperties.SetHelpText(input, "Own help");
+        DataValidationErrors.SetError(input, new DataValidationException("Too long"));
+        var field = Field("Run name", input, Hint("Optional."));
+        ((Label)field.Children[0]).Target = input;
+        WithWindow(field, _ =>
+        {
+            field.Children.Remove(input);
+            Assert.Same(input, ((Label)field.Children[0]).Target);
+            Assert.Same(own, AutomationProperties.GetLabeledBy(input));
+            Assert.Equal("Own help", AutomationProperties.GetHelpText(input));
+            Assert.Contains(":error", input.Classes);
         });
     }
 
