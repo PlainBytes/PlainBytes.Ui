@@ -180,6 +180,14 @@
   --app-shell-header-height: 56px;
   --app-shell-header-padding: var(--space-3) var(--space-6);
   --app-shell-body-padding: var(--space-4) var(--space-6);
+  --stepper-padding: 6px var(--space-3) 6px 10px;
+  --stepper-name-line: 18.2px;
+  --stepper-selected-edge: 2px;
+  --stepper-loop-padding: 6px;
+  --stepper-label-size: 11px;
+  --stepper-label-weight: 500;
+  --stepper-label-line: 15.4px;
+  --stepper-label-margin: -9px 0 0 var(--space-2);
 }
 
 :root, :root[data-theme="light"] {

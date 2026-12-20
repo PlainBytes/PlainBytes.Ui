@@ -517,4 +517,12 @@
   <x:Double x:Key="AppShellHeaderHeight">56</x:Double>
   <Thickness x:Key="AppShellHeaderPadding">24,12,24,12</Thickness>
   <Thickness x:Key="AppShellBodyPadding">24,16,24,16</Thickness>
+  <Thickness x:Key="StepperPadding">10,6,12,6</Thickness>
+  <x:Double x:Key="StepperNameLine">18.2</x:Double>
+  <Thickness x:Key="StepperSelectedEdge">2,2,2,2</Thickness>
+  <Thickness x:Key="StepperLoopPadding">6,6,6,6</Thickness>
+  <x:Double x:Key="StepperLabelSize">11</x:Double>
+  <FontWeight x:Key="StepperLabelWeight">500</FontWeight>
+  <x:Double x:Key="StepperLabelLine">15.4</x:Double>
+  <Thickness x:Key="StepperLabelMargin">8,-9,0,0</Thickness>
 </ResourceDictionary>

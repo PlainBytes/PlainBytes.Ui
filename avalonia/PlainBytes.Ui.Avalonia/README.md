@@ -29,7 +29,7 @@ Light and dark follow the app's theme variant, which follows the system unless y
 - The design tokens, as resources.
 - Archivo in weights 400, 500, 600 and 700, and JetBrains Mono in 400 and 500, as `FontSans` and `FontMono`. Both fonts are in the package.
 - The Fluent accent, corner radii and focus ring.
-- The look of buttons, icon buttons, fields, text inputs, selects, checkboxes, switches, radio buttons, number inputs, sliders, tabs, progress bars and scroll bars, the parts of an app's layout, and classes for spinners, statuses, tags, versions, message bars and empty states, all below. Other controls keep their Fluent look, with the accent, radii and font above.
+- The look of buttons, icon buttons, fields, text inputs, selects, checkboxes, switches, radio buttons, number inputs, sliders, tabs, progress bars and scroll bars, the parts of an app's layout, and classes for spinners, statuses, tags, versions, message bars, empty states and the steps of a run, all below. Other controls keep their Fluent look, with the accent, radii and font above.
 
 ## Buttons
 
@@ -502,6 +502,41 @@ On Windows and macOS, a screen reader says the word and the sentence when the ba
 ```
 
 `HeadingLevel` makes the title a heading for screen readers, which skip the icon. Use the level that fits the page. The space around the panel is its `Margin`.
+
+## Steppers
+
+`steps` makes a `WrapPanel` the row of a run's steps. `step` makes a `Button` the tile of one step, `link` a `Border` the line between two, and `loop` a `HeaderedContentControl` the box round the steps that repeat:
+
+```xml
+<WrapPanel Classes="steps">
+    <Button Classes="step ok" AutomationProperties.Name="1 plan, agent · 4m 12s, succeeded">
+        <Grid ColumnDefinitions="Auto,Auto,*" RowDefinitions="Auto,Auto">
+            <TextBlock Classes="number">1</TextBlock>
+            <Border Classes="mark" />
+            <TextBlock>plan</TextBlock>
+            <TextBlock Classes="facts">agent · 4m 12s</TextBlock>
+        </Grid>
+    </Button>
+    <Border Classes="link" />
+    <HeaderedContentControl Classes="loop" Header="fix-cycle 2/3">
+        <WrapPanel>
+            <Button Classes="step running current" AutomationProperties.Name="2 tests, command · 41s, running">
+                <Grid ColumnDefinitions="Auto,Auto,*" RowDefinitions="Auto,Auto">
+                    <TextBlock Classes="number">2</TextBlock>
+                    <PathIcon Classes="spinner" />
+                    <TextBlock>tests</TextBlock>
+                    <TextBlock Classes="facts">command · 41s</TextBlock>
+                </Grid>
+            </Button>
+        </WrapPanel>
+    </HeaderedContentControl>
+</WrapPanel>
+```
+
+- The state is `ok`, `running`, `wait`, `fail` or `pending`, and colours the mark and the edge. `current` is the selected step and combines with each.
+- For a step whose state changes, put both a `mark` and a `spinner` in the grid. The one for the state shows. Bind one class for each state, such as `Classes.running="{Binding IsRunning}"`.
+- Give each step `AutomationProperties.Name` with its number, name, facts and state. A screen reader otherwise says only the number.
+- Steps that don't fit go on the next line, also in a loop that has a `WrapPanel`. The label of a loop stands 9px above it, so leave room there.
 
 ## Progress bars
 

@@ -1,0 +1,192 @@
+<!--
+    Stepper. The steps class makes a WrapPanel the row of a run's steps. The step class makes a Button a tile round a
+    Grid with a TextBlock with the number class, a Border with the mark class or a PathIcon with the spinner class, a
+    TextBlock with the name and one with the facts class. With both a mark and a spinner, only the one for the state
+    shows. Classes: ok, running, wait, fail or pending for the state, and current for the selected step. The link class
+    makes a Border the line between two steps, and loop a HeaderedContentControl the box round the steps that repeat.
+-->
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <Styles.Resources>
+        <ControlTheme x:Key="StepTheme" TargetType="Button">
+            <Setter Property="Background" Value="{DynamicResource SurfaceBrush}" />
+            <Setter Property="Foreground" Value="{DynamicResource InkBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource LineBrush}" />
+            <Setter Property="BorderThickness" Value="{DynamicResource HairlineThickness}" />
+            <Setter Property="CornerRadius" Value="{DynamicResource RadiusM}" />
+            <Setter Property="Padding" Value="{DynamicResource StepperPadding}" />
+            <Setter Property="HorizontalAlignment" Value="Left" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+            <Setter Property="Cursor" Value="Hand" />
+            <!-- A button clips by default, and its focus ring with it. -->
+            <Setter Property="ClipToBounds" Value="False" />
+            <Setter Property="UseLayoutRounding" Value="False" />
+            <Setter Property="Template">
+                <ControlTemplate>
+                    <Panel UseLayoutRounding="False">
+                        <ContentPresenter x:Name="PART_ContentPresenter"
+                                          UseLayoutRounding="False"
+                                          Background="{TemplateBinding Background}"
+                                          CornerRadius="{TemplateBinding CornerRadius}"
+                                          Padding="{TemplateBinding Padding}"
+                                          Content="{TemplateBinding Content}"
+                                          ContentTemplate="{TemplateBinding ContentTemplate}" />
+                        <!-- Drawn over the fill, like the CSS inset edge, so a thicker one moves nothing. -->
+                        <Border UseLayoutRounding="False"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="{TemplateBinding CornerRadius}"
+                                IsHitTestVisible="False" />
+                    </Panel>
+                </ControlTemplate>
+            </Setter>
+
+            <Style Selector="^.running">
+                <Setter Property="BorderBrush" Value="{DynamicResource IndigoBrush}" />
+            </Style>
+            <Style Selector="^.wait">
+                <Setter Property="BorderBrush" Value="{DynamicResource SignalWaitBrush}" />
+            </Style>
+            <Style Selector="^.fail">
+                <Setter Property="BorderBrush" Value="{DynamicResource SignalFailBrush}" />
+            </Style>
+            <Style Selector="^.pending">
+                <Setter Property="Foreground" Value="{DynamicResource InkMutedBrush}" />
+            </Style>
+            <Style Selector="^.current">
+                <Setter Property="Background" Value="{DynamicResource IndigoTintBrush}" />
+                <Setter Property="BorderBrush" Value="{DynamicResource IndigoBrush}" />
+                <Setter Property="BorderThickness" Value="{DynamicResource StepperSelectedEdge}" />
+            </Style>
+        </ControlTheme>
+
+        <ControlTheme x:Key="StepLoopTheme" TargetType="HeaderedContentControl">
+            <Setter Property="Background" Value="{DynamicResource SurfaceBrush}" />
+            <Setter Property="Foreground" Value="{DynamicResource InkMutedBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource LineBrush}" />
+            <Setter Property="BorderThickness" Value="{DynamicResource HairlineThickness}" />
+            <Setter Property="CornerRadius" Value="{DynamicResource RadiusL}" />
+            <Setter Property="Padding" Value="{DynamicResource StepperLoopPadding}" />
+            <Setter Property="HorizontalAlignment" Value="Left" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+            <!-- The label sits on the edge, so half of it is outside. -->
+            <Setter Property="ClipToBounds" Value="False" />
+            <Setter Property="UseLayoutRounding" Value="False" />
+            <Setter Property="Template">
+                <ControlTemplate>
+                    <Panel UseLayoutRounding="False">
+                        <Border UseLayoutRounding="False"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="{TemplateBinding CornerRadius}" />
+                        <ContentPresenter x:Name="PART_HeaderPresenter"
+                                          UseLayoutRounding="False"
+                                          HorizontalAlignment="Left"
+                                          VerticalAlignment="Top"
+                                          Margin="{DynamicResource StepperLabelMargin}"
+                                          Padding="{DynamicResource Space1Inset}"
+                                          Background="{TemplateBinding Background}"
+                                          Foreground="{TemplateBinding Foreground}"
+                                          FontFamily="{DynamicResource TypeAppMonoFamily}"
+                                          FontSize="{DynamicResource StepperLabelSize}"
+                                          FontWeight="{DynamicResource StepperLabelWeight}"
+                                          TextBlock.LineHeight="{DynamicResource StepperLabelLine}"
+                                          Content="{TemplateBinding Header}"
+                                          ContentTemplate="{TemplateBinding HeaderTemplate}" />
+                        <ContentPresenter x:Name="PART_ContentPresenter"
+                                          UseLayoutRounding="False"
+                                          Margin="{TemplateBinding Padding}"
+                                          Content="{TemplateBinding Content}"
+                                          ContentTemplate="{TemplateBinding ContentTemplate}" />
+                    </Panel>
+                </ControlTemplate>
+            </Setter>
+        </ControlTheme>
+    </Styles.Resources>
+
+    <Style Selector="Button.step">
+        <Setter Property="Theme" Value="{StaticResource StepTheme}" />
+    </Style>
+    <Style Selector="HeaderedContentControl.loop">
+        <Setter Property="Theme" Value="{StaticResource StepLoopTheme}" />
+    </Style>
+    <Style Selector="WrapPanel.steps, HeaderedContentControl.loop > WrapPanel">
+        <Setter Property="LineSpacing" Value="{DynamicResource Space2}" />
+    </Style>
+    <!--
+        The lines and the names have parts of a pixel. Rounded, the errors add up along the row. Controls don't inherit
+        this, so every part has it.
+    -->
+    <Style Selector="WrapPanel.steps, Border.link, HeaderedContentControl.loop > WrapPanel, Button.step > Grid, Button.step > Grid > :is(Control)">
+        <Setter Property="UseLayoutRounding" Value="False" />
+    </Style>
+    <Style Selector="Border.link">
+        <Setter Property="Width" Value="{DynamicResource Space4}" />
+        <Setter Property="Height" Value="{DynamicResource Hairline}" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+        <Setter Property="Background" Value="{DynamicResource LineStrongBrush}" />
+    </Style>
+
+    <!-- A control theme can't reach the content, so these are set from here. -->
+
+    <Style Selector="Button.step > Grid">
+        <Setter Property="ColumnSpacing" Value="{DynamicResource Space2}" />
+    </Style>
+    <Style Selector="Button.step > Grid > TextBlock">
+        <Setter Property="Grid.Column" Value="2" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+        <Setter Property="TextWrapping" Value="Wrap" />
+        <Setter Property="FontFamily" Value="{DynamicResource TypeAppBodyFamily}" />
+        <Setter Property="FontSize" Value="{DynamicResource TypeAppBodySize}" />
+        <Setter Property="FontWeight" Value="{DynamicResource TypeAppLabelWeight}" />
+        <Setter Property="LineHeight" Value="{DynamicResource StepperNameLine}" />
+    </Style>
+    <Style Selector="Button.step > Grid > TextBlock.number">
+        <Setter Property="Grid.Column" Value="0" />
+        <Setter Property="FontFamily" Value="{DynamicResource TypeAppMonoFamily}" />
+        <Setter Property="FontSize" Value="{DynamicResource TypeAppCaptionSize}" />
+        <Setter Property="FontWeight" Value="{DynamicResource TypeAppMonoWeight}" />
+        <!-- The font's own line. In a lower one, Avalonia puts the text further down than the CSS does. -->
+        <Setter Property="LineHeight" Value="NaN" />
+        <Setter Property="Foreground" Value="{DynamicResource InkMutedBrush}" />
+    </Style>
+    <Style Selector="Button.step > Grid > TextBlock.facts">
+        <Setter Property="Grid.Row" Value="1" />
+        <Setter Property="FontSize" Value="{DynamicResource TypeAppCaptionSize}" />
+        <Setter Property="FontWeight" Value="{DynamicResource TypeAppCaptionWeight}" />
+        <Setter Property="LineHeight" Value="{DynamicResource TypeAppCaptionLineHeight}" />
+        <Setter Property="Foreground" Value="{DynamicResource InkMutedBrush}" />
+    </Style>
+
+    <Style Selector="Button.step > Grid > Border.mark">
+        <Setter Property="Grid.Column" Value="1" />
+        <Setter Property="TextElement.Foreground" Value="{DynamicResource InkMutedBrush}" />
+    </Style>
+    <Style Selector="Button.step.ok > Grid > Border.mark">
+        <Setter Property="TextElement.Foreground" Value="{DynamicResource SignalOkBrush}" />
+    </Style>
+    <Style Selector="Button.step.wait > Grid > Border.mark">
+        <Setter Property="TextElement.Foreground" Value="{DynamicResource SignalWaitBrush}" />
+    </Style>
+    <Style Selector="Button.step.fail > Grid > Border.mark">
+        <Setter Property="TextElement.Foreground" Value="{DynamicResource SignalFailBrush}" />
+    </Style>
+    <Style Selector="Button.step.pending > Grid > Border.mark">
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="BorderBrush" Value="{DynamicResource LineStrongBrush}" />
+        <Setter Property="BorderThickness" Value="{DynamicResource StatusBadgeHollowEdge}" />
+    </Style>
+
+    <!-- The name of the step says that it runs. -->
+    <Style Selector="Button.step > Grid > PathIcon.spinner">
+        <Setter Property="Grid.Column" Value="1" />
+        <Setter Property="IsVisible" Value="False" />
+        <Setter Property="AutomationProperties.AccessibilityView" Value="Raw" />
+    </Style>
+    <Style Selector="Button.step.running > Grid > PathIcon.spinner">
+        <Setter Property="IsVisible" Value="True" />
+    </Style>
+    <Style Selector="Button.step.running > Grid > Border.mark">
+        <Setter Property="IsVisible" Value="False" />
+    </Style>
+</Styles>

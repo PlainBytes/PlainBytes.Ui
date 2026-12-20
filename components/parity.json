@@ -70,7 +70,7 @@
     "items": ".pb-pane, .pb-split__handle"
   },
   "StatusBadge": { "status": "matched", "items": ".pb-status" },
-  "Stepper": { "status": "pending", "issue": 31, "reason": "Not on Avalonia yet." },
+  "Stepper": { "status": "matched", "items": ".pb-step, .pb-steps__loop" },
   "Tabs": { "status": "matched", "items": ".pb-tab" },
   "Tag": { "status": "matched", "items": ".pb-tag, .pb-swatch" },
   "Terminal": { "status": "pending", "issue": 31, "reason": "Not on Avalonia yet." },
