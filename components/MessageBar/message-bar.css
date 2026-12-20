@@ -7,5 +7,7 @@
 .pb-msg--ok { background: var(--signal-ok-tint); } .pb-msg--ok .pb-msg__word { color: var(--signal-ok); }
 .pb-msg--wait { background: var(--signal-wait-tint); } .pb-msg--wait .pb-msg__word { color: var(--signal-wait); }
 .pb-msg--fail { background: var(--signal-fail-tint); } .pb-msg--fail .pb-msg__word { color: var(--signal-fail); }
+/* The same 16em in px, which the Avalonia theme shares. */
+.pb-msg__text { flex-basis: var(--message-bar-text-width); }
 /* The weight of a status word, which Avalonia can draw too: its fonts have 600 and 700. */
 .pb-msg__word { font-weight: var(--type-app-label-weight); }

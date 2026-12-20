@@ -213,18 +213,20 @@ To translate the word, add it to the app's resources as `VersionChipLatest`:
 <HeaderedContentControl Classes="message ok" Header="Saved">The workflow is checked and saved.</HeaderedContentControl>
 ```
 
-For actions, put a `Grid` in it with the sentence first, then a `StackPanel` with the `actions` class and at most two buttons:
+For actions, put a `WrapPanel` in it with the sentence first, then a `StackPanel` with the `actions` class and at most two buttons:
 
 ```xml
 <HeaderedContentControl Classes="message fail" Header="Agent stopped" IsVisible="{Binding IsStopped}">
-    <Grid ColumnDefinitions="*,Auto">
+    <WrapPanel>
         <TextBlock>Runs are paused until it restarts.</TextBlock>
         <StackPanel Classes="actions">
             <Button Command="{Binding Restart}">Restart agent</Button>
         </StackPanel>
-    </Grid>
+    </WrapPanel>
 </HeaderedContentControl>
 ```
+
+When the bar is narrow, the buttons drop below the sentence, and the sentence below the word.
 
 The bar has no close button. Add a "Dismiss" action that hides it when the user may close it.
 

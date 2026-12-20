@@ -1,8 +1,8 @@
 <!--
     MessageBar. The message class makes a HeaderedContentControl a band with a mark, a bold word and a sentence: the
     header is the word and the content the sentence. Classes: ok, wait or fail for the kind. For actions, the content is
-    a Grid with ColumnDefinitions="*,Auto", a TextBlock and a StackPanel with the actions class. A screen reader says
-    the bar when it appears and when its text changes.
+    a WrapPanel with a TextBlock and a StackPanel with the actions class. They wrap as on the web when the bar is
+    narrow. A screen reader says the bar when it appears and when its text changes.
 -->
 <Styles xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
@@ -26,24 +26,28 @@
                     <Border Background="{TemplateBinding Background}"
                             CornerRadius="{TemplateBinding CornerRadius}"
                             Padding="{TemplateBinding Padding}">
-                        <Grid ColumnDefinitions="Auto,*" ColumnSpacing="{DynamicResource Space3}">
-                            <StackPanel x:Name="Word"
-                                        Orientation="Horizontal" Spacing="{DynamicResource StatusBadgeGap}"
-                                        TextElement.Foreground="{DynamicResource IndigoBrush}">
+                        <ui:MessageLayout ColumnSpacing="{DynamicResource Space3}"
+                                          RowSpacing="{DynamicResource Space2}"
+                                          TextWidth="{DynamicResource MessageBarTextWidth}">
+                            <Grid x:Name="Word"
+                                  ColumnDefinitions="Auto,*" ColumnSpacing="{DynamicResource StatusBadgeGap}"
+                                  VerticalAlignment="Center"
+                                  TextElement.Foreground="{DynamicResource IndigoBrush}">
                                 <Border Classes="mark" />
                                 <ContentPresenter x:Name="PART_HeaderPresenter"
+                                                  Grid.Column="1"
+                                                  TextWrapping="Wrap"
                                                   Content="{TemplateBinding Header}"
                                                   ContentTemplate="{TemplateBinding HeaderTemplate}"
                                                   FontWeight="{DynamicResource TypeAppLabelWeight}"
                                                   VerticalAlignment="Center" />
-                            </StackPanel>
+                            </Grid>
                             <ContentPresenter x:Name="PART_ContentPresenter"
-                                              Grid.Column="1"
                                               Content="{TemplateBinding Content}"
                                               ContentTemplate="{TemplateBinding ContentTemplate}"
                                               TextWrapping="Wrap"
                                               VerticalAlignment="Center" />
-                        </Grid>
+                        </ui:MessageLayout>
                     </Border>
                 </ControlTemplate>
             </Setter>
@@ -51,13 +55,13 @@
             <Style Selector="^.ok">
                 <Setter Property="Background" Value="{DynamicResource SignalOkTintBrush}" />
             </Style>
-            <Style Selector="^.ok /template/ StackPanel#Word">
+            <Style Selector="^.ok /template/ Grid#Word">
                 <Setter Property="TextElement.Foreground" Value="{DynamicResource SignalOkBrush}" />
             </Style>
             <Style Selector="^.wait">
                 <Setter Property="Background" Value="{DynamicResource SignalWaitTintBrush}" />
             </Style>
-            <Style Selector="^.wait /template/ StackPanel#Word">
+            <Style Selector="^.wait /template/ Grid#Word">
                 <Setter Property="TextElement.Foreground" Value="{DynamicResource SignalWaitBrush}" />
             </Style>
             <Style Selector="^.fail">
@@ -65,7 +69,7 @@
                 <!-- Interrupts what a screen reader is saying. -->
                 <Setter Property="AutomationProperties.LiveSetting" Value="Assertive" />
             </Style>
-            <Style Selector="^.fail /template/ StackPanel#Word">
+            <Style Selector="^.fail /template/ Grid#Word">
                 <Setter Property="TextElement.Foreground" Value="{DynamicResource SignalFailBrush}" />
             </Style>
         </ControlTheme>
@@ -76,16 +80,21 @@
     </Style>
 
     <!-- A control theme can't reach the content. -->
-    <Style Selector="HeaderedContentControl.message > Grid">
-        <Setter Property="ColumnSpacing" Value="{DynamicResource Space3}" />
+    <Style Selector="HeaderedContentControl.message > WrapPanel">
+        <Setter Property="ItemSpacing" Value="{DynamicResource Space3}" />
+        <Setter Property="LineSpacing" Value="{DynamicResource Space2}" />
+        <Setter Property="ItemsAlignment" Value="End" />
     </Style>
-    <Style Selector="HeaderedContentControl.message > TextBlock, HeaderedContentControl.message > Grid > TextBlock">
+    <Style Selector="HeaderedContentControl.message > TextBlock, HeaderedContentControl.message > WrapPanel > TextBlock">
         <Setter Property="TextWrapping" Value="Wrap" />
         <Setter Property="VerticalAlignment" Value="Center" />
     </Style>
-    <Style Selector="HeaderedContentControl.message > Grid > StackPanel.actions">
-        <Setter Property="Grid.Column" Value="1" />
+    <Style Selector="HeaderedContentControl.message > WrapPanel > TextBlock">
+        <Setter Property="Width" Value="{Binding SentenceWidth, RelativeSource={RelativeSource AncestorType=ui:MessageLayout, Tree=Visual}}" />
+    </Style>
+    <Style Selector="HeaderedContentControl.message > WrapPanel > StackPanel.actions">
         <Setter Property="Orientation" Value="Horizontal" />
         <Setter Property="Spacing" Value="{DynamicResource Space2}" />
+        <Setter Property="VerticalAlignment" Value="Center" />
     </Style>
 </Styles>

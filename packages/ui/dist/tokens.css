@@ -134,6 +134,7 @@
   --empty-state-text-width: 360px;
   --empty-state-line-height: 20px;
   --message-bar-padding: var(--space-2) var(--space-3);
+  --message-bar-text-width: 224px;
 }
 
 :root, :root[data-theme="light"] {
