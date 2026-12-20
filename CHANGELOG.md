@@ -2,7 +2,7 @@
 
 Every release of `@plainbytes/ui` and `PlainBytes.Ui.Avalonia` adds a `## <version>` section here, newest first.
 
-## Unreleased
+## 0.4.0
 
 ### Added
 

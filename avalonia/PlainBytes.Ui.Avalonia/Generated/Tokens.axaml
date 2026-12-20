@@ -1,4 +1,4 @@
-<!-- @plainbytes/ui v0.3.0 — generated, do not edit. PlainBytes design tokens for Avalonia. Part of PlainBytesTheme. -->
+<!-- @plainbytes/ui v0.4.0 — generated, do not edit. PlainBytes design tokens for Avalonia. Part of PlainBytesTheme. -->
 <ResourceDictionary xmlns="https://github.com/avaloniaui"
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
   <ResourceDictionary.ThemeDictionaries>
