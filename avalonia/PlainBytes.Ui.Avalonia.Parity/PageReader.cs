@@ -2,6 +2,7 @@ using Avalonia;
 using Avalonia.Animation;
 using Avalonia.Automation;
 using Avalonia.Controls;
+using Avalonia.Controls.Presenters;
 using Avalonia.Controls.Primitives;
 using Avalonia.Headless;
 using Avalonia.Input;
@@ -90,7 +91,7 @@ internal sealed class PageReader : IDisposable
     }
 
     private Item ItemOf(Control item, int index) => new(
-        item.Name!, Index(ItemAround(item.GetLogicalParent())), item.IsEffectivelyEnabled,
+        item.Name!, Index(PlaceOf(item)), item.IsEffectivelyEnabled,
         UsedIn(index).Count(control => !IsRow(control)), UsedIn(index).Count(IsRow), LabelsOf(index));
 
     private List<Shot> Use(int item, int index)
@@ -126,7 +127,19 @@ internal sealed class PageReader : IDisposable
 
     private Point Resting => new(window.Width - 1, window.Height - 1);
 
-    private Point CentreOf(Control control) => control.TranslatePoint(new Rect(control.Bounds.Size).Center, window) ?? default;
+    private Point CentreOf(Control control) => control.TranslatePoint(AreaOf(control).Center, window) ?? default;
+
+    /// <summary>The item around an item. The rows of a tree are beside each other, as on the web, though Avalonia has them in the row of their folder.</summary>
+    private Control? PlaceOf(Control item) => ItemAround(item is TreeViewItem ? item.FindLogicalAncestorOfType<TreeView>() : item.GetLogicalParent());
+
+    /// <summary>What a control takes up. For a row of a tree that is the row alone, without the rows in it.</summary>
+    private static Rect AreaOf(Control control)
+    {
+        var all = new Rect(control.Bounds.Size);
+        if (control is not TreeViewItem) return all;
+        var inside = control.GetVisualDescendants().OfType<ItemsPresenter>().FirstOrDefault(presenter => presenter.TemplatedParent == control && presenter.IsEffectivelyVisible);
+        return inside?.TranslatePoint(default, control) is { } start ? all.WithHeight(start.Y) : all;
+    }
 
     /// <summary>The keyboard stops and the rows of menus in an item, the item itself included, but not in an item inside it.</summary>
     private List<Control> UsedIn(int item) =>
@@ -204,7 +217,7 @@ internal sealed class PageReader : IDisposable
 
     private Frame FrameOf(Control item)
     {
-        var rect = new Rect(item.Bounds.Size).TransformToAABB(item.TransformToVisual(window) ?? Matrix.Identity);
+        var rect = AreaOf(item).TransformToAABB(item.TransformToVisual(window) ?? Matrix.Identity);
         return new Frame(rect.X, rect.Y, rect.Width, rect.Height);
     }
 
