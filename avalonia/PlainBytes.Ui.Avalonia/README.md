@@ -29,7 +29,7 @@ Light and dark follow the app's theme variant, which follows the system unless y
 - The design tokens, as resources.
 - Archivo in weights 400, 500, 600 and 700, and JetBrains Mono in 400 and 500, as `FontSans` and `FontMono`. Both fonts are in the package.
 - The Fluent accent, corner radii and focus ring.
-- The look of buttons, icon buttons and scroll bars. Other controls keep their Fluent look, with the accent, radii and font above.
+- The look of buttons, icon buttons, fields, text inputs and scroll bars. Other controls keep their Fluent look, with the accent, radii and font above.
 
 ## Buttons
 
@@ -92,6 +92,48 @@ A plain button that sets only `Background` keeps its edge. `BorderThickness="0"`
 ```
 
 A `PathIcon` stretches its drawing to the full size. Start the path data with `M0 0M24 24` to keep the margin of an icon drawn on a 24px grid.
+
+## Fields
+
+`field` on a `StackPanel` puts a label, a control and a hint together:
+
+```xml
+<StackPanel Classes="field">
+    <Label>_Run name</Label>
+    <TextBox Text="{Binding Name}" />
+    <TextBlock Classes="hint">Shown in the runs list. Optional.</TextBlock>
+</StackPanel>
+```
+
+A click on the label or its access key focuses the control. The label is also the control's accessible name, and the hint its help text. The control may sit in a panel of its own, such as beside a Browse button. A `Target`, a name or a help text that you set yourself wins.
+
+An error turns the edge red, takes the place of the hint and becomes the help text. There are two ways to give one:
+
+- Avalonia's data validation, such as `INotifyDataErrorInfo`, shows its message below the control. This also works without a field.
+- A `TextBlock` with the class `error`, for an app that keeps the message in a property. It takes no room while it is empty:
+
+```xml
+<StackPanel Classes="field">
+    <Label>Workflow name</Label>
+    <TextBox Classes="mono" Text="{Binding WorkflowName}" />
+    <TextBlock Classes="error" Text="{Binding WorkflowNameError}" />
+</StackPanel>
+```
+
+The text classes `hint`, `error` and `mono` work on any `TextBlock`. `mono` is for paths, ids and values.
+
+## Text input
+
+| On a `TextBox` | Effect |
+|---|---|
+| `Classes="mono"` | the code font, for paths, commands and ids |
+| `AcceptsReturn="True"` | a text area, which wraps and grows with its text; set `MaxHeight` to make it scroll |
+| `Classes="clearButton"` | a button that empties it, while it has the focus |
+| `Classes="revealPasswordButton"` | a button that shows the password; set `PasswordChar` too |
+
+The buttons are called "Clear" and "Show password". To translate them, set the string resources `FieldClearText` and `FieldShowPasswordText` in the app's resources.
+
+`UseFloatingPlaceholder` has no effect, because a label always stands above its control. An `AutoCompleteBox` and the date and time pickers keep their Fluent shape, with the fill and edge of a text input.
 
 ## Scroll bars
 
