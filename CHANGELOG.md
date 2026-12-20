@@ -1,6 +1,6 @@
 # Changelog
 
-Every release of `@plainbytes/ui` adds a `## <version>` section here, newest first.
+Every release of `@plainbytes/ui` and `PlainBytes.Ui.Avalonia` adds a `## <version>` section here, newest first.
 
 ## Unreleased
 
@@ -10,10 +10,15 @@ Every release of `@plainbytes/ui` adds a `## <version>` section here, newest fir
 - The sizes and colours that only the buttons and the scroll bar use are now custom properties, such as `--app-button-icon-gap`, and Avalonia resources of the same name. The focus ring has a `--focus-offset` token. (#25)
 - Six components: Radio (`pb-radio`), NumberInput (`pb-number`), Slider (`pb-slider`), ProgressBar (`pb-progress`), Tooltip (`pb-tooltip`, which opens the existing `pb-tip` on hover and keyboard focus) and Expander (`pb-expander`). They use native elements and ship no script; the READMEs have short ones to copy for the slider and the tooltip.
 - The `--icon-stroke` and `--chevron` size tokens.
+- One GitHub release publishes the npm and the NuGet package at the same version. (#32)
 
 ### Changed
 
 - `components.css` reads these properties, so it needs the `tokens.css` of the same version. (#25)
+
+### Fixed
+
+- The site header shows the product name in `ink` instead of `indigo`. (#34)
 
 ## 0.3.0
 
