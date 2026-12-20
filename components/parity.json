@@ -40,7 +40,7 @@
   "SplitView": { "status": "pending", "issue": 30, "reason": "Not on Avalonia yet." },
   "StatusBadge": { "status": "pending", "issue": 28, "reason": "Not on Avalonia yet." },
   "Stepper": { "status": "pending", "issue": 31, "reason": "Not on Avalonia yet." },
-  "Tabs": { "status": "pending", "issue": 30, "reason": "Not on Avalonia yet." },
+  "Tabs": { "status": "matched", "items": ".pb-tab" },
   "Tag": { "status": "pending", "issue": 28, "reason": "Not on Avalonia yet." },
   "Terminal": { "status": "pending", "issue": 31, "reason": "Not on Avalonia yet." },
   "Tooltip": { "status": "pending", "issue": 29, "reason": "Not on Avalonia yet." },

@@ -116,6 +116,13 @@
   --slider-thumb-height: 20px;
   --slider-thumb-hover: color-mix(in oklab, var(--indigo) 86%, var(--ink));
   --progress-bar-height: 8px;
+  --tabs-padding: 0 2px;
+  --tabs-underline: 2px;
+  --tabs-gap: 6px;
+  --tabs-count-side: 5px;
+  --tabs-count-space: 2px;
+  --tabs-count-size: 11px;
+  --tabs-count-weight: 500;
 }
 
 :root, :root[data-theme="light"] {

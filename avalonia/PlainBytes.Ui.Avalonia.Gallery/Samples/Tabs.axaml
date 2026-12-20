@@ -1,0 +1,52 @@
+<!--
+    The status mark and the spinner are stand-ins until the StatusBadge and the Spinner are on Avalonia. The spinner is
+    the still look that the web has for reduced motion.
+-->
+<StackPanel xmlns="https://github.com/avaloniaui"
+            xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+            Spacing="20">
+    <TabStrip AutomationProperties.Name="Open runs">
+        <TabStripItem x:Name="Runs">Runs</TabStripItem>
+        <TabStripItem x:Name="OnePageCheckout" IsSelected="True">
+            <StackPanel Orientation="Horizontal">
+                <Border Width="{DynamicResource StatusMark}" Height="{DynamicResource StatusMark}"
+                        CornerRadius="{DynamicResource RadiusXs}"
+                        Background="{DynamicResource SignalWaitBrush}" />
+                <TextBlock>one-page checkout</TextBlock>
+                <Button Classes="close" AutomationProperties.Name="Close one-page checkout">
+                    <PathIcon Data="M0 0M24 24M12 10.94L6 4.94L4.94 6L10.94 12L4.94 18L6 19.06L12 13.06L18 19.06L19.06 18L13.06 12L18.53 6.53L19.06 6L18 4.94L12 10.94Z" />
+                </Button>
+            </StackPanel>
+        </TabStripItem>
+        <TabStripItem x:Name="OAuthSupport">
+            <StackPanel Orientation="Horizontal">
+                <Viewbox Width="{DynamicResource IconS}" Height="{DynamicResource IconS}">
+                    <Panel Width="24" Height="24" AutomationProperties.Name="Running">
+                        <Path Data="M12 2L20.66 7V17L12 22L3.34 17V7Z" Stroke="{DynamicResource IndigoBrush}" StrokeThickness="2.4" Opacity="0.22" />
+                        <Path Data="M12 2L20.66 7V17L12 22L3.34 17V7Z" Stroke="{DynamicResource IndigoBrush}" StrokeThickness="2.4" />
+                    </Panel>
+                </Viewbox>
+                <TextBlock>OAuth support</TextBlock>
+                <Button Classes="close" AutomationProperties.Name="Close OAuth support">
+                    <PathIcon Data="M0 0M24 24M12 10.94L6 4.94L4.94 6L10.94 12L4.94 18L6 19.06L12 13.06L18 19.06L19.06 18L13.06 12L18.53 6.53L19.06 6L18 4.94L12 10.94Z" />
+                </Button>
+            </StackPanel>
+        </TabStripItem>
+    </TabStrip>
+    <TabStrip AutomationProperties.Name="Run views">
+        <TabStripItem x:Name="Terminal">Terminal</TabStripItem>
+        <TabStripItem x:Name="Artifacts" IsSelected="True">
+            <StackPanel Orientation="Horizontal">
+                <TextBlock>Artifacts</TextBlock>
+                <ContentControl Classes="count">4</ContentControl>
+            </StackPanel>
+        </TabStripItem>
+        <TabStripItem x:Name="Diff">
+            <StackPanel Orientation="Horizontal">
+                <TextBlock>Diff</TextBlock>
+                <ContentControl Classes="count">7</ContentControl>
+            </StackPanel>
+        </TabStripItem>
+        <TabStripItem x:Name="Logs">Logs</TabStripItem>
+    </TabStrip>
+</StackPanel>

@@ -435,4 +435,11 @@
   <x:Double x:Key="SliderThumbWidth">12</x:Double>
   <x:Double x:Key="SliderThumbHeight">20</x:Double>
   <x:Double x:Key="ProgressBarHeight">8</x:Double>
+  <Thickness x:Key="TabsPadding">2,0,2,0</Thickness>
+  <x:Double x:Key="TabsUnderline">2</x:Double>
+  <x:Double x:Key="TabsGap">6</x:Double>
+  <Thickness x:Key="TabsCountSide">5,0</Thickness>
+  <x:Double x:Key="TabsCountSpace">2</x:Double>
+  <x:Double x:Key="TabsCountSize">11</x:Double>
+  <FontWeight x:Key="TabsCountWeight">500</FontWeight>
 </ResourceDictionary>

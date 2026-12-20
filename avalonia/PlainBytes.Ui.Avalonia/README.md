@@ -29,7 +29,7 @@ Light and dark follow the app's theme variant, which follows the system unless y
 - The design tokens, as resources.
 - Archivo in weights 400, 500, 600 and 700, and JetBrains Mono in 400 and 500, as `FontSans` and `FontMono`. Both fonts are in the package.
 - The Fluent accent, corner radii and focus ring.
-- The look of buttons, icon buttons and scroll bars. Other controls keep their Fluent look, with the accent, radii and font above.
+- The look of buttons, icon buttons, tabs and scroll bars. Other controls keep their Fluent look, with the accent, radii and font above.
 
 ## Buttons
 
@@ -92,6 +92,27 @@ A plain button that sets only `Background` keeps its edge. `BorderThickness="0"`
 ```
 
 A `PathIcon` stretches its drawing to the full size. Start the path data with `M0 0M24 24` to keep the margin of an icon drawn on a 24px grid.
+
+## Tabs
+
+A `TabStrip` is a row of 32px tabs on a hairline, with an `indigo` line under the selected one. A `TabControl` with its tabs at the top looks the same, and shows the content of the selected tab below. Its `Padding` is the space around that content, and is 0 unless you set it.
+
+```xml
+<TabStrip AutomationProperties.Name="Run views">
+    <TabStripItem>Terminal</TabStripItem>
+    <TabStripItem>
+        <StackPanel Orientation="Horizontal">
+            <TextBlock>Artifacts</TextBlock>
+            <ContentControl Classes="count">4</ContentControl>
+        </StackPanel>
+    </TabStripItem>
+</TabStrip>
+```
+
+- In a tab, a horizontal `StackPanel` gets the gap between its parts. `count` makes a `ContentControl` a small box with a number, and `close` makes a `Button` the 16px close button of a document tab.
+- The strip is one Tab stop, at the selected tab. The arrow keys select the tab beside it. The close button doesn't take the focus, so give closing a shortcut, and give the button a name with `AutomationProperties.Name`.
+- Tabs that don't fit scroll sideways. They never wrap.
+- The look is made for tabs at the top. With another `TabStripPlacement` they work, but have no line of their own beside the content.
 
 ## Scroll bars
 

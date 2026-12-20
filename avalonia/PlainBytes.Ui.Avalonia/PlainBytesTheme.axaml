@@ -17,4 +17,5 @@
     <StyleInclude Source="/Components/Button.axaml" />
     <StyleInclude Source="/Components/IconButton.axaml" />
     <StyleInclude Source="/Components/ScrollBar.axaml" />
+    <StyleInclude Source="/Components/Tabs.axaml" />
 </Styles>
