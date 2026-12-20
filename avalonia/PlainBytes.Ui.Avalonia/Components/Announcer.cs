@@ -6,7 +6,6 @@ using Avalonia.Controls;
 using Avalonia.Controls.Documents;
 using Avalonia.Controls.Presenters;
 using Avalonia.Controls.Primitives;
-using Avalonia.Data;
 using Avalonia.LogicalTree;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
@@ -29,10 +28,9 @@ internal sealed class Announcer
     private readonly List<AvaloniaObject> _ancestors = [];
     private readonly List<AvaloniaObject> _parts = [];
     private readonly List<INotifyCollectionChanged> _lists = [];
-    private IDisposable? _name;
-    private string _text = "";
+    private string? _name;
     private string? _said;
-    private bool _isWaiting, _isOff;
+    private bool _isWaiting, _isNaming, _isOff;
 
     static Announcer() => IsOnProperty.Changed.AddClassHandler<HeaderedContentControl>((bar, change) =>
     {
@@ -61,7 +59,7 @@ internal sealed class Announcer
         _bar.PropertyChanged -= OnBarChanged;
         ForgetAncestors();
         ForgetParts();
-        _name?.Dispose();
+        SetName(null);
     }
 
     private void OnAttached(object? sender, VisualTreeAttachmentEventArgs e) => WatchAncestors();
@@ -95,7 +93,7 @@ internal sealed class Announcer
     /// <summary>Waits for the template and for changes that come together, such as a new word with a new sentence.</summary>
     private void Update()
     {
-        if (_isWaiting) return;
+        if (_isWaiting || _isNaming) return;
         _isWaiting = true;
         Dispatcher.UIThread.Post(Say, DispatcherPriority.Background);
     }
@@ -112,20 +110,28 @@ internal sealed class Announcer
         }
 
         var text = string.Join(": ", new[] { Words(_bar.HeaderPresenter), Words(_bar.Presenter) }.Where(words => words.Length > 0));
-        if (text != _text)
-        {
-            _text = text;
-            _name?.Dispose();
-            // Below the values an app sets, so its own name wins.
-            _name = _bar.SetValue(AutomationProperties.NameProperty, text, BindingPriority.Template);
-        }
+        SetName(text);
 
         var peer = ControlAutomationPeer.CreatePeerForElement(_bar);
         var name = peer.GetName();
-        if (name == _said || name.Length == 0) return;
+        if (name == _said) return;
         var before = _said;
-        _said = name;
+        // The same words are said again after the bar was empty.
+        _said = name.Length == 0 ? null : name;
+        if (_said is null) return;
         peer.RaisePropertyChangedEvent(AutomationElementIdentifiers.NameProperty, before, name);
+    }
+
+    /// <summary>Names the bar, unless the app did.</summary>
+    private void SetName(string? text)
+    {
+        var name = AutomationProperties.GetName(_bar);
+        if (!string.IsNullOrEmpty(name) && name != _name) return;
+        _name = text;
+        _isNaming = true;
+        // Gives way as soon as a local value, a binding, a style or a template sets a name.
+        _bar.SetCurrentValue(AutomationProperties.NameProperty, text);
+        _isNaming = false;
     }
 
     /// <summary>The visible text of a part without its buttons. Watches what can change it.</summary>
