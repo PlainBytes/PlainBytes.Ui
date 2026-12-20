@@ -1,6 +1,6 @@
 # PlainBytes.Ui: shared styles and components
 
-Status: draft for review, updated 18 Dec 2026.
+Status: draft for review, updated 20 Dec 2026.
 
 ## Why
 
@@ -137,6 +137,7 @@ Spinners, status marks, tags, pane headers, steppers and the rest stay plain mar
 - `node --test` for the generators and the contrast check.
 - Vitest with jsdom for element behaviour: keyboard paths, events, ARIA attributes, size clamping and storage.
 - Playwright with headless Chromium against the built catalogue site: every component's preview in light and dark at 1280px and 390px, compared with committed screenshots, and axe on every catalogue page.
+- `scripts/package-paths.test.ts` fails when the npm tarball lacks a file that the marketplace skills read.
 - A consumer smoke test: a tiny Astro page and a tiny React and Fluent page install the packed tarballs (`npm pack`) and build.
 - xUnit with Avalonia's headless platform, in its own CI job: every button kind, size and state against the tokens in both themes, label positions against the browser's, scroll bars, and the package contents. One test fails when a theme hard-codes a value. Others choose every component in the gallery in both themes.
 - An Avalonia consumer: `avalonia/consumer` installs the packed NuGet package and checks the rendered buttons in both themes.
@@ -159,9 +160,10 @@ The parity check has limits:
 
 - Semver for the packages, using the marketplace's style rules: a changed token value or rule is minor; a removed token, a renamed class or a changed element attribute is major.
 - `CHANGELOG.md` with a `## <version>` section per release. Tags are `v<version>`.
-- The NuGet package takes its version from `packages/ui/package.json`. Publishing it from the same GitHub release is planned ([#32](https://github.com/PlainBytes/PlainBytes.Ui/issues/32)); it isn't on NuGet yet.
-- `release.yml` on a tag, from the `ci-workflows` npm template: build, run every test, check the tag matches both `package.json` files, publish both npm packages with trusted publishing and `--provenance` from an `npm` environment, and create a GitHub release with the changelog section. Actions are pinned to full SHAs with minimal permissions.
-- Owner setup: create the `@plainbytes` organisation on npmjs.com, and add this repo and `release.yml` as the trusted publisher for both npm packages.
+- The NuGet package takes its version from `packages/ui/package.json`. One GitHub release publishes it and the npm package.
+- CI packs both packages once, without publishing. `scripts/check-packages.ts` reads the version inside each and fails when one differs from `packages/ui/package.json`. For a release it also checks the tag and the changelog section.
+- `release.yml` runs for a published GitHub release. It runs the whole CI for the tag, then two separate jobs publish the files that CI packed: `npm`, with provenance, and `nuget`. Each uses trusted publishing from its own environment. Each skips a version that is already out, so a release that failed halfway can be run again. Actions are pinned to full SHAs with minimal permissions.
+- Owner setup: create the `@plainbytes` organisation on npmjs.com, and add this repo, `release.yml` and the `npm` environment as the trusted publisher for both npm packages. On nuget.org, add a trusted publishing policy for this repo, `release.yml` and the `nuget` environment, and set the repository variable `NUGET_USER`.
 - `security.yml` from the `ci-workflows` template.
 
 ## Consuming the packages
