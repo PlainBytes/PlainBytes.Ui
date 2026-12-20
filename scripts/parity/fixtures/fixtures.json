@@ -6,6 +6,8 @@
   { "name": "border", "files": "parts", "css": ".fx-popup { border-width: 2px; padding: 3px }", "expect": ["box border width"] },
   { "name": "colour", "files": "parts", "css": ".fx-chip { background: var(--surface-selected) }", "expect": ["box fill"] },
   { "name": "shadow", "files": "parts", "css": ".fx-popup { box-shadow: 0 6px 24px -4px var(--shadow-color) }", "expect": ["box shadow"] },
+  { "name": "a shadow that its own box cuts off", "files": "shadow-own", "expect": ["measurement"] },
+  { "name": "a shadow that the box around it cuts off", "files": "shadow-parent", "expect": ["measurement"] },
   { "name": "text size", "files": "parts", "css": ".fx-chip { font-size: 12px }", "expect": ["width", "text \"Chip\" size", "text \"Chip\" width"] },
   { "name": "an extra item on the web", "files": "parts", "html": "<span class=\"fx-item\">Extra</span>", "expect": ["number of items"] },
   { "name": "an extra item on Avalonia", "files": "parts", "css": ".fx-chip { display: none }", "expect": ["number of items"] },

@@ -29,7 +29,7 @@ Light and dark follow the app's theme variant, which follows the system unless y
 - The design tokens, as resources.
 - Archivo in weights 400, 500, 600 and 700, and JetBrains Mono in 400 and 500, as `FontSans` and `FontMono`. Both fonts are in the package.
 - The Fluent accent, corner radii and focus ring.
-- The look of buttons, icon buttons, fields, text inputs, selects, checkboxes, switches, radio buttons, number inputs, sliders, tabs and scroll bars, and the parts of an app's layout below. Other controls keep their Fluent look, with the accent, radii and font above.
+- The look of buttons, icon buttons, fields, text inputs, selects, checkboxes, switches, radio buttons, number inputs, sliders, tabs, tooltips and scroll bars, and the parts of an app's layout below. Other controls keep their Fluent look, with the accent, radii and font above.
 
 ## Buttons
 
@@ -93,6 +93,30 @@ A plain button that sets only `Background` keeps its edge. `BorderThickness="0"`
 
 A `PathIcon` stretches its drawing to the full size. Start the path data with `M0 0M24 24` to keep the margin of an icon drawn on a 24px grid.
 
+## Tooltips
+
+Set `ToolTip.Tip` on any control that can take the focus or the pointer:
+
+```xml
+<Button Classes="icon" AutomationProperties.Name="Run again">
+    <ToolTip.Tip>
+        <StackPanel Orientation="Horizontal">
+            <TextBlock>Run again</TextBlock>
+            <TextBlock Classes="key">Ctrl R</TextBlock>
+        </StackPanel>
+    </ToolTip.Tip>
+    <PathIcon Data="M0 0M24 24M11 4H13V11H20V13H13V20H11V13H4V11H11Z" />
+</Button>
+<Button ToolTip.Tip="Merges the worktree" ToolTip.Placement="Top">Sign off</Button>
+```
+
+- It opens below the control, centred and 8px away, 400ms after the pointer arrives and at once on keyboard focus. Escape closes it, and does nothing else then, so a second Escape closes the dialog or drawer it's in.
+- `ToolTip.Placement` puts it elsewhere, such as `Top`, or `BottomEdgeAlignedRight` for the last button of a toolbar. It keeps the 8px, also when there is no room and it opens on the other side. `Pointer` opens it at the pointer.
+- `key` is for a shortcut after the words.
+- Use a few words. A text longer than 320px, such as a path, wraps.
+- With `ToolTip.ServiceEnabled="False"`, your app opens and closes it, and the keyboard does neither.
+- A screen reader gets a tooltip that is only text as the help text of the control.
+
 ## Fields
 
 `field` on a `StackPanel` puts a label, a control and a hint together:
@@ -146,7 +170,7 @@ A `ComboBox` is as wide as its container and works as you know it from Avalonia:
 </StackPanel>
 ```
 
-A long list scrolls and builds only the rows in view. `IsEditable="True"` lets the user type a value too. The list has no shadow.
+A long list scrolls and builds only the rows in view. `IsEditable="True"` lets the user type a value too.
 
 ## Checkboxes and switches
 

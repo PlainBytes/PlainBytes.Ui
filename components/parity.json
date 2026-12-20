@@ -65,6 +65,12 @@
   "Tabs": { "status": "matched", "items": ".pb-tab" },
   "Tag": { "status": "pending", "issue": 28, "reason": "Not on Avalonia yet." },
   "Terminal": { "status": "pending", "issue": 31, "reason": "Not on Avalonia yet." },
-  "Tooltip": { "status": "pending", "issue": 29, "reason": "Not on Avalonia yet." },
+  "Tooltip": {
+    "status": "matched",
+    "items": ".pb-iconbtn, .pb-btn, .pb-tip",
+    "notShown": [
+      { "web": "is-dismissed", "reason": "Set by the script when Escape closes the tip. A browser test covers it." }
+    ]
+  },
   "VersionChip": { "status": "pending", "issue": 28, "reason": "Not on Avalonia yet." }
 }

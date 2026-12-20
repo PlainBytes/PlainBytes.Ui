@@ -24,6 +24,7 @@
     <StyleInclude Source="/Components/NumberInput.axaml" />
     <StyleInclude Source="/Components/Slider.axaml" />
     <StyleInclude Source="/Components/ScrollBar.axaml" />
+    <StyleInclude Source="/Components/Tooltip.axaml" />
     <StyleInclude Source="/Components/AppShell.axaml" />
     <StyleInclude Source="/Components/Tabs.axaml" />
     <StyleInclude Source="/Components/PaneHeader.axaml" />

@@ -42,3 +42,7 @@ for (const [type, other] of [['pointerout', ':has(:focus-visible)'], ['focusout'
 
 Consumer provides: the control with its own label, the tip's words, the shortcut if there is one, and the script.
 Don't: put a link, a button or anything a person must read in a tip, write more than one line, or add a tip that repeats a visible label.
+
+## Avalonia
+
+Stock `ToolTip.Tip` has this look, opens below the control and on keyboard focus, and closes with Escape, with no script. `ToolTip.Placement` is `Top` for above and `BottomEdgeAlignedRight` for the control's right edge. A text longer than 320px wraps.

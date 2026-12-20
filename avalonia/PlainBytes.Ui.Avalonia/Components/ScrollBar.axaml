@@ -110,8 +110,7 @@
     </Style>
 
     <!-- Fluent's rounded popups, whose corners the square thumb would stick out of. -->
-    <Style Selector="ComboBox /template/ Border#PopupBorder,
-                     AutoCompleteBox /template/ Border#PART_SuggestionsContainer,
+    <Style Selector="AutoCompleteBox /template/ Border#PART_SuggestionsContainer,
                      FlyoutPresenter /template/ Border#LayoutRoot">
         <Setter Property="ClipToBounds" Value="True" />
     </Style>

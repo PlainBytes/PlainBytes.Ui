@@ -48,24 +48,11 @@
             <PathIcon Data="M0 0M24 24M15.63 5.37Q13.5 3.25 10.5 3.25Q7.5 3.25 5.37 5.37Q3.25 7.5 3.25 10.5Q3.25 13.5 5.37 15.63Q7.5 17.75 10.5 17.75Q13.12 17.75 15.07 16.13L20 21.06L21.06 20L16.13 15.07Q17.75 13.12 17.75 10.5Q17.75 7.5 15.63 5.37ZM6.43 6.43Q8.12 4.75 10.5 4.75Q12.88 4.75 14.57 6.43Q16.25 8.12 16.25 10.5Q16.25 12.88 14.57 14.57Q12.88 16.25 10.5 16.25Q8.12 16.25 6.43 14.57Q4.75 12.88 4.75 10.5Q4.75 8.12 6.43 6.43Z" />
         </Button>
     </StackPanel>
-    <!-- The tooltip as the preview shows it, always open. -->
-    <Border x:Name="RunAgainTip"
-            HorizontalAlignment="Left"
-            Padding="8,4"
-            CornerRadius="{DynamicResource RadiusS}"
-            BoxShadow="{DynamicResource ShadowOverlay}"
-            Background="{DynamicResource InkBrush}"
-            TextElement.Foreground="{DynamicResource SurfaceBrush}">
-        <StackPanel Orientation="Horizontal" Spacing="{DynamicResource TooltipKeyGap}">
-            <TextBlock FontFamily="{DynamicResource TypeAppCaptionFamily}"
-                       FontSize="{DynamicResource TypeAppCaptionSize}"
-                       FontWeight="{DynamicResource TypeAppCaptionWeight}"
-                       LineHeight="{DynamicResource TypeAppCaptionLineHeight}">Run again</TextBlock>
-            <TextBlock VerticalAlignment="Center"
-                       FontFamily="{DynamicResource FontMono}"
-                       FontSize="{DynamicResource TooltipKeySize}"
-                       FontWeight="{DynamicResource TooltipKeyWeight}"
-                       Opacity="{DynamicResource TooltipKeyOpacity}">Ctrl R</TextBlock>
+    <!-- The tooltip as the preview shows it, always open and in the page. -->
+    <ToolTip x:Name="RunAgainTip" HorizontalAlignment="Left">
+        <StackPanel Orientation="Horizontal">
+            <TextBlock>Run again</TextBlock>
+            <TextBlock Classes="key">Ctrl R</TextBlock>
         </StackPanel>
-    </Border>
+    </ToolTip>
 </StackPanel>

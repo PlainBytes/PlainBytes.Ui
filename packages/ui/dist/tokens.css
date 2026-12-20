@@ -110,6 +110,8 @@
   --tooltip-key-weight: 500;
   --tooltip-key-gap: 6px;
   --tooltip-key-opacity: 0.8;
+  --tooltip-padding: var(--space-1) var(--space-2);
+  --tooltip-max-width: 320px;
   --scroll-bar-width: 8px;
   --slider-track-thickness: 4px;
   --slider-thumb-width: 12px;
