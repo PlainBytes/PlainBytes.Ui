@@ -95,6 +95,33 @@ test('a variant or state in the CSS that the preview does not show is found', ()
   ]) assert.deepEqual(problems(css(rule)), [`Chip: ${name} is in the CSS, but the preview doesn't show it`], rule);
 });
 
+test('a combination is named when only the combination is missing', () => {
+  const preview = { 'components/Chip/preview.html': '<i class="pb-chip pb-chip--big"><input disabled><input checked></i>' };
+  assert.deepEqual(problems({ ...preview, ...css('input:disabled:checked { }') }), ["Chip: :disabled with :checked is in the CSS, but the preview doesn't show it"]);
+});
+
+test('a disabled fieldset disables the controls in it, except those in its first legend', () => {
+  const missing = (html: string, rule = 'input:disabled:checked::before { }') =>
+    problems({ 'components/Chip/preview.html': `<i class="pb-chip pb-chip--big"></i><b><input disabled></b><input checked>${html}`, ...css(rule) }).length;
+  // The shape of the Radio preview.
+  assert.equal(missing('<fieldset class="pb-radios" disabled><legend>Run in</legend><label><input type="radio" name="place" checked> New worktree</label></fieldset>'), 0);
+  assert.equal(missing('<fieldset disabled><legend>a</legend><legend><input checked></legend></fieldset>'), 0);
+  assert.equal(missing('<fieldset disabled><fieldset><legend><input checked></legend></fieldset></fieldset>'), 0);
+  assert.equal(missing('<fieldset disabled><legend><input checked></legend></fieldset>'), 1);
+  assert.equal(missing('<fieldset disabled></fieldset><input checked>'), 1);
+  assert.equal(missing('<fieldset><input checked></fieldset>'), 1);
+  assert.equal(missing('<fieldset disabled><label class="on"></label></fieldset>', 'label:disabled { }'), 1);
+});
+
+test('an open or indeterminate state is watched', () => {
+  const preview = (html: string) => ({ 'components/Chip/preview.html': `<i class="pb-chip pb-chip--big"></i>${html}` });
+  assert.deepEqual(problems(css('.pb-chip[open] { }')), ["Chip: [open] is in the CSS, but the preview doesn't show it"]);
+  assert.deepEqual(problems(css('progress:indeterminate { }')), ["Chip: :indeterminate is in the CSS, but the preview doesn't show it"]);
+  assert.deepEqual(problems({ ...preview('<details open></details>'), ...css('details[open] > summary { }') }), []);
+  assert.deepEqual(problems({ ...preview('<progress></progress>'), ...css('progress:indeterminate { }') }), []);
+  assert.equal(problems({ ...preview('<progress value="1"></progress>'), ...css('progress:indeterminate { }') }).length, 1);
+});
+
 test('an alternative in the same selector list counts as shown', () => {
   assert.deepEqual(problems(css('.pb-chip--big, .pb-chip--large { }')), []);
   assert.deepEqual(problems(css('.pb-chip:hover, .pb-chip.is-dragging { }')), []);

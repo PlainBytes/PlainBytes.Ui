@@ -17,13 +17,34 @@ type Part = Needs & { name?: string; variants: Variant[] };
 /** One selector of a selector list, as its parts. */
 type Selector = { parts: Part[] };
 
-/** Start tags of some HTML or XAML, without those in comments. XAML property elements, such as <Button.Styles>, are kept but match nothing. */
+/** Form controls, which a disabled fieldset around them disables too. */
+const CONTROL = /^(button|fieldset|input|select|textarea)$/i;
+const VOID = /^(area|base|br|col|embed|hr|img|input|link|meta|source|track|wbr)$/i;
+
+/** Start tags of some HTML or XAML, without those in comments. XAML property elements, such as <Button.Styles>, are kept but match nothing. States that HTML sets by itself are added as attributes. */
 function tags(markup: string): Tag[] {
-  return [...markup.replace(/<!--[\s\S]*?-->/g, '').replace(/(<script\b[^>]*>)[\s\S]*?<\/script>/gi, '$1').matchAll(/<([\w:.-]+)((?:\s+[^\s=>\/]+(?:\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+))?)*)\s*\/?>/g)].map(([, name, rest]) => {
+  /** The open elements, and whether a fieldset disables what is in them. */
+  const open: { name: string; isOff: boolean; hasLegend?: boolean }[] = [];
+  return [...markup.replace(/<!--[\s\S]*?-->/g, '').replace(/(<script\b[^>]*>)[\s\S]*?<\/script>/gi, '$1').matchAll(/<(\/?[\w:.-]+)((?:\s+[^\s=>\/]+(?:\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+))?)*)\s*(\/?)>/g)].flatMap(([, name, rest, closed]) => {
+    if (name.startsWith('/')) {
+      const at = open.findLastIndex((e) => e.name === name.slice(1));
+      if (at >= 0) open.length = at;
+      return [];
+    }
     const attributes = new Map([...rest.matchAll(/([^\s=>\/]+)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+)))?/g)].map((m) => [m[1], m[2] ?? m[3] ?? m[4] ?? '']));
     const on = [...attributes].flatMap(([k, v]) => (k.startsWith('Classes.') && v !== 'False' ? [k.slice('Classes.'.length)] : []));
     const classes = `${attributes.get('class') ?? ''} ${attributes.get('Classes') ?? ''}`.split(/\s+/).filter(Boolean);
-    return { name, classes: new Set([...classes, ...on]), attributes };
+    const around = open.at(-1);
+    let isOff = around?.isOff ?? false;
+    if (isOff && CONTROL.test(name)) attributes.set('disabled', '');
+    // The first legend of a disabled fieldset stays enabled.
+    if (around?.name === 'fieldset' && name === 'legend' && !around.hasLegend) {
+      around.hasLegend = true;
+      isOff = open.at(-2)?.isOff ?? false;
+    }
+    if (name === 'progress' && !attributes.has('value')) attributes.set('indeterminate', '');
+    if (!closed && !VOID.test(name)) open.push({ name, isOff: isOff || (name === 'fieldset' && attributes.has('disabled')) });
+    return [{ name, classes: new Set([...classes, ...on]), attributes }];
   });
 }
 
@@ -61,9 +82,9 @@ function webSelector(selector: string): Selector {
     const attributes: Needs['attributes'] = [...text.matchAll(/\[([\w-]+)(?:[~|^$*]?="?([^"\]]*)"?)?\]/g)].map((m) => ({ name: m[1], value: m[2] }));
     const variants = [
       ...classes.filter((c) => c.includes('--') || c.startsWith('is-')).map(classVariant),
-      ...attributes.filter((a) => a.name.startsWith('aria-')).map((a): Variant => ({ label: `[${a.name}${a.value === undefined ? '' : `="${a.value}"`}]`, classes: [], attributes: [a] })),
+      ...attributes.filter((a) => a.name.startsWith('aria-') || a.name === 'open').map((a): Variant => ({ label: `[${a.name}${a.value === undefined ? '' : `="${a.value}"`}]`, classes: [], attributes: [a] })),
     ];
-    for (const state of ['disabled', 'checked'].filter((s) => new RegExp(`:${s}\\b`).test(text))) {
+    for (const state of ['disabled', 'checked', 'indeterminate'].filter((s) => new RegExp(`:${s}\\b`).test(text))) {
       attributes.push({ name: state });
       variants.push({ label: `:${state}`, classes: [], attributes: [{ name: state }] });
     }
@@ -94,9 +115,9 @@ function notShown(rules: Selector[][], elements: Tag[]): string[] {
     const lacking = selectors.map((s) => s.parts.filter((p) => p.variants.length && !elements.some((e) => matches(e, p))));
     if (lacking.some((parts) => parts.length === 0)) continue;
     for (const part of lacking.flat()) {
-      // `.s` alone in `.icon.s` when something has icon. Both when each is shown, but never together.
+      // `.s` alone in `.icon.s` when something has icon. The combination when each is shown, but never together.
       const alone = part.variants.filter((v) => !elements.some((e) => matches(e, v)));
-      for (const v of alone.length ? alone : part.variants) missing.add(v.label);
+      for (const label of alone.length ? alone.map((v) => v.label) : [part.variants.map((v) => v.label).join(' with ')]) missing.add(label);
     }
   }
   return [...missing];
