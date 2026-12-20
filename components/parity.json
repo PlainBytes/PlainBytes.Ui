@@ -25,7 +25,7 @@
   },
   "InstallLine": { "status": "pending", "issue": 31, "reason": "Not on Avalonia yet." },
   "Menu": { "status": "pending", "issue": 29, "reason": "Not on Avalonia yet." },
-  "MessageBar": { "status": "pending", "issue": 28, "reason": "Not on Avalonia yet." },
+  "MessageBar": { "status": "matched", "items": ".pb-msg" },
   "NumberInput": { "status": "pending", "issue": 27, "reason": "Not on Avalonia yet." },
   "PaneHeader": { "status": "pending", "issue": 30, "reason": "Not on Avalonia yet." },
   "ProgressBar": {

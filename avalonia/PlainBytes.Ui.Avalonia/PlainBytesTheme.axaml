@@ -23,4 +23,5 @@
     <StyleInclude Source="/Components/VersionChip.axaml" />
     <StyleInclude Source="/Components/EmptyState.axaml" />
     <StyleInclude Source="/Components/ProgressBar.axaml" />
+    <StyleInclude Source="/Components/MessageBar.axaml" />
 </Styles>

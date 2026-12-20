@@ -1,0 +1,30 @@
+<StackPanel xmlns="https://github.com/avaloniaui"
+            xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+            Spacing="10">
+    <HeaderedContentControl x:Name="Update" Classes="message" Header="Update">
+        <Grid ColumnDefinitions="*,Auto">
+            <TextBlock>Whiphand 0.13.0 is ready to install.</TextBlock>
+            <StackPanel Classes="actions">
+                <Button>Restart now</Button>
+            </StackPanel>
+        </Grid>
+    </HeaderedContentControl>
+    <HeaderedContentControl x:Name="Saved" Classes="message ok" Header="Saved">Workflow feature checked and saved.</HeaderedContentControl>
+    <HeaderedContentControl x:Name="WaitingOnYou" Classes="message wait" Header="Waiting on you">
+        <Grid ColumnDefinitions="*,Auto">
+            <TextBlock>sign-off needs your approval before the run can finish.</TextBlock>
+            <StackPanel Classes="actions">
+                <Button>Reject</Button>
+                <Button Classes="primary">Approve</Button>
+            </StackPanel>
+        </Grid>
+    </HeaderedContentControl>
+    <HeaderedContentControl x:Name="AgentStopped" Classes="message fail" Header="Agent stopped">
+        <Grid ColumnDefinitions="*,Auto">
+            <TextBlock>The background agent exited. Runs are paused until it restarts.</TextBlock>
+            <StackPanel Classes="actions">
+                <Button>Restart agent</Button>
+            </StackPanel>
+        </Grid>
+    </HeaderedContentControl>
+</StackPanel>

@@ -29,7 +29,7 @@ Light and dark follow the app's theme variant, which follows the system unless y
 - The design tokens, as resources.
 - Archivo in weights 400, 500, 600 and 700, and JetBrains Mono in 400 and 500, as `FontSans` and `FontMono`. Both fonts are in the package.
 - The Fluent accent, corner radii and focus ring.
-- The look of buttons, icon buttons, scroll bars and progress bars, and classes for spinners, statuses, tags, versions and empty states. Other controls keep their Fluent look, with the accent, radii and font above.
+- The look of buttons, icon buttons, scroll bars and progress bars, and classes for spinners, statuses, tags, versions, message bars and empty states. Other controls keep their Fluent look, with the accent, radii and font above.
 
 ## Buttons
 
@@ -196,6 +196,31 @@ To translate the word, add it to the app's resources as `VersionChipLatest`:
 ```xml
 <x:String x:Key="VersionChipLatest">Neueste</x:String>
 ```
+
+## Message bars
+
+`message` makes a `HeaderedContentControl` a band that says something about the whole view. The header is a bold word and the content one sentence. Without another class it informs. `ok` is for a result, `wait` for something the user must do, and `fail` for something that broke:
+
+```xml
+<HeaderedContentControl Classes="message ok" Header="Saved">The workflow is checked and saved.</HeaderedContentControl>
+```
+
+For actions, put a `Grid` in it with the sentence first, then a `StackPanel` with the `actions` class and at most two buttons:
+
+```xml
+<HeaderedContentControl Classes="message fail" Header="Agent stopped" IsVisible="{Binding IsStopped}">
+    <Grid ColumnDefinitions="*,Auto">
+        <TextBlock>Runs are paused until it restarts.</TextBlock>
+        <StackPanel Classes="actions">
+            <Button Command="{Binding Restart}">Restart agent</Button>
+        </StackPanel>
+    </Grid>
+</HeaderedContentControl>
+```
+
+The bar has no close button. Add a "Dismiss" action that hides it when the user may close it.
+
+On Windows and macOS, a screen reader says the word and the sentence when the bar appears and when they change. `fail` interrupts it, and the others wait their turn. Avalonia can't announce on Linux, so there the bar is read only when the user reaches it. To have something else said, set `AutomationProperties.Name`.
 
 ## Empty states
 
