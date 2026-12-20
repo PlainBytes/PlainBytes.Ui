@@ -1,15 +1,15 @@
-using System.Net;
 using System.Text.RegularExpressions;
 using Avalonia;
 using Avalonia.Automation;
 using Avalonia.Controls;
-using Avalonia.Controls.Primitives;
 using Avalonia.Data;
 using Avalonia.Headless;
 using Avalonia.Headless.XUnit;
+using Avalonia.Input;
 using Avalonia.Logging;
 using Avalonia.LogicalTree;
 using Avalonia.Media;
+using Avalonia.Styling;
 using PlainBytes.Ui.Gallery;
 using static PlainBytes.Ui.Tests.TestUi;
 
@@ -38,51 +38,15 @@ public partial class SamplesTests
         Assert.Throws<ArgumentException>(() => Samples.Load("Missing"));
     }
 
+    // The parity check compares them with the items of the preview.
     [AvaloniaTheory]
     [MemberData(nameof(Components))]
-    public void A_sample_has_the_labels_of_its_preview_in_order(string component)
+    public void A_sample_names_its_items(string component)
     {
-        var sample = Samples.Load(component);
-
-        Assert.Equal(PreviewLabels(Preview(component)), SampleLabels(sample));
-        var names = Samples.Items(sample).Select(item => item.Name).ToList();
+        var names = Samples.Items(Samples.Load(component)).Select(item => item.Name).ToList();
         Assert.NotEmpty(names);
         Assert.Distinct(names);
     }
-
-    private sealed record Item(string Label, string Classes, bool Enabled, bool Pressed, bool Icon);
-
-    [AvaloniaTheory]
-    [MemberData(nameof(Components))]
-    public void The_buttons_of_a_sample_have_the_kinds_and_states_of_its_preview(string component)
-    {
-        var preview = Preview(component);
-        var expected = ButtonTag().Matches(preview).Select(match =>
-        {
-            var (attributes, content) = (match.Groups["attributes"].Value, match.Groups["content"].Value);
-            return new Item(
-                string.Join(' ', PreviewLabels(match.Value)),
-                SampleClasses(match.Groups["class"].Value.Split(' ', StringSplitOptions.RemoveEmptyEntries)),
-                !attributes.Contains(" disabled") && !attributes.Contains("aria-disabled=\"true\""),
-                attributes.Contains("aria-pressed=\"true\""),
-                content.Contains("<svg"));
-        }).ToList();
-
-        var actual = Buttons(Samples.Load(component)).Select(button => new Item(
-            string.Join(' ', SampleLabels(button)),
-            string.Join(' ', button.Classes.Where(name => !name.StartsWith(':')).Order(StringComparer.Ordinal)),
-            button.IsEnabled,
-            button is ToggleButton { IsChecked: true },
-            button.Content is PathIcon || button.GetLogicalDescendants().OfType<PathIcon>().Any())).ToList();
-
-        // Every button class in the file belongs to a button that was read.
-        Assert.Equal(ButtonClass().Count(preview), expected.Count);
-        Assert.Equal(expected, actual);
-    }
-
-    // Not the controls that derive from a button, such as a check box: they are components of their own.
-    private static IEnumerable<Button> Buttons(Control sample) => sample.GetLogicalDescendants().OfType<Button>()
-        .Where(button => button.GetType() == typeof(Button) || button.GetType() == typeof(ToggleButton));
 
     [AvaloniaFact]
     public void An_icon_button_shows_its_name_as_the_tooltip() =>
@@ -145,22 +109,21 @@ public partial class SamplesTests
         }));
 
     [AvaloniaFact]
-    public void The_gallery_shows_every_sample_and_follows_the_theme()
+    public void The_gallery_starts_by_following_the_system()
     {
+        Assert.Equal(ThemeVariant.Default, new App().RequestedThemeVariant ?? ThemeVariant.Default);
         var application = Application.Current!;
         var before = application.RequestedThemeVariant;
         var window = new MainWindow();
         window.Show();
         try
         {
-            var text = window.GetLogicalDescendants().OfType<TextBlock>().Select(block => block.Text).ToList();
-            Assert.All(Samples.Components, component => Assert.Contains(component, text));
-
-            foreach (var variant in new[] { "Light", "Dark" })
+            Assert.Equal("System", Assert.IsType<ListBoxItem>(List(window, "Themes").SelectedItem).Content);
+            // The app has the system's theme unless it is given one, and the window follows the app.
+            foreach (var variant in new[] { "Dark", "Light" })
             {
                 application.RequestedThemeVariant = Variant(variant);
-                using var frame = window.CaptureRenderedFrame()!;
-                Assert.Equal(Resource<Color>("Surface", variant), Pixel(frame, 2, 2));
+                AssertTheme(window, variant);
             }
         }
         finally
@@ -170,47 +133,139 @@ public partial class SamplesTests
         }
     }
 
-    // Only a fixed variant, on the app or the window, would stop it following the system.
-    [Fact]
-    public void The_gallery_does_not_fix_a_theme() =>
-        Assert.All(
-            Directory.EnumerateFiles(Path.GetDirectoryName(Folder)!, "*.axaml*"),
-            file => Assert.DoesNotContain("RequestedThemeVariant", File.ReadAllText(file)));
-
-    private static string Preview(string component) => File.ReadAllText(
-        Path.Combine(HardCodedValuesTests.AvaloniaFolder(), "..", "components", component, "preview.html"));
-
-    // Stands for a separator among the labels.
-    private const string Separator = "|";
-
-    /// <summary>The accessible names, texts and separators of some HTML, in document order.</summary>
-    private static List<string> PreviewLabels(string html) =>
-    [
-        .. LabelOrText().Matches(NotShown().Replace(html, ""))
-            .Select(match => match.Groups["separator"].Success ? Separator : Regex.Replace(WebUtility.HtmlDecode(match.Groups["label"].Value), @"\s+", " ").Trim())
-            .Where(label => label != ""),
-    ];
-
-    /// <summary>The accessible names, texts and separators of a control, in the order it declares them.</summary>
-    private static List<string> SampleLabels(Control control)
+    [AvaloniaFact]
+    public void The_gallery_shows_the_chosen_component_in_the_chosen_theme()
     {
-        return [.. new[] { control }.Concat(control.GetLogicalDescendants().OfType<Control>()).SelectMany(Labels)];
-
-        static IEnumerable<string> Labels(Control control)
+        var errors = ErrorsIn(() =>
         {
-            if (AutomationProperties.GetName(control) is { Length: > 0 } name) yield return name;
-            if (control is TextBlock { Text.Length: > 0 } block) yield return block.Text;
-            if (control is Avalonia.Controls.Separator || (control is Border && control.Classes.Contains("separator"))) yield return Separator;
-            if (control is ContentControl { Content: string content }) yield return content;
+            var window = new MainWindow();
+            window.Show();
+            try
+            {
+                var (components, themes) = (List(window, "Components"), List(window, "Themes"));
+                Assert.Equal(Samples.Components, components.Items);
+                foreach (var (variant, index) in new[] { ("Light", 1), ("Dark", 2) })
+                {
+                    themes.SelectedIndex = index;
+                    foreach (var component in Samples.Components)
+                    {
+                        components.SelectedItem = component;
+                        AssertTheme(window, variant);
+                        Assert.Equal(component, window.FindControl<TextBlock>("Heading")!.Text);
+                        var sample = Assert.IsType<Control>(window.FindControl<ContentControl>("Sample")!.Content, exactMatch: false);
+                        Assert.Equal(Samples.Items(Samples.Load(component)).Select(item => item.Name), Samples.Items(sample).Select(item => item.Name));
+                        Assert.All(Samples.Items(sample), item => Assert.Equal(Variant(variant), item.ActualThemeVariant));
+                    }
+                }
+            }
+            finally
+            {
+                window.Close();
+            }
+        });
+
+        Assert.Empty(errors);
+    }
+
+    [AvaloniaFact]
+    public void The_keyboard_reaches_the_lists_of_the_gallery()
+    {
+        var window = new MainWindow();
+        window.Show();
+        try
+        {
+            var (components, themes) = (List(window, "Components"), List(window, "Themes"));
+            TabTo(components);
+            window.KeyPressQwerty(PhysicalKey.ArrowDown, RawInputModifiers.None);
+            Assert.Equal(1, components.SelectedIndex);
+            TabTo(themes);
+            window.KeyPressQwerty(PhysicalKey.ArrowRight, RawInputModifiers.None);
+            AssertTheme(window, "Light");
+        }
+        finally
+        {
+            window.Close();
+        }
+
+        void TabTo(ListBox list)
+        {
+            for (var i = 0; i < 50 && !list.IsKeyboardFocusWithin; i++) window.KeyPressQwerty(PhysicalKey.Tab, RawInputModifiers.None);
+            Assert.True(list.IsKeyboardFocusWithin, $"Tab doesn't reach {list.Name}");
         }
     }
 
-    // A plain Button is the 32px app button, so the web's 40px one is l. Secondary is the kind without a class.
-    private static string SampleClasses(string[] web)
+    [AvaloniaFact]
+    public void Tab_reaches_the_components_before_the_theme()
     {
-        var kinds = web.Where(name => name.Contains("--")).Select(name => name.Split("--")[1]).Where(name => name is not ("m" or "secondary"));
-        string[] size = web.Contains("pb-iconbtn") ? ["icon"] : web.Contains("pb-btn--m") ? [] : ["l"];
-        return string.Join(' ', kinds.Concat(size).Order(StringComparer.Ordinal));
+        var window = new MainWindow();
+        window.Show();
+        try
+        {
+            window.KeyPressQwerty(PhysicalKey.Tab, RawInputModifiers.None);
+            Assert.True(List(window, "Components").IsKeyboardFocusWithin);
+            window.KeyPressQwerty(PhysicalKey.Tab, RawInputModifiers.None);
+            Assert.True(List(window, "Themes").IsKeyboardFocusWithin);
+        }
+        finally
+        {
+            window.Close();
+        }
+    }
+
+    [AvaloniaFact]
+    public void The_gallery_shows_the_whole_focus_ring_of_a_sample()
+    {
+        var window = new MainWindow();
+        window.Show();
+        try
+        {
+            List(window, "Themes").SelectedIndex = 1;
+            List(window, "Components").SelectedItem = "AppButton";
+            window.UpdateLayout();
+            var button = Samples.Items((Control)window.FindControl<ContentControl>("Sample")!.Content!)[0];
+            button.Focus(NavigationMethod.Tab);
+            // The ring joins the scene one frame after the focus change.
+            window.CaptureRenderedFrame()?.Dispose();
+            using var frame = window.CaptureRenderedFrame()!;
+
+            var area = new Rect(button.TranslatePoint(default, window)!.Value, button.Bounds.Size);
+            Point[] sides = [new(area.Center.X, area.Top - 3), new(area.Right + 2, area.Center.Y), new(area.Center.X, area.Bottom + 2), new(area.Left - 3, area.Center.Y)];
+            Assert.All(sides, side => Assert.Equal(Resource<Color>("Indigo"), Pixel(frame, side)));
+        }
+        finally
+        {
+            window.Close();
+        }
+    }
+
+    [AvaloniaFact]
+    public void A_sample_larger_than_the_window_scrolls()
+    {
+        var window = new MainWindow { Width = 400, Height = 100 };
+        window.Show();
+        try
+        {
+            var scroller = window.FindControl<ScrollViewer>("Scroller")!;
+            Assert.True(scroller.Extent.Width > scroller.Viewport.Width && scroller.Extent.Height > scroller.Viewport.Height);
+            scroller.Offset = new Vector(10, 10);
+            Assert.Equal(new Vector(10, 10), scroller.Offset);
+            List(window, "Components").SelectedIndex = 1;
+            Assert.Equal(default, scroller.Offset);
+        }
+        finally
+        {
+            window.Close();
+        }
+    }
+
+    private static ListBox List(MainWindow window, string name) => window.FindControl<ListBox>(name)!;
+
+    /// <summary>Looks at a pixel of the list's pane and one of the sample's.</summary>
+    private static void AssertTheme(Window window, string variant)
+    {
+        using var frame = window.CaptureRenderedFrame()!;
+        Assert.Equal(Resource<Color>("SurfaceSunken", variant), Pixel(frame, 2, 2));
+        Assert.Equal(Resource<Color>("Surface", variant), Pixel(frame, (int)window.Width - 20, 2));
     }
 
     private static List<string> MissingResources(string xaml, string variant) =>
@@ -248,18 +303,6 @@ public partial class SamplesTests
             if (IsEnabled(level, area)) Errors.Add($"[{area}] {messageTemplate} ({string.Join(", ", propertyValues)}) {source}");
         }
     }
-
-    [GeneratedRegex("""<(?<tag>a|button)\b(?<attributes>[^>]*\bclass="(?<class>pb-(btn|iconbtn)\b[^"]*)"[^>]*)>(?<content>.*?)</\k<tag>>""", RegexOptions.Singleline)]
-    private static partial Regex ButtonTag();
-
-    [GeneratedRegex("""["\s]pb-(btn|iconbtn)(?=["\s])""")]
-    private static partial Regex ButtonClass();
-
-    [GeneratedRegex("<!--.*?-->|<!doctype[^>]*>|<(?<tag>head|script|style|svg)\\b.*?</\\k<tag>>", RegexOptions.Singleline | RegexOptions.IgnoreCase)]
-    private static partial Regex NotShown();
-
-    [GeneratedRegex("""(?<separator>class="[^"]*__sep\b)|\baria-label="(?<label>[^"]*)"|(?<=>|^)(?<label>[^<>]+)(?=<|$)""")]
-    private static partial Regex LabelOrText();
 
     [GeneratedRegex(@"\{(Dynamic|Static)Resource\s+(ResourceKey\s*=\s*)?(?<key>\w+)\s*\}")]
     private static partial Regex ResourceReference();

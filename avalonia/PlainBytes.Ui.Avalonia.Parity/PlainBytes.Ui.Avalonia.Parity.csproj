@@ -1,0 +1,25 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+    <!-- Measures the gallery's samples for scripts/parity.ts, which compares them with the web previews. -->
+    <PropertyGroup>
+        <TargetFramework>net10.0</TargetFramework>
+        <OutputType>Exe</OutputType>
+        <RootNamespace>PlainBytes.Ui.ParityCheck</RootNamespace>
+        <IsPackable>false</IsPackable>
+    </PropertyGroup>
+
+    <ItemGroup>
+        <PackageReference Include="Avalonia.Headless" Version="$(AvaloniaVersion)" />
+        <PackageReference Include="Avalonia.Skia" Version="$(AvaloniaVersion)" />
+    </ItemGroup>
+
+    <!-- The broken and unusual looks that scripts/parity.ts checks itself with, next to their HTML. -->
+    <ItemGroup>
+        <AvaloniaXaml Include="..\..\scripts\parity\fixtures\*.axaml" Link="Fixtures\%(Filename)%(Extension)" />
+    </ItemGroup>
+
+    <ItemGroup>
+        <ProjectReference Include="..\PlainBytes.Ui.Avalonia.Gallery\PlainBytes.Ui.Avalonia.Gallery.csproj" />
+    </ItemGroup>
+
+</Project>
