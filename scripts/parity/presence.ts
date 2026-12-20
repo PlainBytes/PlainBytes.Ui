@@ -21,17 +21,71 @@ type Selector = { parts: Part[] };
 const CONTROL = /^(button|fieldset|input|select|textarea)$/i;
 const VOID = /^(area|base|br|col|embed|hr|img|input|link|meta|source|track|wbr)$/i;
 
+/** The text that a sticky pattern finds at a place, or nothing. */
+function textAt(pattern: RegExp, text: string, at: number): string {
+  pattern.lastIndex = at;
+  return pattern.exec(text)?.[0] ?? '';
+}
+
+/** Start and end tags of some HTML or XAML as written, without comments and what is in scripts. Reads the text once, from start to end. */
+function* scan(markup: string): Generator<{ name: string; attributes: Map<string, string>; isClosed: boolean }> {
+  const lower = markup.toLowerCase();
+  const past = (text: string, from: number) => {
+    const at = markup.indexOf(text, from);
+    return at < 0 ? markup.length : at + text.length;
+  };
+  for (let at = markup.indexOf('<'); at >= 0; at = markup.indexOf('<', at)) {
+    if (markup.startsWith('<!--', at)) {
+      at = past('-->', at + 4);
+      continue;
+    }
+    const name = textAt(/\/?[\w:.-]+/y, markup, ++at);
+    if (!name) continue;
+    at += name.length;
+    const attributes = new Map<string, string>();
+    let isClosed = false;
+    while (at < markup.length && markup[at] !== '>') {
+      const key = textAt(/[^\s=>\/]+/y, markup, at);
+      if (!key) {
+        isClosed = markup.startsWith('/>', at);
+        at++;
+        continue;
+      }
+      at += key.length;
+      let value = '';
+      const equals = textAt(/\s*=\s*/y, markup, at);
+      if (equals) {
+        at += equals.length;
+        const quote = markup[at];
+        if (quote === '"' || quote === "'") {
+          const end = past(quote, at + 1);
+          value = markup.slice(at + 1, end - 1);
+          at = end;
+        } else {
+          value = textAt(/[^\s>]+/y, markup, at);
+          at += value.length;
+        }
+      }
+      attributes.set(key, value);
+    }
+    yield { name, attributes, isClosed };
+    if (name.toLowerCase() === 'script' && !isClosed) {
+      const end = lower.indexOf('</script', at);
+      at = end < 0 ? markup.length : end;
+    }
+  }
+}
+
 /** Start tags of some HTML or XAML, without those in comments. XAML property elements, such as <Button.Styles>, are kept but match nothing. States that HTML sets by itself are added as attributes. */
 function tags(markup: string): Tag[] {
   /** The open elements, and whether a fieldset disables what is in them. */
   const open: { name: string; isOff: boolean; hasLegend?: boolean }[] = [];
-  return [...markup.replace(/<!--[\s\S]*?-->/g, '').replace(/(<script\b[^>]*>)[\s\S]*?<\/script>/gi, '$1').matchAll(/<(\/?[\w:.-]+)((?:\s+[^\s=>\/]+(?:\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+))?)*)\s*(\/?)>/g)].flatMap(([, name, rest, closed]) => {
+  return [...scan(markup)].flatMap(({ name, attributes, isClosed }) => {
     if (name.startsWith('/')) {
       const at = open.findLastIndex((e) => e.name === name.slice(1));
       if (at >= 0) open.length = at;
       return [];
     }
-    const attributes = new Map([...rest.matchAll(/([^\s=>\/]+)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+)))?/g)].map((m) => [m[1], m[2] ?? m[3] ?? m[4] ?? '']));
     const on = [...attributes].flatMap(([k, v]) => (k.startsWith('Classes.') && v !== 'False' ? [k.slice('Classes.'.length)] : []));
     const classes = `${attributes.get('class') ?? ''} ${attributes.get('Classes') ?? ''}`.split(/\s+/).filter(Boolean);
     const around = open.at(-1);
@@ -43,7 +97,7 @@ function tags(markup: string): Tag[] {
       isOff = open.at(-2)?.isOff ?? false;
     }
     if (name === 'progress' && !attributes.has('value')) attributes.set('indeterminate', '');
-    if (!closed && !VOID.test(name)) open.push({ name, isOff: isOff || (name === 'fieldset' && attributes.has('disabled')) });
+    if (!isClosed && !VOID.test(name)) open.push({ name, isOff: isOff || (name === 'fieldset' && attributes.has('disabled')) });
     return [{ name, classes: new Set([...classes, ...on]), attributes }];
   });
 }
@@ -54,7 +108,7 @@ function cssRules(css: string): string[] {
     .map((m) => m[1].trim()).filter((s) => !s.startsWith('@'));
 }
 
-const xamlRules = (xaml: string) => [...xaml.replace(/<!--[\s\S]*?-->/g, '').matchAll(/<Style\b[^>]*?\bSelector="([^"]*)"/g)].map((m) => m[1].replaceAll('&gt;', '>'));
+const xamlRules = (xaml: string) => [...scan(xaml)].flatMap((tag) => (tag.name === 'Style' ? [tag.attributes.get('Selector') ?? ''] : [])).filter(Boolean).map((selector) => selector.replaceAll('&gt;', '>'));
 
 /** Splits at a separator that isn't inside brackets. */
 function split(text: string, separator: RegExp): string[] {

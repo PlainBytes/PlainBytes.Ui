@@ -95,6 +95,17 @@ test('a variant or state in the CSS that the preview does not show is found', ()
   ]) assert.deepEqual(problems(css(rule)), [`Chip: ${name} is in the CSS, but the preview doesn't show it`], rule);
 });
 
+test('what is in a comment or a script is not shown, however it ends', () => {
+  const missing = (html: string) => problems({ 'components/Chip/preview.html': `<i class="pb-chip pb-chip--big"></i>${html}`, ...css('.pb-chip--new { }') }).length;
+  assert.equal(missing('<i class="pb-chip--new">'), 0);
+  assert.equal(missing('<script>const a = "<i class=pb-chip--old>";</script ><i title="a > b" class=\'pb-chip--new\'>'), 0);
+  assert.equal(missing('<!-- <!-- --><i class=pb-chip--new>'), 0);
+  assert.equal(missing('<script>"<i class=pb-chip--new>"</SCRIPT\n>'), 1);
+  assert.equal(missing('<script>"<i class=pb-chip--new>"'), 1);
+  assert.equal(missing('<!-- <i class="pb-chip--new">'), 1);
+  assert.equal(missing('a < b <i title="<i class=pb-chip--new>">'), 1);
+});
+
 test('a combination is named when only the combination is missing', () => {
   const preview = { 'components/Chip/preview.html': '<i class="pb-chip pb-chip--big"><input disabled><input checked></i>' };
   assert.deepEqual(problems({ ...preview, ...css('input:disabled:checked { }') }), ["Chip: :disabled with :checked is in the CSS, but the preview doesn't show it"]);
