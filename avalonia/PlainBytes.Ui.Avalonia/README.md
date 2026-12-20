@@ -144,6 +144,42 @@ A `TabStrip` is a row of 32px tabs on a hairline, with an `indigo` line under th
 - When there is no room, the `facts` are cut first, and then the folder, from its left. The actions and the `name` stay. Moving actions into a More menu is up to the app.
 - `segmented` makes a `TabStrip` the switch between two or three views of the same thing. Bind it with `SelectedItem` or `SelectedIndex`. It is one Tab stop, and the arrow keys change the view.
 
+## Split views
+
+Two panes side by side or stacked, with a divider that can be dragged. `split` makes a `Border` the frame, `pane` makes a panel one of the panes, and `side` makes it the sunken one:
+
+```xml
+<Border Classes="split">
+    <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition x:Name="SideColumn" Width="280" MinWidth="180" />
+            <ColumnDefinition Width="Auto" />
+            <ColumnDefinition Width="*" MinWidth="280" />
+        </Grid.ColumnDefinitions>
+        <DockPanel Classes="pane side">
+            <HeaderedContentControl DockPanel.Dock="Top" Classes="pane-header" Header="Files" />
+            <ScrollViewer />
+        </DockPanel>
+        <GridSplitter Grid.Column="1" AutomationProperties.Name="Resize files" />
+        <DockPanel Grid.Column="2" Classes="pane">
+            <HeaderedContentControl DockPanel.Dock="Top" Classes="pane-header" Header="Preview" />
+            <ScrollViewer />
+        </DockPanel>
+    </Grid>
+</Border>
+```
+
+- The divider is the look of every `GridSplitter`, also without the frame: a 1px line with a grip, in a 9px grab area that takes 1px of the layout. Its `Background` is the colour of the line.
+- For stacked panes, use rows and set `ResizeDirection="Rows"` on the splitter. It needs that to be drawn across.
+- The arrow keys move the divider 16px, and with Shift 64px. Home and End move it to the limits, which are the `MinWidth` and `MaxWidth` of the columns. Enter and a double click put it back where it started.
+- To remember the width, store `SideColumn.Width` and set it in the `Loaded` event of the view. Enter goes back to the size that the divider had first, so a width from the XAML or the constructor would become that size:
+
+```csharp
+Loaded += (_, _) => SideColumn.Width = new GridLength(settings.SideWidth);
+```
+
+Showing one pane at a time in a narrow window is up to the app.
+
 ## Scroll bars
 
 Scroll bars take their own space and never hide while there is something to scroll. To let them lie over the content of one control instead, set `ScrollViewer.AllowAutoHide="True"` on it. They stay visible there too:

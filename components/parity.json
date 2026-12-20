@@ -18,8 +18,7 @@
     "notShown": [
       {
         "web": "pb-iconbtn--s",
-        "avalonia": "s",
-        "reason": "The small icon button appears in other components, such as the file tree, which are not matched yet."
+        "reason": "The small icon button is shown by the preview of the split view."
       }
     ]
   },
@@ -46,7 +45,10 @@
   "SiteHeader": { "status": "web only", "reason": "Part of the PlainBytes site, which is a web page." },
   "Slider": { "status": "pending", "issue": 27, "reason": "Not on Avalonia yet." },
   "Spinner": { "status": "pending", "issue": 28, "reason": "Not on Avalonia yet." },
-  "SplitView": { "status": "pending", "issue": 30, "reason": "Not on Avalonia yet." },
+  "SplitView": {
+    "status": "matched",
+    "items": ".pb-pane, .pb-split__handle"
+  },
   "StatusBadge": { "status": "pending", "issue": 28, "reason": "Not on Avalonia yet." },
   "Stepper": { "status": "pending", "issue": 31, "reason": "Not on Avalonia yet." },
   "Tabs": { "status": "matched", "items": ".pb-tab" },

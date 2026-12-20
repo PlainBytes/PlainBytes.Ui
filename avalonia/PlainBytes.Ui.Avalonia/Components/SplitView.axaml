@@ -1,0 +1,107 @@
+<!--
+    SplitView: two panes in one hairline frame, with a divider between them. The class split makes a Border the frame
+    round a Grid, pane a panel one of its panes, and side the pane that is sunken. The divider is any GridSplitter, also
+    without the frame: a 1px line with a grip, in a 9px grab area that takes 1px of the layout. A splitter between rows
+    needs ResizeDirection="Rows". Its Background is the colour of the line.
+    Not Avalonia's SplitView control, which the app shell uses.
+-->
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:pb="using:PlainBytes.Ui">
+    <Styles.Resources>
+        <ControlTheme x:Key="{x:Type GridSplitter}" TargetType="GridSplitter">
+            <Setter Property="Background" Value="{DynamicResource LineBrush}" />
+            <Setter Property="MinWidth" Value="{DynamicResource SplitViewGrabWidth}" />
+            <Setter Property="Margin" Value="{DynamicResource SplitViewGrabMargin}" />
+            <Setter Property="KeyboardIncrement" Value="{DynamicResource Space4}" />
+            <Setter Property="pb:SplitterKeys.IsEnabled" Value="True" />
+            <Setter Property="Focusable" Value="True" />
+            <!-- The ring is round the grip only. -->
+            <Setter Property="FocusAdorner" Value="{x:Null}" />
+            <Setter Property="ClipToBounds" Value="False" />
+            <!-- Over the panes, which the grab area reaches into. -->
+            <Setter Property="ZIndex" Value="1" />
+            <!-- Where the divider will be, while it is dragged with ShowsPreview. -->
+            <Setter Property="PreviewContent">
+                <Template>
+                    <Border Background="{DynamicResource IndigoTintBrush}" />
+                </Template>
+            </Setter>
+            <Setter Property="Template">
+                <ControlTemplate>
+                    <Panel Background="Transparent">
+                        <Border x:Name="Line"
+                                Width="{DynamicResource Hairline}"
+                                HorizontalAlignment="Center"
+                                Background="{TemplateBinding Background}" />
+                        <Panel HorizontalAlignment="Center" VerticalAlignment="Center">
+                            <Border x:Name="Grip"
+                                    Width="{DynamicResource SplitViewGripWidth}"
+                                    Height="{DynamicResource SplitViewGripLength}"
+                                    Background="{DynamicResource SurfaceBrush}"
+                                    BorderBrush="{DynamicResource LineStrongBrush}"
+                                    BorderThickness="{DynamicResource HairlineThickness}"
+                                    CornerRadius="{DynamicResource RadiusXs}" />
+                            <!-- The outer margin is the offset; the inner one puts the ring outside it. -->
+                            <Panel x:Name="Ring" Margin="{DynamicResource FocusOffsetOutset}" IsVisible="False">
+                                <Border Margin="{DynamicResource FocusWidthOutset}"
+                                        BorderBrush="{DynamicResource IndigoBrush}"
+                                        BorderThickness="{DynamicResource FocusWidthThickness}"
+                                        CornerRadius="{DynamicResource RadiusM}" />
+                            </Panel>
+                        </Panel>
+                    </Panel>
+                </ControlTemplate>
+            </Setter>
+
+            <Style Selector="^[ResizeDirection=Rows]">
+                <Setter Property="MinWidth" Value="0" />
+                <Setter Property="MinHeight" Value="{DynamicResource SplitViewGrabWidth}" />
+                <Setter Property="Margin" Value="{DynamicResource SplitViewGrabMarginStacked}" />
+            </Style>
+            <Style Selector="^[ResizeDirection=Rows] /template/ Border#Line">
+                <Setter Property="Width" Value="NaN" />
+                <Setter Property="Height" Value="{DynamicResource Hairline}" />
+                <Setter Property="HorizontalAlignment" Value="Stretch" />
+                <Setter Property="VerticalAlignment" Value="Center" />
+            </Style>
+            <Style Selector="^[ResizeDirection=Rows] /template/ Border#Grip">
+                <Setter Property="Width" Value="{DynamicResource SplitViewGripLength}" />
+                <Setter Property="Height" Value="{DynamicResource SplitViewGripWidth}" />
+            </Style>
+
+            <Style Selector="^:pointerover /template/ Border#Line, ^:pressed /template/ Border#Line, ^:focus-visible /template/ Border#Line">
+                <Setter Property="Width" Value="{DynamicResource SplitViewLineActive}" />
+                <Setter Property="Background" Value="{DynamicResource IndigoBrush}" />
+            </Style>
+            <Style Selector="^[ResizeDirection=Rows]:pointerover /template/ Border#Line, ^[ResizeDirection=Rows]:pressed /template/ Border#Line, ^[ResizeDirection=Rows]:focus-visible /template/ Border#Line">
+                <Setter Property="Width" Value="NaN" />
+                <Setter Property="Height" Value="{DynamicResource SplitViewLineActive}" />
+            </Style>
+            <Style Selector="^:pointerover /template/ Border#Grip, ^:pressed /template/ Border#Grip">
+                <Setter Property="Background" Value="{DynamicResource IndigoBrush}" />
+                <Setter Property="BorderThickness" Value="0" />
+            </Style>
+            <Style Selector="^:focus-visible /template/ Panel#Ring">
+                <Setter Property="IsVisible" Value="True" />
+            </Style>
+        </ControlTheme>
+    </Styles.Resources>
+
+    <Style Selector="Border.split">
+        <Setter Property="Background" Value="{DynamicResource SurfaceBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource LineBrush}" />
+        <Setter Property="BorderThickness" Value="{DynamicResource HairlineThickness}" />
+        <Setter Property="CornerRadius" Value="{DynamicResource RadiusL}" />
+        <Setter Property="pb:InnerClip.IsEnabled" Value="True" />
+    </Style>
+    <Style Selector=":is(Panel).pane">
+        <Setter Property="Background" Value="{DynamicResource SurfaceBrush}" />
+    </Style>
+    <Style Selector=":is(Panel).pane.side">
+        <Setter Property="Background" Value="{DynamicResource SurfaceSunkenBrush}" />
+    </Style>
+    <Style Selector=":is(Panel).pane.side > HeaderedContentControl.pane-header">
+        <Setter Property="Background" Value="{DynamicResource SurfaceSunkenBrush}" />
+    </Style>
+</Styles>

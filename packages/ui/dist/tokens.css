@@ -129,6 +129,12 @@
   --segmented-switch-padding: 2px;
   --segmented-switch-gap: 2px;
   --segmented-switch-option-padding: 0 10px;
+  --split-view-grab-width: 9px;
+  --split-view-grab-margin: -4px;
+  --split-view-grab-margin-stacked: -4px 0;
+  --split-view-line-active: 2px;
+  --split-view-grip-width: 5px;
+  --split-view-grip-length: 24px;
 }
 
 :root, :root[data-theme="light"] {

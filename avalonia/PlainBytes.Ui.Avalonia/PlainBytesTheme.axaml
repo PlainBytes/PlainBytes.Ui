@@ -19,4 +19,5 @@
     <StyleInclude Source="/Components/ScrollBar.axaml" />
     <StyleInclude Source="/Components/Tabs.axaml" />
     <StyleInclude Source="/Components/PaneHeader.axaml" />
+    <StyleInclude Source="/Components/SplitView.axaml" />
 </Styles>
