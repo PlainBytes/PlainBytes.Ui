@@ -29,7 +29,7 @@ Light and dark follow the app's theme variant, which follows the system unless y
 - The design tokens, as resources.
 - Archivo in weights 400, 500, 600 and 700, and JetBrains Mono in 400 and 500, as `FontSans` and `FontMono`. Both fonts are in the package.
 - The Fluent accent, corner radii and focus ring.
-- The look of buttons, icon buttons, fields, text inputs, selects, checkboxes, switches, radio buttons, number inputs, sliders and scroll bars. Other controls keep their Fluent look, with the accent, radii and font above.
+- The look of buttons, icon buttons, fields, text inputs, selects, checkboxes, switches, radio buttons, number inputs, sliders, tabs and scroll bars, and the parts of an app's layout below. Other controls keep their Fluent look, with the accent, radii and font above.
 
 ## Buttons
 
@@ -204,6 +204,150 @@ A `NumericUpDown` looks like a text input with two small chevrons. Type a number
 ```
 
 Show the value beside it, because the track alone doesn't say it. A vertical or reversed slider and tick marks have the same colours, but prefer the plain horizontal one.
+
+## App shell
+
+The frame of an app: a sidebar beside the page. `app-shell` goes on Avalonia's own `SplitView`, which is another control than the [split view](#split-views) of this package. Use that one for a sidebar that people resize or that holds a tree.
+
+```xml
+<SplitView Classes="app-shell">
+    <SplitView.Pane>
+        <Grid RowDefinitions="*,Auto">
+            <StackPanel Spacing="{DynamicResource AppShellItemGap}">
+                <RadioButton Classes="nav" GroupName="pages" IsChecked="True"
+                             AutomationProperties.Name="Runs" ToolTip.Tip="Runs">
+                    <DockPanel>
+                        <PathIcon Data="{StaticResource RunsIcon}" />
+                        <TextBlock Classes="count" DockPanel.Dock="Right">12</TextBlock>
+                        <TextBlock>Runs</TextBlock>
+                    </DockPanel>
+                </RadioButton>
+            </StackPanel>
+            <StackPanel Grid.Row="1" Spacing="{DynamicResource AppShellItemGap}">
+                <Button Classes="nav" Click="CollapseSidebar"
+                        AutomationProperties.Name="Collapse sidebar" ToolTip.Tip="Collapse sidebar">
+                    <DockPanel>
+                        <PathIcon Data="{StaticResource CollapseIcon}" />
+                        <TextBlock>Collapse sidebar</TextBlock>
+                    </DockPanel>
+                </Button>
+            </StackPanel>
+        </Grid>
+    </SplitView.Pane>
+    <DockPanel>
+        <HeaderedContentControl DockPanel.Dock="Top" Classes="page-header">
+            <HeaderedContentControl.Header>
+                <DockPanel>
+                    <ToggleButton Classes="icon sidebar-toggle" IsChecked="{Binding $parent[SplitView].IsPaneOpen}"
+                                  AutomationProperties.Name="Show sidebar" ToolTip.Tip="Show sidebar">
+                        <PathIcon Data="{StaticResource MenuIcon}" />
+                    </ToggleButton>
+                    <TextBlock AutomationProperties.HeadingLevel="1">Runs</TextBlock>
+                    <TextBlock Classes="facts">12 runs</TextBlock>
+                </DockPanel>
+            </HeaderedContentControl.Header>
+            <Button Classes="primary">New run</Button>
+        </HeaderedContentControl>
+        <Border Classes="page-body" />
+    </DockPanel>
+</SplitView>
+```
+
+- The sidebar follows the width of the window. From 900px it's open, from 600px it's a rail of icons, and below that it's a drawer over the page. The shell sets `DisplayMode` and `IsPaneOpen` for this, so don't set `DisplayMode` yourself.
+- Set `IsPaneOpen` to `False` to show the rail in a wide window too, as "Collapse sidebar" does. The shell remembers it when the window gets narrow and wide again.
+- The sidebar is always on the left. `PanePlacement="Right"` isn't supported.
+- The button with `sidebar-toggle` shows only when there's a drawer. Opening the drawer moves the focus into it. Escape, a click outside it and any `nav` item close it, and the focus goes back.
+- Give each `nav` item `AutomationProperties.Name` and `ToolTip.Tip`. The rail hides the label, and then nothing else says what the icon is.
+- Use a `RadioButton` for a page and a `Button` for an action. Give the radio buttons one `GroupName`, also when they're in different panels.
+- For a context switcher, put a `Border` with `workspace` at the top, round a `Grid`. The rail shows only the first child of the grid. The `TextBlock` with `name` is the name, and any other is a path in mono.
+- For a status line, put a `StackPanel` with `note` above the actions. The rail hides it.
+
+## Tabs
+
+A `TabStrip` is a row of 32px tabs on a hairline, with an `indigo` line under the selected one. A `TabControl` with its tabs at the top looks the same, and shows the content of the selected tab below. Its `Padding` is the space around that content, and is 0 unless you set it.
+
+```xml
+<TabStrip AutomationProperties.Name="Run views">
+    <TabStripItem>Terminal</TabStripItem>
+    <TabStripItem>
+        <StackPanel Orientation="Horizontal">
+            <TextBlock>Artifacts</TextBlock>
+            <ContentControl Classes="count">4</ContentControl>
+        </StackPanel>
+    </TabStripItem>
+</TabStrip>
+```
+
+- In a tab, a horizontal `StackPanel` gets the gap between its parts. `count` makes a `ContentControl` a small box with a number, and `close` makes a `Button` the 16px close button of a document tab.
+- The strip is one Tab stop, at the selected tab. The arrow keys select the tab beside it. The close button doesn't take the focus, so give closing a shortcut, and give the button a name with `AutomationProperties.Name`.
+- Tabs that don't fit scroll sideways. They never wrap.
+- The look is made for tabs at the top. With another `TabStripPlacement` they work, but have no line of their own beside the content.
+
+## Pane headers
+
+`pane-header` makes a `HeaderedContentControl` the 40px header of a pane or a detail view. Its `Header` says what the pane shows, and its content holds the actions:
+
+```xml
+<HeaderedContentControl Classes="pane-header">
+    <HeaderedContentControl.Header>
+        <DockPanel>
+            <DockPanel Classes="path" ToolTip.Tip="src/cart.ts">
+                <PathIcon Data="M0 0M24 24M6 3H14L18 7V21H6Z" />
+                <TextBlock Classes="name" DockPanel.Dock="Right">cart.ts</TextBlock>
+                <TextBlock>src/</TextBlock>
+            </DockPanel>
+            <TextBlock Classes="facts">2.1 KB</TextBlock>
+        </DockPanel>
+    </HeaderedContentControl.Header>
+    <StackPanel>
+        <TabStrip Classes="segmented" AutomationProperties.Name="View">
+            <TabStripItem>Rendered</TabStripItem>
+            <TabStripItem>Source</TabStripItem>
+        </TabStrip>
+        <Button>Edit</Button>
+    </StackPanel>
+</HeaderedContentControl>
+```
+
+- A list pane needs only a title: `Header="Files"`. With a count, use a `DockPanel` with a `TextBlock` and a `TextBlock Classes="facts"`.
+- When there is no room, the `facts` are cut first, and then the folder, from its left. The actions and the `name` stay. Moving actions into a More menu is up to the app.
+- `segmented` makes a `TabStrip` the switch between two or three views of the same thing. Bind it with `SelectedItem` or `SelectedIndex`. It is one Tab stop, and the arrow keys change the view.
+
+## Split views
+
+Two panes side by side or stacked, with a divider that can be dragged. `split` makes a `Border` the frame, `pane` makes a panel one of the panes, and `side` makes it the sunken one:
+
+```xml
+<Border Classes="split">
+    <Grid x:Name="Panes">
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="280" MinWidth="180" />
+            <ColumnDefinition Width="Auto" />
+            <ColumnDefinition Width="*" MinWidth="280" />
+        </Grid.ColumnDefinitions>
+        <DockPanel Classes="pane side">
+            <HeaderedContentControl DockPanel.Dock="Top" Classes="pane-header" Header="Files" />
+            <ScrollViewer />
+        </DockPanel>
+        <GridSplitter Grid.Column="1" AutomationProperties.Name="Resize files" />
+        <DockPanel Grid.Column="2" Classes="pane">
+            <HeaderedContentControl DockPanel.Dock="Top" Classes="pane-header" Header="Preview" />
+            <ScrollViewer />
+        </DockPanel>
+    </Grid>
+</Border>
+```
+
+- The divider is the look of every `GridSplitter`, also without the frame: a 1px line with a grip, in a 9px grab area that takes 1px of the layout. Its `Background` is the colour of the line.
+- For stacked panes, use rows and set `ResizeDirection="Rows"` on the splitter. It needs that to be drawn across.
+- The arrow keys move the divider 16px, and with Shift 64px. Home and End move it to the limits, which are the `MinWidth` and `MaxWidth` of the columns. Enter and a double click put it back where it started.
+- To remember the width, store `Panes.ColumnDefinitions[0].Width` and set it in the `Loaded` event of the view. Enter goes back to the size that the divider had first, so a width from the XAML or the constructor would become that size:
+
+```csharp
+Loaded += (_, _) => Panes.ColumnDefinitions[0].Width = new GridLength(settings.SideWidth);
+```
+
+Showing one pane at a time in a narrow window is up to the app.
 
 ## Scroll bars
 

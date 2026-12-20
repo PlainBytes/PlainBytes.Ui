@@ -79,6 +79,8 @@ test('the look of a text and the colour of an icon are compared', () => {
   assert.deepEqual(differs({ size: 14 }), ['text "Save" size: 13px / 14px']);
   assert.deepEqual(differs({ weight: 700 }), ['text "Save" weight: 600 / 700']);
   assert.deepEqual(differs({ weight: 700 }, { weight: 650 }), []);
+  assert.deepEqual(differs({ weight: 650 }, { weight: 650 }), []);
+  assert.deepEqual(differs({ weight: 650 }, { weight: 700 }), ['text "Save" weight: 700 / 650']);
   assert.deepEqual(differs({ family: 'Inter' }), ['text "Save" family: Archivo / Inter']);
   assert.deepEqual(differs({ colour: INDIGO }), ['text "Save" colour: #18181b / #4f46d8']);
   assert.deepEqual(differs({ underline: true }), ['text "Save" underline: no / yes']);

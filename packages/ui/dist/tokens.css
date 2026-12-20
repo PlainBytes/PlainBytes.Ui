@@ -129,6 +129,38 @@
   --field-switch-inset: 3px;
   --field-switch-on: 19px;
   --number-input-chevron-margin: 0 11px 0 0;
+  --tabs-padding: 0 2px;
+  --tabs-underline: 2px;
+  --tabs-gap: 6px;
+  --tabs-count-side: 5px;
+  --tabs-count-space: 2px;
+  --tabs-count-size: 11px;
+  --tabs-count-weight: 500;
+  --pane-header-padding: 0 var(--space-2) 0 var(--space-3);
+  --pane-header-file-gap: 6px;
+  --pane-header-name-weight: 500;
+  --segmented-switch-padding: 2px;
+  --segmented-switch-gap: 2px;
+  --segmented-switch-option-padding: 0 10px;
+  --split-view-grab-width: 9px;
+  --split-view-grab-margin: -4px;
+  --split-view-grab-margin-stacked: -4px 0;
+  --split-view-line-active: 2px;
+  --split-view-grip-width: 5px;
+  --split-view-grip-length: 24px;
+  --app-shell-rail-width: 56px;
+  --app-shell-pane-padding: var(--space-3) var(--space-2);
+  --app-shell-item-gap: 2px;
+  --app-shell-icon-gap: 10px;
+  --app-shell-count-weight: 500;
+  --app-shell-context-padding: 6px var(--space-2) var(--space-3);
+  --app-shell-context-margin: 0 0 var(--space-2) 0;
+  --app-shell-context-line: 0 0 1px 0;
+  --app-shell-context-name-line: 18px;
+  --app-shell-note-padding: 6px var(--space-2);
+  --app-shell-header-height: 56px;
+  --app-shell-header-padding: var(--space-3) var(--space-6);
+  --app-shell-body-padding: var(--space-4) var(--space-6);
 }
 
 :root, :root[data-theme="light"] {

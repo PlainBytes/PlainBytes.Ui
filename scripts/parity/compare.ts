@@ -11,7 +11,7 @@ const EXACT = 0.01;
 const INK = 0.75;
 /** Channels of 255, because the sides round mixed and translucent colours differently. */
 const COLOUR = 2;
-/** Avalonia gets font files of fixed weights, and the package has no 650, so the web's 650 shows as 700. */
+/** Avalonia gets font files of fixed weights, and the package has no 650, so the web's 650 shows as 700. A control may ask for either. */
 const WEIGHTS = new Map([[650, 700]]);
 
 export type Difference = { component: string; theme: string; state: string; item: string; property: string; web: string; avalonia: string };
@@ -174,7 +174,7 @@ class ShotComparison {
     } else if (web.kind === 'text' && avalonia.kind === 'text') {
       check('words', web.text === avalonia.text, { web: `"${web.text}"`, avalonia: `"${avalonia.text}"` });
       exact('size', web.size, avalonia.size);
-      check('weight', (WEIGHTS.get(web.weight) ?? web.weight) === avalonia.weight, { web: String(web.weight), avalonia: String(avalonia.weight) });
+      check('weight', web.weight === avalonia.weight || WEIGHTS.get(web.weight) === avalonia.weight, { web: String(web.weight), avalonia: String(avalonia.weight) });
       check('family', web.family === avalonia.family, { web: web.family, avalonia: avalonia.family });
       colour('colour', web.colour, avalonia.colour);
       flag('italic', web.italic, avalonia.italic);

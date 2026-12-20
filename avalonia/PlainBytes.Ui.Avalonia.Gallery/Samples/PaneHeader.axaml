@@ -1,0 +1,130 @@
+<!-- The spinner is a stand-in until the Spinner is on Avalonia. It is the still look that the web has for reduced motion. -->
+<StackPanel xmlns="https://github.com/avaloniaui"
+            xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+            Spacing="{DynamicResource Space3}">
+    <StackPanel.Styles>
+        <Style Selector="Border.separator">
+            <Setter Property="Width" Value="{DynamicResource Hairline}" />
+            <Setter Property="Margin" Value="4" />
+            <Setter Property="Background" Value="{DynamicResource LineBrush}" />
+        </Style>
+        <Style Selector="Border.frame">
+            <Setter Property="BorderBrush" Value="{DynamicResource LineBrush}" />
+            <Setter Property="BorderThickness" Value="{DynamicResource HairlineThickness}" />
+        </Style>
+    </StackPanel.Styles>
+    <Border Classes="frame">
+        <HeaderedContentControl x:Name="Plan" Classes="pane-header">
+            <HeaderedContentControl.Header>
+                <DockPanel>
+                    <DockPanel Classes="path" ToolTip.Tip=".whiphand/runs/20260312-130000-ff85/plan.md">
+                        <PathIcon Data="M0 0M24 24M13.25 2.25L5.25 2.25L5.25 21.75L18.75 21.75L18.75 6.25L18.31 6.25L14.75 2.69L14.75 2.25L13.25 2.25ZM13.25 3.75L6.75 3.75L6.75 20.25L17.25 20.25L17.25 7.75L13.25 7.75L13.25 3.75ZM16.19 6.25L14.75 4.81L14.75 6.25L16.19 6.25Z" />
+                        <TextBlock Classes="name" DockPanel.Dock="Right">plan.md</TextBlock>
+                        <TextBlock>.whiphand/runs/20260312-130000-ff85/</TextBlock>
+                    </DockPanel>
+                    <TextBlock Classes="facts">2.1 KB</TextBlock>
+                </DockPanel>
+            </HeaderedContentControl.Header>
+            <StackPanel>
+                <TabStrip Classes="segmented">
+                    <TabStripItem x:Name="PlanRendered" IsSelected="True">Rendered</TabStripItem>
+                    <TabStripItem x:Name="PlanSource">Source</TabStripItem>
+                </TabStrip>
+                <Border Classes="separator" />
+                <Button Classes="icon" AutomationProperties.Name="Copy path" ToolTip.Tip="Copy path">
+                    <PathIcon Data="M0 0M24 24M14.75 9.25L9.25 9.25L9.25 18.75L18.75 18.75L18.75 9.25L14.75 9.25ZM16.25 7.75L16.25 3.75L3.75 3.75L3.75 16.25L7.75 16.25L7.75 20.25L20.25 20.25L20.25 7.75L16.25 7.75ZM14.75 7.75L7.75 7.75L7.75 14.75L5.25 14.75L5.25 5.25L14.75 5.25L14.75 7.75Z" />
+                </Button>
+                <Button Classes="icon" AutomationProperties.Name="Open in editor" ToolTip.Tip="Open in editor">
+                    <PathIcon Data="M0 0M24 24M20.75 4.31L20.75 10.75L19.25 10.75L19.25 5.81L11.53 13.53L11 14.06L9.94 13L18.19 4.75L13.25 4.75L13.25 3.25L19.69 3.25L20 2.94L20.31 3.25L20.75 3.25L20.75 3.69L21.06 4L20.75 4.31ZM18.75 20.75L18.75 13.25L17.25 13.25L17.25 19.25L4.75 19.25L4.75 6.75L10.75 6.75L10.75 5.25L3.25 5.25L3.25 20.75L18.75 20.75Z" />
+                </Button>
+                <Button>
+                    <StackPanel Orientation="Horizontal" Spacing="{DynamicResource AppButtonIconGap}">
+                        <PathIcon Width="{DynamicResource IconS}" Height="{DynamicResource IconS}"
+                                  Data="M0 0M24 24M3.25 15.69L3.25 20.75L8.31 20.75L17.5 11.56L18.56 10.5L20.56 8.5L15.5 3.44L13.5 5.44L12.44 6.5L3.25 15.69ZM13.5 7.56L4.75 16.31L4.75 19.25L7.69 19.25L16.44 10.5L13.5 7.56ZM17.5 9.44L18.44 8.5L15.5 5.56L14.56 6.5L17.5 9.44Z" />
+                        <TextBlock VerticalAlignment="Center">Edit</TextBlock>
+                    </StackPanel>
+                </Button>
+            </StackPanel>
+        </HeaderedContentControl>
+    </Border>
+    <Border Classes="frame">
+        <HeaderedContentControl x:Name="Cart" Classes="pane-header">
+            <HeaderedContentControl.Header>
+                <DockPanel>
+                    <DockPanel Classes="path" ToolTip.Tip="src/cart.ts">
+                        <PathIcon Data="M0 0M24 24M13.25 2.25L5.25 2.25L5.25 21.75L18.75 21.75L18.75 6.25L18.31 6.25L14.75 2.69L14.75 2.25L13.25 2.25ZM13.25 3.75L6.75 3.75L6.75 20.25L17.25 20.25L17.25 7.75L13.25 7.75L13.25 3.75ZM16.19 6.25L14.75 4.81L14.75 6.25L16.19 6.25Z" />
+                        <TextBlock Classes="name" DockPanel.Dock="Right">cart.ts</TextBlock>
+                        <TextBlock>src/</TextBlock>
+                    </DockPanel>
+                    <TextBlock Classes="facts"><Run Foreground="{DynamicResource SignalOkBrush}">+7</Run> <Run Foreground="{DynamicResource SignalFailBrush}">−2</Run></TextBlock>
+                </DockPanel>
+            </HeaderedContentControl.Header>
+            <StackPanel>
+                <TabStrip Classes="segmented">
+                    <TabStripItem x:Name="CartUnified" IsSelected="True">Unified</TabStripItem>
+                    <TabStripItem x:Name="CartSideBySide">Side by side</TabStripItem>
+                </TabStrip>
+                <Border Classes="separator" />
+                <Button Classes="icon" AutomationProperties.Name="Refresh" ToolTip.Tip="Refresh">
+                    <PathIcon Data="M0 0M24 24M5.25 6.75L5.25 2.75L3.75 2.75L3.75 8.25L9.25 8.25L9.25 6.75L7.76 6.75Q9.95 4.93 12.89 5.31Q16.19 5.75 17.85 8.64Q19.51 11.52 18.23 14.59Q16.96 17.67 13.74 18.53Q10.53 19.39 7.89 17.36Q5.25 15.33 5.25 12L5.25 11.25L3.75 11.25L3.75 12Q3.75 16.07 6.97 18.55Q10.2 21.03 14.13 19.98Q18.06 18.93 19.62 15.17Q21.18 11.41 19.15 7.89Q17.12 4.36 13.08 3.83Q9.05 3.29 6.17 6.17L5.64 6.7L5.69 6.75L5.25 6.75Z" />
+                </Button>
+            </StackPanel>
+        </HeaderedContentControl>
+    </Border>
+    <Border Classes="frame">
+        <HeaderedContentControl x:Name="Log" Classes="pane-header">
+            <HeaderedContentControl.Header>
+                <DockPanel>
+                    <DockPanel Classes="path" ToolTip.Tip=".whiphand/runs/20260312-130000-ff85/tests.log">
+                        <PathIcon Data="M0 0M24 24M13.25 2.25L5.25 2.25L5.25 21.75L18.75 21.75L18.75 6.25L18.31 6.25L14.75 2.69L14.75 2.25L13.25 2.25ZM13.25 3.75L6.75 3.75L6.75 20.25L17.25 20.25L17.25 7.75L13.25 7.75L13.25 3.75ZM16.19 6.25L14.75 4.81L14.75 6.25L16.19 6.25Z" />
+                        <TextBlock Classes="name" DockPanel.Dock="Right">tests.log</TextBlock>
+                        <TextBlock>.whiphand/runs/20260312-130000-ff85/</TextBlock>
+                    </DockPanel>
+                    <TextBlock Classes="facts">14 lines</TextBlock>
+                </DockPanel>
+            </HeaderedContentControl.Header>
+            <StackPanel>
+                <StackPanel Orientation="Horizontal" Spacing="6" Margin="0,0,4,0">
+                    <Viewbox Width="{DynamicResource IconS}" Height="{DynamicResource IconS}">
+                        <Panel Width="24" Height="24" AutomationProperties.Name="Running">
+                            <Path Data="M12 2L20.66 7V17L12 22L3.34 17V7Z" Stroke="{DynamicResource IndigoBrush}" StrokeThickness="2.4" Opacity="0.22" />
+                            <Path Data="M12 2L20.66 7V17L12 22L3.34 17V7Z" Stroke="{DynamicResource IndigoBrush}" StrokeThickness="2.4" />
+                        </Panel>
+                    </Viewbox>
+                    <TextBlock VerticalAlignment="Center"
+                               FontFamily="{DynamicResource TypeAppLabelFamily}"
+                               FontSize="{DynamicResource TypeAppLabelSize}"
+                               FontWeight="{DynamicResource TypeAppLabelWeight}"
+                               Foreground="{DynamicResource IndigoBrush}">following</TextBlock>
+                </StackPanel>
+                <Button Classes="icon" AutomationProperties.Name="Copy path" ToolTip.Tip="Copy path">
+                    <PathIcon Data="M0 0M24 24M14.75 9.25L9.25 9.25L9.25 18.75L18.75 18.75L18.75 9.25L14.75 9.25ZM16.25 7.75L16.25 3.75L3.75 3.75L3.75 16.25L7.75 16.25L7.75 20.25L20.25 20.25L20.25 7.75L16.25 7.75ZM14.75 7.75L7.75 7.75L7.75 14.75L5.25 14.75L5.25 5.25L14.75 5.25L14.75 7.75Z" />
+                </Button>
+                <Button Classes="icon" AutomationProperties.Name="Open in editor" ToolTip.Tip="Open in editor">
+                    <PathIcon Data="M0 0M24 24M20.75 4.31L20.75 10.75L19.25 10.75L19.25 5.81L11.53 13.53L11 14.06L9.94 13L18.19 4.75L13.25 4.75L13.25 3.25L19.69 3.25L20 2.94L20.31 3.25L20.75 3.25L20.75 3.69L21.06 4L20.75 4.31ZM18.75 20.75L18.75 13.25L17.25 13.25L17.25 19.25L4.75 19.25L4.75 6.75L10.75 6.75L10.75 5.25L3.25 5.25L3.25 20.75L18.75 20.75Z" />
+                </Button>
+            </StackPanel>
+        </HeaderedContentControl>
+    </Border>
+    <Border Classes="frame" Width="390" HorizontalAlignment="Left">
+        <HeaderedContentControl x:Name="Phone" Classes="pane-header">
+            <HeaderedContentControl.Header>
+                <DockPanel>
+                    <Button Classes="ghost" Padding="4,0">← Files</Button>
+                    <DockPanel Classes="path">
+                        <TextBlock Classes="name">plan.md</TextBlock>
+                    </DockPanel>
+                </DockPanel>
+            </HeaderedContentControl.Header>
+            <StackPanel>
+                <TabStrip Classes="segmented">
+                    <TabStripItem x:Name="PhoneRendered" IsSelected="True">Rendered</TabStripItem>
+                    <TabStripItem x:Name="PhoneSource">Source</TabStripItem>
+                </TabStrip>
+                <Button Classes="icon" AutomationProperties.Name="More" ToolTip.Tip="More">
+                    <PathIcon Data="M0 0M24 24M7.75 10.25L4.25 10.25L4.25 13.75L7.75 13.75L7.75 10.25ZM13.75 10.25L10.25 10.25L10.25 13.75L13.75 13.75L13.75 10.25ZM19.75 10.25L16.25 10.25L16.25 13.75L19.75 13.75L19.75 10.25ZM5.75 11.75L5.75 12.25L6.25 12.25L6.25 11.75L5.75 11.75ZM11.75 11.75L11.75 12.25L12.25 12.25L12.25 11.75L11.75 11.75ZM17.75 11.75L17.75 12.25L18.25 12.25L18.25 11.75L17.75 11.75Z" />
+                </Button>
+            </StackPanel>
+        </HeaderedContentControl>
+    </Border>
+</StackPanel>
