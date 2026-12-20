@@ -1,0 +1,16 @@
+/* Tooltip */
+.pb-tip { display: inline-block; padding: var(--space-1) var(--space-2); border-radius: var(--radius-s); box-shadow: var(--shadow-overlay); background: var(--ink); color: var(--surface); font: var(--type-app-caption-weight) var(--type-app-caption-size)/var(--type-app-caption-line-height) var(--font-sans); white-space: nowrap; }
+.pb-tip kbd { font: var(--tooltip-key-weight) var(--tooltip-key-size)/1 var(--font-mono); margin-left: var(--tooltip-key-gap); opacity: var(--tooltip-key-opacity); }
+/* Wrapper: opens the tip below its control, 400ms after the pointer arrives or at once on keyboard focus.
+   A closed tip has no box, so it never makes its container scroll. */
+.pb-tooltip { position: relative; display: inline-flex; }
+.pb-tooltip > .pb-tip { position: absolute; z-index: 10; top: calc(100% + var(--space-2)); left: 50%; transform: translateX(-50%); display: none; }
+/* Covers the gap, so the tip stays open while the pointer moves onto it. */
+.pb-tooltip > .pb-tip::before { content: ""; position: absolute; inset: calc(var(--space-2) * -1) 0; z-index: -1; }
+.pb-tooltip--top > .pb-tip { top: auto; bottom: calc(100% + var(--space-2)); }
+.pb-tooltip--end > .pb-tip { left: auto; right: 0; transform: none; }
+.pb-tooltip:hover > .pb-tip { display: inline-block; visibility: visible; transition: visibility 0s 400ms; }
+/* The state the delay starts from. A browser without @starting-style opens the tip at once. */
+@starting-style { .pb-tooltip:hover > .pb-tip { visibility: hidden; } }
+.pb-tooltip:has(:focus-visible) > .pb-tip, .pb-tooltip.is-open > .pb-tip { display: inline-block; transition: none; }
+.pb-tooltip.is-dismissed > .pb-tip { display: none; }

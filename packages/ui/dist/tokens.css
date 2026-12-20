@@ -30,6 +30,8 @@
   --control-l: 40px;
   --icon-s: 16px;
   --icon-m: 20px;
+  --icon-stroke: 1.5px;
+  --chevron: 6px;
   --status-mark: 8px;
   --sidebar-w: 240px;
   --font-sans: "Archivo", "Helvetica Neue", Arial, sans-serif;
@@ -104,11 +106,16 @@
   --button-ghost-underline-offset: 3px;
   --app-button-icon-gap: 6px;
   --app-button-danger-fill-hover: color-mix(in oklab, var(--signal-fail) 86%, var(--ink));
-  --icon-button-tip-key-size: 11px;
-  --icon-button-tip-key-weight: 500;
-  --icon-button-tip-key-gap: 6px;
-  --icon-button-tip-key-opacity: 0.8;
+  --tooltip-key-size: 11px;
+  --tooltip-key-weight: 500;
+  --tooltip-key-gap: 6px;
+  --tooltip-key-opacity: 0.8;
   --scroll-bar-width: 8px;
+  --slider-track-thickness: 4px;
+  --slider-thumb-width: 12px;
+  --slider-thumb-height: 20px;
+  --slider-thumb-hover: color-mix(in oklab, var(--indigo) 86%, var(--ink));
+  --progress-bar-height: 8px;
 }
 
 :root, :root[data-theme="light"] {

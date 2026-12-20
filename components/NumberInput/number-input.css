@@ -1,0 +1,14 @@
+/* Number input */
+.pb-number { position: relative; display: block; }
+.pb-number .pb-input { padding-right: 0; appearance: textfield; }
+/* The browser's own spin button, unseen: its halves take the clicks on the chevrons drawn over it. */
+.pb-number .pb-input::-webkit-inner-spin-button { appearance: none; width: var(--control-m); height: calc(var(--control-m) - 2 * var(--hairline)); margin: 0; opacity: 0; }
+.pb-number::before, .pb-number::after { content: ""; position: absolute; right: var(--space-3); top: calc(50% - var(--space-1) / 2); width: var(--chevron); height: var(--chevron); border: solid var(--ink-muted); border-width: 0 var(--icon-stroke) var(--icon-stroke) 0; transform: translateY(-50%) rotate(225deg); pointer-events: none; }
+.pb-number::after { top: calc(50% + var(--space-1) / 2); transform: translateY(-50%) rotate(45deg); }
+.pb-number .pb-input:disabled { background: var(--surface-sunken); color: var(--ink-muted); border-color: var(--line); cursor: not-allowed; }
+.pb-number:has(:disabled)::before, .pb-number:has(:disabled)::after { border-color: var(--line-strong); }
+/* Firefox: its spin buttons can't be styled, so they replace the chevrons. */
+@supports (-moz-appearance: none) {
+  .pb-number .pb-input { appearance: auto; }
+  .pb-number::before, .pb-number::after { content: none; }
+}

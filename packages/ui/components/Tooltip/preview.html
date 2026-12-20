@@ -1,0 +1,21 @@
+<!-- @dsCard group="App actions" height=150 subtitle="Below with a shortcut, above, and closed until hover or focus" summary="A few words about a control, shown on hover and keyboard focus." -->
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Tooltip</title></head>
+<body class="pb pb-app" style="margin:0;padding:24px">
+<div style="display:flex;gap:64px;align-items:center;padding:32px">
+  <span class="pb-tooltip is-open"><button class="pb-iconbtn" aria-label="Run again"><svg class="pb-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 12a7.5 7.5 0 1 0 2.2-5.3 M4.5 3.5v4h4"/></svg></button><span class="pb-tip" aria-hidden="true">Run again<kbd>Ctrl R</kbd></span></span>
+  <span class="pb-tooltip pb-tooltip--top is-open"><button class="pb-btn pb-btn--m pb-btn--secondary" aria-describedby="t1">Sign off</button><span class="pb-tip" role="tooltip" id="t1">Merges the worktree</span></span>
+  <span class="pb-tooltip"><button class="pb-iconbtn" aria-label="Move down"><svg class="pb-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14 M6 13l6 6 6-6"/></svg></button><span class="pb-tip" aria-hidden="true">Move down</span></span>
+</div>
+<script>
+// Escape closes the open tip until both the pointer and the focus have left its control.
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') for (const t of document.querySelectorAll('.pb-tooltip:is(:hover, :has(:focus-visible))')) t.classList.add('is-dismissed');
+});
+// When one of the two leaves, the other may still hold the tip.
+for (const [type, other] of [['pointerout', ':has(:focus-visible)'], ['focusout', ':hover']]) document.addEventListener(type, (e) => {
+  const t = e.target.closest('.pb-tooltip');
+  if (t && !t.contains(e.relatedTarget) && !t.matches(other)) t.classList.remove('is-dismissed');
+});
+</script>
+</body></html>

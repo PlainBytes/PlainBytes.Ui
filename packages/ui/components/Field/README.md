@@ -6,6 +6,7 @@ Text inputs, selects, text areas, checkboxes and switches. `surface` fill, 1px `
 - Focus: the standard 2px `indigo` ring, offset 0 on inputs so it hugs the edge.
 - Mono (`pb-input--mono`) for paths, commands, ids and YAML.
 - Select: wrap the `<select>` in `pb-select` for the chevron. Checkbox: `pb-check`, `radius-xs` corners, `indigo` when checked. Switch: `pb-switch`, a `radius-s` track and a `radius-xs` thumb, never a pill.
+- The same label, hint and error go round a `Radio` group, a `NumberInput` and a `Slider`, which have their own pages.
 - Placeholder text is an example, never the label.
 
 Consumer provides: `<label for>`, the control, a hint or error message that says what to do.

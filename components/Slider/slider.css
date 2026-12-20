@@ -1,0 +1,17 @@
+/* Slider. --value is the filled part, from 0 to 1. Chromium needs it, Firefox fills by itself. */
+.pb-slider { appearance: none; display: block; width: 100%; height: var(--control-s); margin: 0; border-radius: var(--radius-s); background: none; cursor: pointer; --slider-fill: var(--indigo); --slider-track: var(--line-strong); }
+.pb-slider::-webkit-slider-runnable-track { height: var(--slider-track-thickness); border-radius: var(--radius-0); background: linear-gradient(var(--slider-fill) 0 0) no-repeat 0 / calc(var(--slider-thumb-width) / 2 + var(--value, 0) * (100% - var(--slider-thumb-width))) var(--slider-track); }
+.pb-slider::-moz-range-track { height: var(--slider-track-thickness); background: var(--slider-track); }
+.pb-slider::-moz-range-progress { height: var(--slider-track-thickness); background: var(--slider-fill); }
+.pb-slider::-webkit-slider-thumb { appearance: none; width: var(--slider-thumb-width); height: var(--slider-thumb-height); margin-top: calc((var(--slider-track-thickness) - var(--slider-thumb-height)) / 2); border: 0; border-radius: var(--radius-xs); background: var(--slider-fill); }
+.pb-slider::-moz-range-thumb { width: var(--slider-thumb-width); height: var(--slider-thumb-height); border: 0; border-radius: var(--radius-xs); background: var(--slider-fill); }
+.pb-slider:hover::-webkit-slider-thumb { background: var(--slider-thumb-hover); }
+.pb-slider:hover::-moz-range-thumb { background: var(--slider-thumb-hover); }
+.pb-slider:disabled { --slider-fill: var(--line-strong); --slider-track: var(--line); cursor: not-allowed; }
+.pb-slider:disabled::-webkit-slider-thumb { background: var(--slider-fill); }
+.pb-slider:disabled::-moz-range-thumb { background: var(--slider-fill); }
+@media (forced-colors: active) {
+  .pb-slider { forced-color-adjust: none; --slider-fill: Highlight; --slider-track: CanvasText; --slider-thumb-hover: Highlight; }
+  .pb-slider:focus-visible { outline-color: Highlight; }
+  .pb-slider:disabled { --slider-fill: GrayText; --slider-track: GrayText; }
+}
