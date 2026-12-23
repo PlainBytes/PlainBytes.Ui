@@ -20,7 +20,7 @@ const { title, current, description } = Astro.props;
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title === 'PlainBytes.Ui' ? title : `${title} · PlainBytes.Ui`}</title>
     {description && <meta name="description" content={description} />}
-    <link rel="icon" type="image/png" href={href('ui/favicon.png')} />
+    <link rel="icon" type="image/png" href={href('ui/assets/marks/plainbytes-ui/favicon.png')} />
     <meta data-pagefind-meta="title[content]" content={title} />
     <meta data-pagefind-filter="project[content]" content="Ui" />
     <meta data-pagefind-filter="type[content]" content="Catalogue" />
@@ -31,7 +31,7 @@ const { title, current, description } = Astro.props;
         <button class="pb-iconbtn pb-side-toggle" type="button" aria-label="Menu" aria-expanded="false" aria-controls="catalogue-nav">
           <svg class="pb-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6.5h16 M4 12h16 M4 17.5h16" /></svg>
         </button>
-        <a class="cat-top__brand" href={href('components/')}><img src={href('ui/plain-bytes-logo.png')} alt="" width="24" height="24" />PlainBytes.Ui</a>
+        <a class="cat-top__brand" href={href('components/')}><img src={href('ui/assets/marks/plainbytes-ui/plainbytes-ui.svg')} alt="" width="24" height="24" />PlainBytes.Ui</a>
       </header>
       <Nav current={current} />
       <div class="pb-shell__scrim" aria-hidden="true"></div>

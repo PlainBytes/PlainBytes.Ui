@@ -19,12 +19,14 @@
         <RepositoryUrl>https://github.com/PlainBytes/PlainBytes.Ui</RepositoryUrl>
         <RepositoryType>git</RepositoryType>
         <PackageReadmeFile>README.md</PackageReadmeFile>
+        <PackageIcon>icon.png</PackageIcon>
     </PropertyGroup>
 
     <ItemGroup>
         <AvaloniaResource Include="Assets\Fonts\*.ttf" />
         <None Include="..\..\LICENSE" Pack="true" PackagePath="\" />
         <None Include="README.md" Pack="true" PackagePath="\" />
+        <None Include="..\..\assets\marks\plainbytes-ui\plainbytes-ui-128.png" Pack="true" PackagePath="icon.png" />
         <None Include="Assets\Fonts\OFL-*.txt" Pack="true" PackagePath="licenses" />
     </ItemGroup>
 

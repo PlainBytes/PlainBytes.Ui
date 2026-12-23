@@ -1,5 +1,7 @@
 # PlainBytes.Ui
 
+![PlainBytes.Ui mark](assets/marks/plainbytes-ui/plainbytes-ui-128.png)
+
 The PlainBytes design tokens and CSS components, published as `@plainbytes/ui`. Plain CSS, light and dark, for any framework. `PlainBytes.Ui.Avalonia` is the theme for Avalonia. The rules are in [rules/](rules/); each component's guidelines sit beside its styles in [components/](components/).
 
 ## Install

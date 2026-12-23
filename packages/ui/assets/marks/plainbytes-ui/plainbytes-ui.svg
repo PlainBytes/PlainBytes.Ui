@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-400 -400 800 800">
+<linearGradient id="plainbytes-ui-0-fill" gradientUnits="userSpaceOnUse" x1="-135.19" y1="-219.75" x2="135.19" y2="219.75"><stop offset="0" stop-color="#5039f2"/><stop offset="1" stop-color="#bd00ad"/></linearGradient>
+<mask id="plainbytes-ui-0-shape" maskUnits="userSpaceOnUse" x="-400" y="-400" width="800" height="800">
+<path fill="#fff" d="M-4.06 -306.9L-3.37 -307.25L-2.66 -307.55L-1.91 -307.77L-1.16 -307.92L-0.39 -307.99L0.39 -307.99L1.16 -307.92L1.91 -307.77L2.66 -307.55L3.37 -307.25L4.06 -306.9L259.06 -156.9L259.69 -156.48L260.28 -156.01L260.82 -155.49L261.31 -154.91L261.75 -154.3L262.12 -153.64L262.44 -152.95L262.68 -152.24L262.86 -151.5L262.96 -150.75L263 -150L263 150L262.96 150.75L262.86 151.5L262.68 152.24L262.44 152.95L262.12 153.64L261.75 154.3L261.31 154.91L260.82 155.49L260.28 156.01L259.69 156.48L259.06 156.9L4.06 306.9L3.37 307.25L2.66 307.55L1.91 307.77L1.16 307.92L0.39 307.99L-0.39 307.99L-1.16 307.92L-1.91 307.77L-2.66 307.55L-3.37 307.25L-4.06 306.9L-259.06 156.9L-259.69 156.48L-260.28 156.01L-260.82 155.49L-261.31 154.91L-261.75 154.3L-262.12 153.64L-262.44 152.95L-262.68 152.24L-262.86 151.5L-262.96 150.75L-263 150L-263 -150L-262.96 -150.75L-262.86 -151.5L-262.68 -152.24L-262.44 -152.95L-262.12 -153.64L-261.75 -154.3L-261.31 -154.91L-260.82 -155.49L-260.28 -156.01L-259.69 -156.48L-259.06 -156.9Z"/>
+<path fill="#000" d="M0 -290.72L247 -145.42L247 145.42L0 290.72L-247 145.42L-247 -145.42Z"/>
+</mask>
+<rect x="-400" y="-400" width="800" height="800" fill="url(#plainbytes-ui-0-fill)" mask="url(#plainbytes-ui-0-shape)"/>
+<linearGradient id="plainbytes-ui-1-fill" gradientUnits="userSpaceOnUse" x1="-110.04" y1="-178.86" x2="110.04" y2="178.86"><stop offset="0" stop-color="#5039f2"/><stop offset="1" stop-color="#bd00ad"/></linearGradient>
+<mask id="plainbytes-ui-1-shape" maskUnits="userSpaceOnUse" x="-400" y="-400" width="800" height="800">
+<path fill="#fff" d="M0 -196L220 -66L156.2 -28.3L-63.8 -158.3Z"/>
+<path fill="#fff" d="M-99 -137.5L-35.2 -99.8L-156.2 -28.3L-220 -66Z"/>
+<path fill="#fff" d="M0 -79L121 -7.5L0 64L-121 -7.5Z"/>
+<path fill="#fff" d="M-220 64L-147.2 21L0 108L147.2 21L220 64L0 194Z"/>
+<path fill="#000" d="M-4000 -4000L4000 -4000L4000 4000L-4000 4000ZM-255 -150L-255 150L0 300L255 150L255 -150L0 -300Z"/>
+</mask>
+<rect x="-400" y="-400" width="800" height="800" fill="url(#plainbytes-ui-1-fill)" mask="url(#plainbytes-ui-1-shape)"/>
+</svg>

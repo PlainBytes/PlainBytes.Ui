@@ -57,7 +57,7 @@
 
 - The **PlainBytes mark** (`assets/logos/plain-bytes-logo.png`) sits in the header at 30px and on project cards without their own mark at 40px. Give it clear space of half its width. Never recolour, outline, rotate or put it on a coloured fill other than `surface`.
 - Project marks follow the same recipe: gradient hexagon outline with a gradient glyph inside (see `assets/marks/system-extensions.png`). A project without one uses the PlainBytes mark.
-- Project marks so far: System.Extensions and Whiphand (`assets/marks/whiphand.png`). The app icon is the mark on transparent padding of an eighth of its width.
+- Project marks so far: System.Extensions, Whiphand (`assets/marks/whiphand.png`) and PlainBytes.Ui (`assets/marks/plainbytes-ui/`). The app icon is the mark on transparent padding of an eighth of its width.
 - Screenshots (Whiphand ships light and dark ones) show at their real proportions, with a `line` hairline edge, swapped to match the theme. No device frames, window chrome, tilt or shadow, terminal screenshots included.
 - No icon font. On sites, text links carry the meaning; where an icon is unavoidable (copy, external link), use a 16px single-stroke SVG in `currentColor`.
 - Apps may use icons: Fluent System Icons, Regular weight, 16 or 20px, `currentColor`. Every icon-only button has a label and a tooltip. See Apps.

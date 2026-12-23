@@ -7,6 +7,7 @@ name: Ui
 summary: PlainBytes design tokens, CSS components and rules.
 language: CSS · TypeScript
 install: npm install @plainbytes/ui
+mark: assets/marks/plainbytes-ui/plainbytes-ui.png
 package:
   registry: npm
   id: '@plainbytes/ui'
