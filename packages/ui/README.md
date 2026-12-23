@@ -1,5 +1,7 @@
 # @plainbytes/ui
 
+![PlainBytes.Ui mark](https://raw.githubusercontent.com/PlainBytes/PlainBytes.Ui/main/assets/marks/plainbytes-ui/plainbytes-ui-128.png)
+
 PlainBytes design tokens, CSS components, rules and assets.
 
 ```sh

@@ -14,7 +14,5 @@ for (const f of ['fonts.css', 'tokens.css', 'components.css']) {
 }
 cpSync(join(pkg, 'fonts'), join(out, 'fonts'), { recursive: true });
 cpSync(join(pkg, 'assets'), join(out, 'assets'), { recursive: true });
-for (const f of ['favicon.png', 'plain-bytes-logo.png']) {
-  cpSync(fileURLToPath(import.meta.resolve(`@plainbytes/ui/assets/logos/${f}`)), join(out, f));
-}
+cpSync(join(pkg, 'assets/logos/plain-bytes-logo.png'), join(out, 'plain-bytes-logo.png'));
 console.log(`copied @plainbytes/ui styles and fonts to ${out}`);
