@@ -4,6 +4,6 @@
         <Nullable>enable</Nullable>
         <ImplicitUsings>enable</ImplicitUsings>
         <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
-        <AvaloniaVersion>12.2.1</AvaloniaVersion>
+        <AvaloniaVersion>12.2.2</AvaloniaVersion>
     </PropertyGroup>
 </Project>
